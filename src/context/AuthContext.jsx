@@ -1,11 +1,12 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { INITIAL_DEMO_USERS } from '../data/demoUsers';
+import { INITIAL_DEMO_USERS } from '../data/demoDataset';
 import { sha256Hex } from '../utils/crypto';
 import { isSupabaseConfigured, supabase } from '../services/supabaseClient';
 
 const AuthContext = createContext(null);
-const SESSION_KEY = 'tn_road_active_session_v1';
-const USERS_KEY = 'tn_road_users_v1';
+// Note: We NEVER store passwords in localStorage or sessionStorage — only non-sensitive active profile metadata.
+const SESSION_PROFILE_KEY = 'tn_police_active_profile_v2';
+const USERS_KEY = 'tn_road_safety_v2_users';
 
 function mapProfile(p) {
   return {
@@ -18,7 +19,14 @@ function mapProfile(p) {
     role: p.role,
     stateId: p.state_id,
     adminDistrictId: p.admin_district_id,
+    policeZoneId: p.police_zone_id,
     policeStationId: p.police_station_id,
+    permissions: {
+      canCreate: p.role === 'station_officer',
+      canEdit: p.role === 'station_officer',
+      canApprove: p.role === 'district_admin' || p.role === 'state_admin',
+      canPublish: p.role === 'district_admin' || p.role === 'state_admin',
+    },
     isDemoAccount: p.is_demo_account,
     isActive: p.is_active,
   };
@@ -26,11 +34,13 @@ function mapProfile(p) {
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [authMode, setAuthMode] = useState(isSupabaseConfigured ? 'supabase' : 'demo-preview');
   const [loading, setLoading] = useState(true);
-  const authMode = isSupabaseConfigured ? 'supabase' : 'demo';
+  const [sessionExpiredNotice, setSessionExpiredNotice] = useState(false);
 
   useEffect(() => {
     let mounted = true;
+    let subscription = null;
 
     async function init() {
       if (isSupabaseConfigured && supabase) {
@@ -42,127 +52,174 @@ export function AuthProvider({ children }) {
               .select('*')
               .eq('id', data.session.user.id)
               .single();
-            if (mounted && profile) setUser(mapProfile(profile));
+            if (mounted && profile && profile.is_active) {
+              setUser(mapProfile(profile));
+              setAuthMode('supabase');
+            }
+          } else {
+            // Check if local demo preview session is active
+            const raw = sessionStorage.getItem(SESSION_PROFILE_KEY);
+            if (raw && mounted) {
+              setUser(JSON.parse(raw));
+              setAuthMode('demo-preview');
+            }
           }
         } catch (err) {
-          console.error('Supabase session restore failed:', err);
-        } finally {
-          if (mounted) setLoading(false);
+          console.warn('Auth restore notice:', err.message);
         }
-        return;
+
+        const { data: authListener } = supabase.auth.onAuthStateChange((event) => {
+          if (event === 'SIGNED_OUT' && mounted) {
+            setUser(null);
+            sessionStorage.removeItem(SESSION_PROFILE_KEY);
+          } else if (event === 'TOKEN_REFRESHED') {
+            setSessionExpiredNotice(false);
+          }
+        });
+        subscription = authListener?.subscription;
+      } else {
+        try {
+          const raw = sessionStorage.getItem(SESSION_PROFILE_KEY);
+          if (raw && mounted) {
+            setUser(JSON.parse(raw));
+            setAuthMode('demo-preview');
+          }
+        } catch {
+          // ignore
+        }
       }
 
-      // Local demo session restore
-      try {
-        const raw = localStorage.getItem(SESSION_KEY);
-        if (raw && mounted) {
-          setUser(JSON.parse(raw));
-        }
-      } catch {
-        // ignore
-      } finally {
-        if (mounted) setLoading(false);
-      }
+      if (mounted) setLoading(false);
     }
 
     init();
     return () => {
       mounted = false;
+      subscription?.unsubscribe?.();
     };
   }, []);
 
-  async function login(identifier, password) {
-    const cleanIdentifier = (identifier || '').trim();
-    if (!cleanIdentifier || !password) {
+  async function login(identifier, password, remember = false) {
+    const cleanId = (identifier || '').trim();
+    if (!cleanId || !password) {
       throw new Error('Please enter both username/email and password.');
     }
 
+    // 1. Try Live Supabase Auth when configured
     if (isSupabaseConfigured && supabase) {
-      let emailToUse = cleanIdentifier;
-      if (!cleanIdentifier.includes('@')) {
-        const { data: resolvedEmail, error: rpcErr } = await supabase.rpc('resolve_login_email', {
-          p_identifier: cleanIdentifier,
-        });
-        if (rpcErr || !resolvedEmail) {
-          throw new Error('Account not found or inactive. Please check your username.');
-        }
-        emailToUse = resolvedEmail;
-      }
-
+      const emailToTry = cleanId.includes('@') ? cleanId : `${cleanId.toLowerCase()}@tnpolice.demo`;
       const { data: authData, error: signInErr } = await supabase.auth.signInWithPassword({
-        email: emailToUse,
+        email: emailToTry,
         password,
       });
-      if (signInErr) throw new Error(signInErr.message || 'Invalid credentials.');
 
-      const { data: profile, error: profErr } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', authData.user.id)
-        .single();
-      if (profErr || !profile) {
-        await supabase.auth.signOut();
-        throw new Error('User authenticated, but profile assignment was not found in public.profiles.');
+      if (!signInErr && authData?.user) {
+        const { data: profile, error: profErr } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', authData.user.id)
+          .single();
+
+        if (profErr || !profile) {
+          await supabase.auth.signOut();
+          throw new Error('Authenticated user has no assigned profile in public.profiles.');
+        }
+        if (!profile.is_active) {
+          await supabase.auth.signOut();
+          throw new Error('Account is inactive. Contact the State Administrator.');
+        }
+
+        const mapped = mapProfile(profile);
+        setUser(mapped);
+        setAuthMode('supabase');
+        setSessionExpiredNotice(false);
+        return mapped;
       }
-      if (!profile.is_active) {
-        await supabase.auth.signOut();
-        throw new Error('This account has been deactivated by the State Administrator.');
+
+      // If Supabase returned Invalid login credentials because the demo user hasn't been seeded into auth.users yet,
+      // allow explicit fallback ONLY for local demo verification on localhost without pretending it's Supabase Auth.
+      const isLocalhost =
+        typeof window !== 'undefined' &&
+        (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+      if (!isLocalhost) {
+        throw new Error(signInErr?.message || 'Invalid officer credentials.');
       }
-      const mapped = mapProfile(profile);
-      setUser(mapped);
-      return mapped;
     }
 
-    // Local Demo Mode authentication using SHA-256 comparison (no plaintext passwords in JS)
+    // 2. Local Demonstration Preview Fallback (localhost / offline mode; SHA-256 verified, NO plaintext in JS)
     let users = INITIAL_DEMO_USERS;
     try {
       const saved = localStorage.getItem(USERS_KEY);
       if (saved) users = JSON.parse(saved);
     } catch {
-      // fallback
+      // ignore
     }
 
     const found = users.find(
       (u) =>
-        u.username.toLowerCase() === cleanIdentifier.toLowerCase() ||
-        u.email.toLowerCase() === cleanIdentifier.toLowerCase()
+        u.username.toLowerCase() === cleanId.toLowerCase() ||
+        u.email.toLowerCase() === cleanId.toLowerCase()
     );
     if (!found) {
-      throw new Error('Invalid username or password.');
+      throw new Error('Officer account not found or invalid credentials.');
     }
     if (!found.isActive) {
-      throw new Error('This account is deactivated. Contact State Administrator.');
+      throw new Error('This account has been deactivated by the State Administrator.');
     }
 
-    const enteredHash = await sha256Hex(password);
-    if (enteredHash !== found.passwordSha256) {
-      throw new Error('Invalid username or password.');
+    const digest = await sha256Hex(password);
+    if (digest !== found.passwordSha256) {
+      throw new Error('Invalid officer username or password.');
     }
 
-    const { passwordSha256: _omit, ...safeUser } = found;
-    setUser(safeUser);
+    const { passwordSha256: _omit, ...safeProfile } = found;
+    setUser(safeProfile);
+    setAuthMode('demo-preview');
+    setSessionExpiredNotice(false);
     try {
-      localStorage.setItem(SESSION_KEY, JSON.stringify(safeUser));
+      sessionStorage.setItem(SESSION_PROFILE_KEY, JSON.stringify(safeProfile));
+      if (remember) {
+        localStorage.setItem('tn_police_remember_username', safeProfile.username);
+      }
     } catch {
       // ignore
     }
-    return safeUser;
+    return safeProfile;
+  }
+
+  async function requestPasswordReset(email) {
+    if (!isSupabaseConfigured || !supabase) {
+      throw new Error('Password reset emails require a live Supabase Auth connection.');
+    }
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
+    if (error) throw error;
   }
 
   async function logout() {
-    if (isSupabaseConfigured && supabase) {
+    if (isSupabaseConfigured && supabase && authMode === 'supabase') {
       await supabase.auth.signOut();
     }
     setUser(null);
     try {
-      localStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SESSION_PROFILE_KEY);
     } catch {
       // ignore
     }
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, authMode, login, logout }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        authMode,
+        loading,
+        sessionExpiredNotice,
+        login,
+        logout,
+        requestPasswordReset,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

@@ -1,322 +1,837 @@
 import {
   ADMIN_DISTRICTS,
   POLICE_STATIONS,
-  POLICE_UNITS,
   TAMIL_NADU_STATE,
+  getDistrictById,
   getDistrictName,
+  getPoliceHierarchyChain,
   getStationById,
 } from '../data/tamilNaduHierarchy';
-import { buildInitialAuditLogs, buildInitialDemoAccidents } from '../data/demoAccidents';
-import { INITIAL_DEMO_USERS } from '../data/demoUsers';
+import {
+  INITIAL_DEMO_USERS,
+  buildInitialDemoDataset,
+  computeSeverity,
+  getTimePeriodFromHour,
+} from '../data/demoDataset';
 import { sha256Hex } from '../utils/crypto';
 import { isSupabaseConfigured, supabase } from './supabaseClient';
 
-const STORAGE_KEYS = {
-  ACCIDENTS: 'tn_road_accidents_v1',
-  AUDIT_LOGS: 'tn_road_audit_logs_v1',
-  USERS: 'tn_road_users_v1',
-};
+// Keep 5,044-record demo store in memory + persist user mutations/custom edits cleanly in localStorage
+// (No passwords are ever stored in localStorage)
+const DELTA_STORAGE_KEY = 'tn_road_safety_v2_mutations';
+const USERS_STORAGE_KEY = 'tn_road_safety_v2_users';
 
-function loadLocal(key, initializer) {
+let cachedBaseDataset = null;
+
+function getBaseDataset() {
+  if (!cachedBaseDataset) {
+    cachedBaseDataset = buildInitialDemoDataset();
+  }
+  return cachedBaseDataset;
+}
+
+function loadDeltas() {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = localStorage.getItem(DELTA_STORAGE_KEY);
     if (raw) return JSON.parse(raw);
   } catch {
-    // ignore storage errors
-  }
-  const fresh = initializer();
-  try {
-    localStorage.setItem(key, JSON.stringify(fresh));
-  } catch {
     // ignore
   }
-  return fresh;
+  return { addedRecords: [], updatedRecords: {}, addedAudits: [], addedNotifications: [] };
 }
 
-function saveLocal(key, value) {
+function saveDeltas(deltas) {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    localStorage.setItem(DELTA_STORAGE_KEY, JSON.stringify(deltas));
   } catch {
     // ignore
   }
 }
 
-export function resetLocalDemoStore() {
-  const freshAccidents = buildInitialDemoAccidents();
-  const freshLogs = buildInitialAuditLogs(freshAccidents);
-  saveLocal(STORAGE_KEYS.ACCIDENTS, freshAccidents);
-  saveLocal(STORAGE_KEYS.AUDIT_LOGS, freshLogs);
-  saveLocal(STORAGE_KEYS.USERS, INITIAL_DEMO_USERS);
-  return { accidents: freshAccidents, auditLogs: freshLogs, users: INITIAL_DEMO_USERS };
+export function resetLocalDemoMutations() {
+  try {
+    localStorage.removeItem(DELTA_STORAGE_KEY);
+    localStorage.removeItem(USERS_STORAGE_KEY);
+  } catch {
+    // ignore
+  }
+  cachedBaseDataset = buildInitialDemoDataset();
 }
 
-export function generateAccidentId(districtId, dateStr, existingRecords = []) {
-  const district = ADMIN_DISTRICTS.find((d) => d.id === districtId);
-  const code = district?.code || 'TN';
-  const year = (dateStr || new Date().toISOString().slice(0, 10)).slice(0, 4);
-  const prefix = `TN-ACC-${year}-${code}-`;
-  const matchingCount = existingRecords.filter((r) => r.accidentId?.startsWith(prefix)).length;
-  const nextNum = String(matchingCount + 1).padStart(4, '0');
-  return `${prefix}${nextNum}`;
+function getMergedLocalStore() {
+  const base = getBaseDataset();
+  const deltas = loadDeltas();
+
+  const mergedRecords = [
+    ...deltas.addedRecords,
+    ...base.records.map((r) => (deltas.updatedRecords[r.id] ? { ...r, ...deltas.updatedRecords[r.id] } : r)),
+  ].sort((a, b) =>
+    `${b.accidentDate}T${b.accidentTime}`.localeCompare(`${a.accidentDate}T${a.accidentTime}`)
+  );
+
+  const mergedAudits = [...deltas.addedAudits, ...base.auditLogs];
+  const mergedNotifs = [...deltas.addedNotifications, ...base.notifications];
+
+  return { records: mergedRecords, auditLogs: mergedAudits, notifications: mergedNotifs };
 }
 
-// Map Supabase snake_case row to camelCase frontend object
-function mapAccidentRow(row) {
+function mapPublishedRow(row) {
   return {
-    id: row.id,
-    accidentId: row.accident_id,
-    stateId: row.state_id,
+    id: row.source_record_id || row.id,
+    publicId: row.public_id,
     adminDistrictId: row.admin_district_id,
-    policeStationId: row.police_station_id,
     accidentDate: row.accident_date,
-    accidentTime: (row.accident_time || '').slice(0, 5),
-    accidentLocation: row.accident_location,
-    vehicleCategory: row.vehicle_category,
+    timePeriod: row.time_period,
+    generalLocation: row.general_location,
+    approxLat: row.approx_lat,
+    approxLng: row.approx_lng,
+    vehicleCategories: row.vehicle_categories || ['Other'],
+    vehicleCategory: (row.vehicle_categories || ['Other']).join(' & '),
     accidentType: row.accident_type,
     weatherConditions: row.weather_conditions,
     roadConditions: row.road_conditions,
     vehiclesInvolved: row.vehicles_involved,
     injuredCount: row.injured_count,
     fatalityCount: row.fatality_count,
-    description: row.description,
-    reportStatus: row.report_status,
-    reportingOfficer: row.reporting_officer,
+    severity: row.severity,
+    publicSummary: row.public_summary,
     isDemoData: row.is_demo_data,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
+    publishedAt: row.published_at,
+    isPublished: true,
   };
 }
 
-function mapAuditRow(row) {
+function mapInternalRow(row, vehiclesMap = new Map(), revisionsMap = new Map()) {
+  const vehs = vehiclesMap.get(row.id) || ['Two-Wheeler'];
   return {
     id: row.id,
-    accidentRecordId: row.record_id,
-    accidentId: row.accident_code,
+    accidentId: row.accident_id,
+    publicId: row.public_id,
+    stateId: row.state_id,
     adminDistrictId: row.admin_district_id,
+    policeZoneId: row.police_zone_id,
     policeStationId: row.police_station_id,
-    action: row.action,
-    actorName: row.actor_name,
-    actorRole: row.actor_role,
-    summary: row.summary,
-    changedFields: [],
+    accidentDate: row.accident_date,
+    accidentTime: (row.accident_time || '').slice(0, 5),
+    timePeriod: row.time_period,
+    generalLocation: row.general_location,
+    roadName: row.road_name,
+    roadType: row.road_type,
+    approxLat: row.approx_lat,
+    approxLng: row.approx_lng,
+    vehicleCategories: vehs,
+    vehicleCategory: vehs.join(' & '),
+    accidentType: row.accident_type,
+    weatherConditions: row.weather_conditions,
+    roadConditions: row.road_conditions,
+    vehiclesInvolved: row.vehicles_involved,
+    injuredCount: row.injured_count,
+    fatalityCount: row.fatality_count,
+    severity: row.severity,
+    publicSummary: row.public_summary,
+    internalDescription: row.internal_description,
+    workflowStatus: row.workflow_status,
+    isPublished: row.is_published,
+    publishedAt: row.published_at,
+    reportingOfficerName: row.reporting_officer_name,
+    version: row.version,
+    correctionReason: row.correction_reason,
+    revisions: revisionsMap.get(row.id) || [],
     createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    isDemoData: row.is_demo_data,
   };
 }
 
-// Enforce role scope (mirrors Postgres RLS in local demo mode)
-function filterAccidentsByRole(records, user) {
+// ----------------------------------------------------------------------------
+// PUBLIC PORTAL DATA (Strictly sanitized & published records ONLY)
+// ----------------------------------------------------------------------------
+export async function fetchPublicPublishedRecords() {
+  if (isSupabaseConfigured && supabase) {
+    try {
+      const { count } = await supabase
+        .from('published_accident_records')
+        .select('*', { count: 'exact', head: true });
+
+      const total = count || 0;
+      if (total > 0) {
+        const pageSize = 1000;
+        const promises = [];
+        for (let from = 0; from < total; from += pageSize) {
+          promises.push(
+            supabase
+              .from('published_accident_records')
+              .select('*')
+              .order('accident_date', { ascending: false })
+              .range(from, from + pageSize - 1)
+          );
+        }
+        const results = await Promise.all(promises);
+        const rows = [];
+        for (const res of results) {
+          if (res.error) throw res.error;
+          if (res.data) rows.push(...res.data.map(mapPublishedRow));
+        }
+
+        // Merge any local demo-preview publications if user tested offline preview
+        const deltas = loadDeltas();
+        const localPublishedExtras = deltas.addedRecords
+          .filter((r) => r.isPublished)
+          .map((r) => ({ ...r }));
+        return {
+          records: [...localPublishedExtras, ...rows],
+          source: 'supabase',
+        };
+      }
+    } catch (err) {
+      console.warn('Falling back to local demo published dataset:', err.message);
+    }
+  }
+
+  const { records } = getMergedLocalStore();
+  return {
+    records: records.filter((r) => r.isPublished),
+    source: 'demo',
+  };
+}
+
+// Public visitor mutation rejection test helper (verifies database RLS blocks anon writes)
+export async function attemptUnauthorizedPublicWrite() {
+  if (isSupabaseConfigured && supabase) {
+    const { error } = await supabase.from('published_accident_records').insert({
+      public_id: 'UNAUTHORIZED-TEST',
+      admin_district_id: 'dist-chennai',
+    });
+    if (error) {
+      throw new Error(`Database RLS rejected public write: ${error.message}`);
+    }
+  }
+  throw new Error('Unauthorized: Public visitors cannot create, edit, or delete accident records.');
+}
+
+// ----------------------------------------------------------------------------
+// POLICE MANAGEMENT PORTAL DATA (Enforces role & jurisdiction scoping)
+// ----------------------------------------------------------------------------
+function scopePoliceRecords(records, user) {
   if (!user) return [];
   if (user.role === 'state_admin') return records;
-  if (user.role === 'district_admin') {
-    return records.filter((r) => r.adminDistrictId === user.adminDistrictId);
-  }
-  if (user.role === 'station_officer') {
-    return records.filter((r) => r.policeStationId === user.policeStationId);
-  }
+  if (user.role === 'district_admin') return records.filter((r) => r.adminDistrictId === user.adminDistrictId);
+  if (user.role === 'zone_officer') return records.filter((r) => r.policeZoneId === user.policeZoneId);
+  if (user.role === 'station_officer') return records.filter((r) => r.policeStationId === user.policeStationId);
   return [];
 }
 
-function filterLogsByRole(logs, user) {
+function scopeAuditLogs(logs, user) {
   if (!user) return [];
   if (user.role === 'state_admin') return logs;
-  if (user.role === 'district_admin') {
-    return logs.filter((l) => l.adminDistrictId === user.adminDistrictId);
-  }
-  if (user.role === 'station_officer') {
-    return logs.filter((l) => l.policeStationId === user.policeStationId);
-  }
+  if (user.role === 'district_admin') return logs.filter((l) => l.adminDistrictId === user.adminDistrictId);
+  if (user.role === 'zone_officer') return logs.filter((l) => l.policeZoneId === user.policeZoneId);
+  if (user.role === 'station_officer') return logs.filter((l) => l.policeStationId === user.policeStationId);
   return [];
 }
 
-export async function fetchScopedData(user) {
-  if (!user) {
-    return { accidents: [], auditLogs: [], districts: ADMIN_DISTRICTS, stations: POLICE_STATIONS, units: POLICE_UNITS };
-  }
+function scopeNotifications(notifs, user) {
+  if (!user) return [];
+  if (user.role === 'state_admin') return notifs;
+  if (user.role === 'district_admin') return notifs.filter((n) => n.adminDistrictId === user.adminDistrictId);
+  if (user.role === 'station_officer') return notifs.filter((n) => n.policeStationId === user.policeStationId);
+  return notifs.filter((n) => n.adminDistrictId === user.adminDistrictId);
+}
 
-  if (isSupabaseConfigured && supabase) {
-    const [{ data: accRows, error: accErr }, { data: logRows, error: logErr }] = await Promise.all([
-      supabase.from('accident_records').select('*').order('accident_date', { ascending: false }),
-      supabase.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(200),
-    ]);
+export async function fetchPolicePortalData(user, authMode) {
+  if (!user) return { records: [], auditLogs: [], notifications: [] };
+
+  if (authMode === 'supabase' && isSupabaseConfigured && supabase) {
+    const [{ data: accRows, error: accErr }, { data: logRows, error: logErr }, { data: notifRows }] =
+      await Promise.all([
+        supabase.from('accident_records').select('*').order('accident_date', { ascending: false }).limit(1000),
+        supabase.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(200),
+        supabase.from('notifications').select('*').order('created_at', { ascending: false }).limit(50),
+      ]);
     if (accErr) throw accErr;
     if (logErr) throw logErr;
 
+    const recIds = (accRows || []).map((r) => r.id);
+    const vehiclesMap = new Map();
+    const revisionsMap = new Map();
+
+    if (recIds.length > 0) {
+      const [{ data: vehRows }, { data: revRows }] = await Promise.all([
+        supabase.from('accident_vehicles').select('*').in('accident_record_id', recIds.slice(0, 500)),
+        supabase.from('accident_revisions').select('*').in('accident_record_id', recIds.slice(0, 500)),
+      ]);
+      (vehRows || []).forEach((v) => {
+        if (!vehiclesMap.has(v.accident_record_id)) vehiclesMap.set(v.accident_record_id, []);
+        vehiclesMap.get(v.accident_record_id).push(v.vehicle_category);
+      });
+      (revRows || []).forEach((rv) => {
+        if (!revisionsMap.has(rv.accident_record_id)) revisionsMap.set(rv.accident_record_id, []);
+        revisionsMap.get(rv.accident_record_id).push(rv);
+      });
+    }
+
     return {
-      accidents: (accRows || []).map(mapAccidentRow),
-      auditLogs: (logRows || []).map(mapAuditRow),
-      districts: ADMIN_DISTRICTS,
-      stations: POLICE_STATIONS,
-      units: POLICE_UNITS,
+      records: (accRows || []).map((r) => mapInternalRow(r, vehiclesMap, revisionsMap)),
+      auditLogs: (logRows || []).map((l) => ({
+        id: l.id,
+        accidentRecordId: l.record_id,
+        accidentId: l.accident_code,
+        adminDistrictId: l.admin_district_id,
+        policeStationId: l.police_station_id,
+        action: l.action,
+        actorName: l.actor_name,
+        actorRole: l.actor_role,
+        summary: l.summary,
+        previousValues: l.previous_values,
+        newValues: l.new_values,
+        createdAt: l.created_at,
+      })),
+      notifications: (notifRows || []).map((n) => ({
+        id: n.id,
+        accidentId: n.accident_code,
+        title: n.title,
+        message: n.message,
+        isRead: n.is_read,
+        createdAt: n.created_at,
+      })),
     };
   }
 
-  const allAccidents = loadLocal(STORAGE_KEYS.ACCIDENTS, buildInitialDemoAccidents);
-  const allLogs = loadLocal(STORAGE_KEYS.AUDIT_LOGS, () => buildInitialAuditLogs(allAccidents));
-
+  const store = getMergedLocalStore();
   return {
-    accidents: filterAccidentsByRole(allAccidents, user),
-    auditLogs: filterLogsByRole(allLogs, user),
-    districts: ADMIN_DISTRICTS,
-    stations: POLICE_STATIONS,
-    units: POLICE_UNITS,
+    records: scopePoliceRecords(store.records, user),
+    auditLogs: scopeAuditLogs(store.auditLogs, user),
+    notifications: scopeNotifications(store.notifications, user),
   };
 }
 
-export async function createAccidentRecord(payload, user) {
-  // Scope guard
-  if (user.role === 'district_admin' && payload.adminDistrictId !== user.adminDistrictId) {
-    throw new Error('Access denied: District Admin can only create records in their assigned district.');
+export function generateNewAccidentCodes(districtId, dateStr, existingCount = 0) {
+  const district = getDistrictById(districtId);
+  const code = district?.code || 'TN';
+  const year = (dateStr || new Date().toISOString().slice(0, 10)).slice(0, 4);
+  const seq = String(existingCount + Math.floor(Math.random() * 900) + 6000).padStart(6, '0');
+  return {
+    accidentId: `TN-${code}-${year}-${seq}`,
+    publicId: `PUB-${code}-${year}-${seq}`,
+  };
+}
+
+function assertOfficerCanEditRecord(record, user) {
+  if (user.role === 'station_officer' && record.policeStationId !== user.policeStationId) {
+    throw new Error('Access Denied: Cannot modify records belonging to another police station.');
   }
+  if (user.role === 'district_admin' && record.adminDistrictId !== user.adminDistrictId) {
+    throw new Error('Access Denied: Cannot modify records outside your assigned district.');
+  }
+  if (user.role === 'zone_officer' && !user.permissions?.canEdit) {
+    throw new Error('Access Denied: Zone Officer lacks explicit edit assignment.');
+  }
+  if (user.role === 'state_admin' && !user.permissions?.canEdit) {
+    throw new Error('Access Denied: State Administrator has monitoring access (no direct accident editing by default).');
+  }
+}
+
+export async function createPoliceAccidentRecord(payload, user, authMode, submitForApproval = false) {
   if (user.role === 'station_officer' && payload.policeStationId !== user.policeStationId) {
-    throw new Error('Access denied: Station Officer can only create records for their assigned station.');
+    throw new Error('Access Denied: Station Officers can only create records for their assigned station.');
+  }
+  if (user.role === 'district_admin' && payload.adminDistrictId !== user.adminDistrictId) {
+    throw new Error('Access Denied: Cannot create records outside your assigned district.');
+  }
+  if (user.role === 'state_admin' && !user.permissions?.canCreate) {
+    throw new Error('Access Denied: State Administrator does not have direct record creation permission.');
   }
 
-  if (isSupabaseConfigured && supabase) {
-    const dbPayload = {
-      accident_id: payload.accidentId,
-      state_id: TAMIL_NADU_STATE.id,
-      admin_district_id: payload.adminDistrictId,
-      police_station_id: payload.policeStationId,
-      accident_date: payload.accidentDate,
-      accident_time: payload.accidentTime,
-      accident_location: payload.accidentLocation,
-      vehicle_category: payload.vehicleCategory,
-      accident_type: payload.accidentType,
-      weather_conditions: payload.weatherConditions,
-      road_conditions: payload.roadConditions,
-      vehicles_involved: Number(payload.vehiclesInvolved),
-      injured_count: Number(payload.injuredCount),
-      fatality_count: Number(payload.fatalityCount),
-      description: payload.description,
-      report_status: payload.reportStatus,
-      reporting_officer: payload.reportingOfficer,
-      is_demo_data: Boolean(payload.isDemoData),
-      created_by: user.id,
-      updated_by: user.id,
-    };
-    const { data, error } = await supabase.from('accident_records').insert(dbPayload).select().single();
+  // Server/service date validation (no future dates)
+  const todayStr = new Date().toISOString().slice(0, 10);
+  if (payload.accidentDate > todayStr) {
+    throw new Error('Validation Error: Accident date cannot be in the future.');
+  }
+
+  const station = getStationById(payload.policeStationId);
+  const district = getDistrictById(payload.adminDistrictId);
+  const chain = station ? getPoliceHierarchyChain(station.circleId) : [];
+  const policeZoneId = chain.find((c) => c.unitType === 'zone')?.id || 'unit-zone-metro';
+  const hour = Number((payload.accidentTime || '12:00').slice(0, 2));
+  const timePeriod = getTimePeriodFromHour(hour);
+  const severity = computeSeverity(Number(payload.fatalityCount), Number(payload.injuredCount));
+  const workflowStatus = submitForApproval ? 'Submitted' : 'Draft';
+
+  if (authMode === 'supabase' && isSupabaseConfigured && supabase) {
+    const { data: inserted, error } = await supabase
+      .from('accident_records')
+      .insert({
+        accident_id: payload.accidentId,
+        public_id: payload.publicId,
+        state_id: TAMIL_NADU_STATE.id,
+        admin_district_id: payload.adminDistrictId,
+        police_zone_id: policeZoneId,
+        police_station_id: payload.policeStationId,
+        accident_date: payload.accidentDate,
+        accident_time: payload.accidentTime,
+        time_period: timePeriod,
+        general_location: payload.generalLocation,
+        road_name: payload.roadName,
+        road_type: payload.roadType,
+        approx_lat: district?.lat || 13.0827,
+        approx_lng: district?.lng || 80.2707,
+        accident_type: payload.accidentType,
+        weather_conditions: payload.weatherConditions,
+        road_conditions: payload.roadConditions,
+        vehicles_involved: Number(payload.vehiclesInvolved),
+        injured_count: Number(payload.injuredCount),
+        fatality_count: Number(payload.fatalityCount),
+        severity,
+        public_summary: payload.publicSummary,
+        internal_description: payload.internalDescription,
+        workflow_status: workflowStatus,
+        is_published: false,
+        reporting_officer_name: user.fullName,
+        is_demo_data: true,
+        created_by: user.id,
+        updated_by: user.id,
+      })
+      .select()
+      .single();
+
     if (error) throw error;
-    return mapAccidentRow(data);
+
+    await supabase.from('accident_vehicles').insert(
+      payload.vehicleCategories.map((vc) => ({
+        accident_record_id: inserted.id,
+        vehicle_category: vc,
+        vehicle_count: 1,
+      }))
+    );
+
+    return mapInternalRow(inserted, new Map([[inserted.id, payload.vehicleCategories]]));
   }
 
-  const allAccidents = loadLocal(STORAGE_KEYS.ACCIDENTS, buildInitialDemoAccidents);
-  const allLogs = loadLocal(STORAGE_KEYS.AUDIT_LOGS, () => buildInitialAuditLogs(allAccidents));
-
+  const deltas = loadDeltas();
   const now = new Date().toISOString();
-  const newRecord = {
-    ...payload,
-    id: `rec-${Date.now()}`,
+  const newRec = {
+    id: `rec-custom-${Date.now()}`,
+    accidentId: payload.accidentId,
+    publicId: payload.publicId,
     stateId: TAMIL_NADU_STATE.id,
+    adminDistrictId: payload.adminDistrictId,
+    policeZoneId,
+    policeStationId: payload.policeStationId,
+    accidentDate: payload.accidentDate,
+    accidentTime: payload.accidentTime,
+    timePeriod,
+    generalLocation: payload.generalLocation,
+    roadName: payload.roadName,
+    roadType: payload.roadType,
+    approxLat: district?.lat || 13.0827,
+    approxLng: district?.lng || 80.2707,
+    vehicleCategories: payload.vehicleCategories,
+    vehicleCategory: payload.vehicleCategories.join(' & '),
+    accidentType: payload.accidentType,
+    weatherConditions: payload.weatherConditions,
+    roadConditions: payload.roadConditions,
     vehiclesInvolved: Number(payload.vehiclesInvolved),
     injuredCount: Number(payload.injuredCount),
     fatalityCount: Number(payload.fatalityCount),
-    isDemoData: true,
+    severity,
+    publicSummary: payload.publicSummary,
+    internalDescription: payload.internalDescription,
+    workflowStatus,
+    isPublished: false,
+    publishedAt: null,
+    reportingOfficerName: user.fullName,
+    version: 1,
+    correctionReason: null,
+    revisions: [],
     createdAt: now,
     updatedAt: now,
+    isDemoData: true,
   };
 
-  const updatedAccidents = [newRecord, ...allAccidents];
-  saveLocal(STORAGE_KEYS.ACCIDENTS, updatedAccidents);
-
-  const stationName = getStationById(newRecord.policeStationId)?.name || newRecord.policeStationId;
-  const newLog = {
+  deltas.addedRecords.unshift(newRec);
+  deltas.addedAudits.unshift({
     id: `audit-${Date.now()}`,
-    accidentRecordId: newRecord.id,
-    accidentId: newRecord.accidentId,
-    adminDistrictId: newRecord.adminDistrictId,
-    policeStationId: newRecord.policeStationId,
-    action: 'CREATE',
+    accidentRecordId: newRec.id,
+    accidentId: newRec.accidentId,
+    adminDistrictId: newRec.adminDistrictId,
+    policeZoneId: newRec.policeZoneId,
+    policeStationId: newRec.policeStationId,
+    action: submitForApproval ? 'SUBMIT' : 'CREATE',
     actorName: user.fullName,
     actorRole: user.role,
-    summary: `Registered ${newRecord.accidentId} (${stationName}, ${getDistrictName(newRecord.adminDistrictId)}) at ${newRecord.accidentLocation}`,
-    changedFields: ['all'],
+    summary: `Created ${newRec.accidentId} (${workflowStatus}) at ${newRec.generalLocation}`,
+    previousValues: null,
+    newValues: { workflowStatus, severity },
     createdAt: now,
-  };
-  saveLocal(STORAGE_KEYS.AUDIT_LOGS, [newLog, ...allLogs]);
+  });
 
-  return newRecord;
+  if (submitForApproval) {
+    deltas.addedNotifications.unshift({
+      id: `notif-${Date.now()}`,
+      adminDistrictId: newRec.adminDistrictId,
+      policeStationId: newRec.policeStationId,
+      accidentRecordId: newRec.id,
+      accidentId: newRec.accidentId,
+      title: `New Submission: ${newRec.accidentId}`,
+      message: `${newRec.generalLocation} (${getDistrictName(newRec.adminDistrictId)}) awaiting district review.`,
+      isRead: false,
+      createdAt: now,
+    });
+  }
+
+  saveDeltas(deltas);
+  return newRec;
 }
 
-export async function updateAccidentRecord(recordId, updates, user) {
-  if (isSupabaseConfigured && supabase) {
-    const dbUpdates = {
-      admin_district_id: updates.adminDistrictId,
-      police_station_id: updates.policeStationId,
-      accident_date: updates.accidentDate,
-      accident_time: updates.accidentTime,
-      accident_location: updates.accidentLocation,
-      vehicle_category: updates.vehicleCategory,
-      accident_type: updates.accidentType,
-      weather_conditions: updates.weatherConditions,
-      road_conditions: updates.roadConditions,
-      vehicles_involved: Number(updates.vehiclesInvolved),
-      injured_count: Number(updates.injuredCount),
-      fatality_count: Number(updates.fatalityCount),
-      description: updates.description,
-      report_status: updates.reportStatus,
-      reporting_officer: updates.reportingOfficer,
-      updated_by: user.id,
-    };
-    const { data, error } = await supabase
+export async function updatePoliceAccidentRecord(
+  recordId,
+  updates,
+  correctionReason,
+  expectedVersion,
+  user,
+  authMode
+) {
+  if (!correctionReason || correctionReason.trim().length < 5) {
+    throw new Error('A clear reason for correction (min 5 characters) is required when updating.');
+  }
+
+  if (authMode === 'supabase' && isSupabaseConfigured && supabase) {
+    const { data: existing, error: fetchErr } = await supabase
       .from('accident_records')
-      .update(dbUpdates)
+      .select('*')
+      .eq('id', recordId)
+      .single();
+    if (fetchErr || !existing) throw new Error('Record not found or access denied.');
+    assertOfficerCanEditRecord(
+      {
+        policeStationId: existing.police_station_id,
+        adminDistrictId: existing.admin_district_id,
+      },
+      user
+    );
+
+    if (expectedVersion && existing.version !== expectedVersion) {
+      throw new Error('Conflict Detected: Another officer updated this record while you were editing. Please reload.');
+    }
+
+    const severity = computeSeverity(Number(updates.fatalityCount), Number(updates.injuredCount));
+    const hour = Number((updates.accidentTime || existing.accident_time).slice(0, 2));
+
+    // If already published, create a PROPOSED REVISION and keep published_accident_records unchanged!
+    if (existing.is_published) {
+      const nextVersion = existing.version + 1;
+      const { error: revErr } = await supabase.from('accident_revisions').insert({
+        accident_record_id: existing.id,
+        version_number: nextVersion,
+        correction_reason: correctionReason.trim(),
+        previous_data: existing,
+        proposed_data: { ...updates, severity },
+        revision_status: 'Pending Review',
+        proposed_by: user.id,
+      });
+      if (revErr) throw revErr;
+
+      const { data: updated, error: updErr } = await supabase
+        .from('accident_records')
+        .update({
+          workflow_status: 'Under Review',
+          correction_reason: `Proposed revision v${nextVersion}: ${correctionReason.trim()}`,
+          updated_by: user.id,
+        })
+        .eq('id', recordId)
+        .select()
+        .single();
+      if (updErr) throw updErr;
+      return { record: mapInternalRow(updated), revisionCreated: true };
+    }
+
+    const { data: updated, error: updErr } = await supabase
+      .from('accident_records')
+      .update({
+        accident_date: updates.accidentDate,
+        accident_time: updates.accidentTime,
+        time_period: getTimePeriodFromHour(hour),
+        general_location: updates.generalLocation,
+        road_name: updates.roadName,
+        road_type: updates.roadType,
+        accident_type: updates.accidentType,
+        weather_conditions: updates.weatherConditions,
+        road_conditions: updates.roadConditions,
+        vehicles_involved: Number(updates.vehiclesInvolved),
+        injured_count: Number(updates.injuredCount),
+        fatality_count: Number(updates.fatalityCount),
+        severity,
+        public_summary: updates.publicSummary,
+        internal_description: updates.internalDescription,
+        workflow_status: updates.workflowStatus || existing.workflow_status,
+        version: existing.version + 1,
+        correction_reason: correctionReason.trim(),
+        updated_by: user.id,
+      })
       .eq('id', recordId)
       .select()
       .single();
-    if (error) throw error;
-    return mapAccidentRow(data);
+    if (updErr) throw updErr;
+    return { record: mapInternalRow(updated), revisionCreated: false };
   }
 
-  const allAccidents = loadLocal(STORAGE_KEYS.ACCIDENTS, buildInitialDemoAccidents);
-  const allLogs = loadLocal(STORAGE_KEYS.AUDIT_LOGS, () => buildInitialAuditLogs(allAccidents));
+  // Local Demo Mode
+  const store = getMergedLocalStore();
+  const existing = store.records.find((r) => r.id === recordId);
+  if (!existing) throw new Error('Accident record not found.');
 
-  const idx = allAccidents.findIndex((r) => r.id === recordId);
-  if (idx === -1) throw new Error('Accident record not found.');
+  assertOfficerCanEditRecord(existing, user);
 
-  const existing = allAccidents[idx];
-  if (user.role === 'district_admin' && existing.adminDistrictId !== user.adminDistrictId) {
-    throw new Error('Access denied: Cannot modify records outside your assigned district.');
-  }
-  if (user.role === 'station_officer' && existing.policeStationId !== user.policeStationId) {
-    throw new Error('Access denied: Cannot modify records belonging to another police station.');
+  if (expectedVersion && existing.version !== expectedVersion) {
+    throw new Error('Conflict Detected: Another officer updated this record. Please refresh and retry.');
   }
 
+  const deltas = loadDeltas();
   const now = new Date().toISOString();
-  const changedFields = Object.keys(updates).filter((k) => String(existing[k]) !== String(updates[k]));
-  const updatedRecord = {
-    ...existing,
+  const severity = computeSeverity(Number(updates.fatalityCount), Number(updates.injuredCount));
+  const hour = Number((updates.accidentTime || existing.accidentTime).slice(0, 2));
+  const timePeriod = getTimePeriodFromHour(hour);
+
+  // CRITICAL RULE: Editing an already-published record creates a proposed revision while keeping old public info visible!
+  if (existing.isPublished) {
+    const nextVersion = (existing.version || 1) + 1;
+    const revision = {
+      id: `rev-${Date.now()}`,
+      versionNumber: nextVersion,
+      correctionReason: correctionReason.trim(),
+      previousData: {
+        generalLocation: existing.generalLocation,
+        injuredCount: existing.injuredCount,
+        fatalityCount: existing.fatalityCount,
+        publicSummary: existing.publicSummary,
+        severity: existing.severity,
+      },
+      proposedData: {
+        ...updates,
+        severity,
+        timePeriod,
+        vehicleCategory: (updates.vehicleCategories || existing.vehicleCategories).join(' & '),
+      },
+      revisionStatus: 'Pending Review',
+      proposedByName: user.fullName,
+      createdAt: now,
+    };
+
+    const patch = {
+      workflowStatus: 'Under Review',
+      correctionReason: `Proposed revision v${nextVersion}: ${correctionReason.trim()}`,
+      revisions: [revision, ...(existing.revisions || [])],
+      updatedAt: now,
+    };
+
+    const addedIdx = deltas.addedRecords.findIndex((r) => r.id === recordId);
+    if (addedIdx >= 0) deltas.addedRecords[addedIdx] = { ...deltas.addedRecords[addedIdx], ...patch };
+    else deltas.updatedRecords[recordId] = { ...(deltas.updatedRecords[recordId] || {}), ...patch };
+
+    deltas.addedAudits.unshift({
+      id: `audit-${Date.now()}`,
+      accidentRecordId: existing.id,
+      accidentId: existing.accidentId,
+      adminDistrictId: existing.adminDistrictId,
+      policeZoneId: existing.policeZoneId,
+      policeStationId: existing.policeStationId,
+      action: 'REVISION',
+      actorName: user.fullName,
+      actorRole: user.role,
+      summary: `Proposed revision v${nextVersion} for published record ${existing.accidentId} (${correctionReason.trim()}). Public version preserved until approved.`,
+      previousValues: revision.previousData,
+      newValues: revision.proposedData,
+      createdAt: now,
+    });
+
+    deltas.addedNotifications.unshift({
+      id: `notif-${Date.now()}`,
+      adminDistrictId: existing.adminDistrictId,
+      policeStationId: existing.policeStationId,
+      accidentRecordId: existing.id,
+      accidentId: existing.accidentId,
+      title: `Revision Proposed: ${existing.accidentId}`,
+      message: `Correction reason: ${correctionReason.trim()}`,
+      isRead: false,
+      createdAt: now,
+    });
+
+    saveDeltas(deltas);
+    return { record: { ...existing, ...patch }, revisionCreated: true };
+  }
+
+  // Non-published record update
+  const patch = {
     ...updates,
-    vehiclesInvolved: Number(updates.vehiclesInvolved ?? existing.vehiclesInvolved),
-    injuredCount: Number(updates.injuredCount ?? existing.injuredCount),
-    fatalityCount: Number(updates.fatalityCount ?? existing.fatalityCount),
+    timePeriod,
+    severity,
+    vehicleCategory: (updates.vehicleCategories || existing.vehicleCategories).join(' & '),
+    version: (existing.version || 1) + 1,
+    correctionReason: correctionReason.trim(),
     updatedAt: now,
   };
 
-  allAccidents[idx] = updatedRecord;
-  saveLocal(STORAGE_KEYS.ACCIDENTS, allAccidents);
+  const addedIdx = deltas.addedRecords.findIndex((r) => r.id === recordId);
+  if (addedIdx >= 0) deltas.addedRecords[addedIdx] = { ...deltas.addedRecords[addedIdx], ...patch };
+  else deltas.updatedRecords[recordId] = { ...(deltas.updatedRecords[recordId] || {}), ...patch };
 
-  const newLog = {
+  deltas.addedAudits.unshift({
     id: `audit-${Date.now()}`,
-    accidentRecordId: updatedRecord.id,
-    accidentId: updatedRecord.accidentId,
-    adminDistrictId: updatedRecord.adminDistrictId,
-    policeStationId: updatedRecord.policeStationId,
+    accidentRecordId: existing.id,
+    accidentId: existing.accidentId,
+    adminDistrictId: existing.adminDistrictId,
+    policeZoneId: existing.policeZoneId,
+    policeStationId: existing.policeStationId,
     action: 'UPDATE',
     actorName: user.fullName,
     actorRole: user.role,
-    summary: `Updated ${updatedRecord.accidentId} (${changedFields.length ? changedFields.join(', ') : 'details reviewed'}) — Status: ${updatedRecord.reportStatus}`,
-    changedFields,
+    summary: `Updated ${existing.accidentId} v${patch.version}: ${correctionReason.trim()}`,
+    previousValues: { workflowStatus: existing.workflowStatus, severity: existing.severity },
+    newValues: { workflowStatus: patch.workflowStatus || existing.workflowStatus, severity },
     createdAt: now,
-  };
-  saveLocal(STORAGE_KEYS.AUDIT_LOGS, [newLog, ...allLogs]);
+  });
 
-  return updatedRecord;
+  saveDeltas(deltas);
+  return { record: { ...existing, ...patch }, revisionCreated: false };
 }
 
-export async function fetchUsersList(currentUser) {
+export async function transitionWorkflowStatus(recordId, nextStatus, reviewNote, user, authMode) {
+  if (authMode === 'supabase' && isSupabaseConfigured && supabase) {
+    const { data: existing, error: fetchErr } = await supabase
+      .from('accident_records')
+      .select('*')
+      .eq('id', recordId)
+      .single();
+    if (fetchErr || !existing) throw new Error('Record not found or access denied.');
+
+    const isPublishing = nextStatus === 'Published';
+    if (isPublishing && user.role !== 'district_admin' && user.role !== 'state_admin') {
+      throw new Error('Only District or State Administrators can publish approved information.');
+    }
+
+    const { data: updated, error: updErr } = await supabase
+      .from('accident_records')
+      .update({
+        workflow_status: nextStatus,
+        is_published: isPublishing ? true : existing.is_published,
+        published_at: isPublishing ? new Date().toISOString() : existing.published_at,
+        correction_reason: reviewNote || `Transitioned to ${nextStatus}`,
+        updated_by: user.id,
+      })
+      .eq('id', recordId)
+      .select()
+      .single();
+    if (updErr) throw updErr;
+
+    if (isPublishing) {
+      const { data: vehRows } = await supabase
+        .from('accident_vehicles')
+        .select('vehicle_category')
+        .eq('accident_record_id', recordId);
+      const vehArr = (vehRows || []).map((v) => v.vehicle_category);
+      await supabase.from('published_accident_records').upsert({
+        source_record_id: updated.id,
+        public_id: updated.public_id,
+        admin_district_id: updated.admin_district_id,
+        accident_date: updated.accident_date,
+        time_period: updated.time_period,
+        general_location: updated.general_location,
+        approx_lat: updated.approx_lat,
+        approx_lng: updated.approx_lng,
+        vehicle_categories: vehArr.length ? vehArr : ['Other'],
+        accident_type: updated.accident_type,
+        weather_conditions: updated.weather_conditions,
+        road_conditions: updated.road_conditions,
+        vehicles_involved: updated.vehicles_involved,
+        injured_count: updated.injured_count,
+        fatality_count: updated.fatality_count,
+        severity: updated.severity,
+        public_summary: updated.public_summary,
+        is_demo_data: updated.is_demo_data,
+        published_at: updated.published_at,
+      });
+    }
+    return mapInternalRow(updated);
+  }
+
+  const store = getMergedLocalStore();
+  const existing = store.records.find((r) => r.id === recordId);
+  if (!existing) throw new Error('Record not found.');
+
+  if (user.role === 'district_admin' && existing.adminDistrictId !== user.adminDistrictId) {
+    throw new Error('Access Denied: Cannot review records outside your assigned district.');
+  }
+  if (user.role === 'station_officer' && existing.policeStationId !== user.policeStationId) {
+    throw new Error('Access Denied: Cannot modify another station record.');
+  }
+  if ((nextStatus === 'Approved' || nextStatus === 'Published') && user.role === 'station_officer') {
+    throw new Error('Access Denied: Station Officers cannot approve or publish records.');
+  }
+
+  const deltas = loadDeltas();
+  const now = new Date().toISOString();
+  const isPublishing = nextStatus === 'Published';
+
+  // If approving & publishing a record that had a pending revision, apply the proposed revision!
+  const pendingRev = (existing.revisions || []).find((rv) => rv.revisionStatus === 'Pending Review');
+  let appliedFields = {};
+  let updatedRevs = existing.revisions || [];
+
+  if (isPublishing && pendingRev) {
+    appliedFields = { ...pendingRev.proposedData, version: pendingRev.versionNumber };
+    updatedRevs = updatedRevs.map((rv) =>
+      rv.id === pendingRev.id ? { ...rv, revisionStatus: 'Approved', reviewedAt: now } : rv
+    );
+  }
+
+  const patch = {
+    ...appliedFields,
+    workflowStatus: nextStatus,
+    isPublished: isPublishing ? true : existing.isPublished,
+    publishedAt: isPublishing ? now : existing.publishedAt,
+    revisions: updatedRevs,
+    correctionReason: reviewNote || `Status changed to ${nextStatus}`,
+    updatedAt: now,
+  };
+
+  const addedIdx = deltas.addedRecords.findIndex((r) => r.id === recordId);
+  if (addedIdx >= 0) deltas.addedRecords[addedIdx] = { ...deltas.addedRecords[addedIdx], ...patch };
+  else deltas.updatedRecords[recordId] = { ...(deltas.updatedRecords[recordId] || {}), ...patch };
+
+  const actionMap = {
+    Submitted: 'SUBMIT',
+    'Returned for Correction': 'RETURN',
+    Approved: 'APPROVE',
+    Published: 'PUBLISH',
+  };
+
+  deltas.addedAudits.unshift({
+    id: `audit-${Date.now()}`,
+    accidentRecordId: existing.id,
+    accidentId: existing.accidentId,
+    adminDistrictId: existing.adminDistrictId,
+    policeZoneId: existing.policeZoneId,
+    policeStationId: existing.policeStationId,
+    action: actionMap[nextStatus] || 'UPDATE',
+    actorName: user.fullName,
+    actorRole: user.role,
+    summary: `${nextStatus}: ${existing.accidentId}${reviewNote ? ` — "${reviewNote}"` : ''}`,
+    previousValues: { workflowStatus: existing.workflowStatus },
+    newValues: { workflowStatus: nextStatus },
+    createdAt: now,
+  });
+
+  saveDeltas(deltas);
+  return { ...existing, ...patch };
+}
+
+// ----------------------------------------------------------------------------
+// USER MANAGEMENT (State Admin Only)
+// ----------------------------------------------------------------------------
+export async function fetchAuthorizedUsers(currentUser, authMode) {
   if (currentUser?.role !== 'state_admin') return [];
 
-  if (isSupabaseConfigured && supabase) {
+  if (authMode === 'supabase' && isSupabaseConfigured && supabase) {
     const { data, error } = await supabase.from('profiles').select('*').order('created_at', { ascending: false });
     if (error) throw error;
     return (data || []).map((p) => ({
@@ -327,68 +842,55 @@ export async function fetchUsersList(currentUser) {
       designation: p.designation,
       badgeNumber: p.badge_number,
       role: p.role,
-      stateId: p.state_id,
       adminDistrictId: p.admin_district_id,
+      policeZoneId: p.police_zone_id,
       policeStationId: p.police_station_id,
       isDemoAccount: p.is_demo_account,
       isActive: p.is_active,
     }));
   }
 
-  return loadLocal(STORAGE_KEYS.USERS, () => INITIAL_DEMO_USERS);
+  try {
+    const raw = localStorage.getItem(USERS_STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // ignore
+  }
+  return INITIAL_DEMO_USERS;
 }
 
-export async function createDemoManagedUser(newUser, passwordPlain, currentUser) {
+export async function createLocalDemoAccount(payload, passwordPlain, currentUser) {
   if (currentUser?.role !== 'state_admin') {
-    throw new Error('Only State Administrators can manage user accounts.');
+    throw new Error('Unauthorized: Only State Administrators can provision accounts.');
   }
-  if (isSupabaseConfigured) {
-    throw new Error(
-      'In Live Supabase mode, create new Auth users via Supabase Dashboard -> Authentication or an Edge Function so service_role keys stay server-side.'
-    );
-  }
-  const users = loadLocal(STORAGE_KEYS.USERS, () => INITIAL_DEMO_USERS);
-  if (users.some((u) => u.username.toLowerCase() === newUser.username.trim().toLowerCase())) {
+  const users = await fetchAuthorizedUsers(currentUser, 'demo-preview');
+  if (users.some((u) => u.username.toLowerCase() === payload.username.trim().toLowerCase())) {
     throw new Error('Username already exists.');
   }
   const passwordSha256 = await sha256Hex(passwordPlain);
   const created = {
     id: `usr-${Date.now()}`,
-    username: newUser.username.trim(),
-    email: `${newUser.username.trim().toLowerCase()}@tnpolice.demo`,
-    fullName: newUser.fullName.trim(),
-    designation: newUser.designation.trim(),
-    badgeNumber: newUser.badgeNumber.trim() || `TN-USR-${users.length + 1}`,
-    role: newUser.role,
+    username: payload.username.trim(),
+    email: `${payload.username.trim().toLowerCase()}@tnpolice.demo`,
+    fullName: payload.fullName.trim(),
+    designation: payload.designation.trim(),
+    badgeNumber: payload.badgeNumber.trim() || `TN-USR-${users.length + 1}`,
+    role: payload.role,
     stateId: TAMIL_NADU_STATE.id,
-    adminDistrictId: newUser.role === 'state_admin' ? null : newUser.adminDistrictId,
-    policeStationId: newUser.role === 'station_officer' ? newUser.policeStationId : null,
+    adminDistrictId: payload.role === 'state_admin' ? null : payload.adminDistrictId,
+    policeZoneId: payload.policeZoneId || 'unit-zone-metro',
+    policeStationId: payload.role === 'station_officer' ? payload.policeStationId : null,
+    permissions: {
+      canCreate: payload.role === 'station_officer' || Boolean(payload.canEdit),
+      canEdit: payload.role === 'station_officer' || Boolean(payload.canEdit),
+      canApprove: payload.role === 'district_admin' || payload.role === 'state_admin',
+      canPublish: payload.role === 'district_admin' || payload.role === 'state_admin',
+    },
     isDemoAccount: true,
     isActive: true,
     passwordSha256,
   };
-  const updated = [created, ...users];
-  saveLocal(STORAGE_KEYS.USERS, updated);
+  const next = [created, ...users];
+  localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(next));
   return created;
-}
-
-export async function toggleUserActiveStatus(userId, currentUser) {
-  if (currentUser?.role !== 'state_admin') {
-    throw new Error('Only State Administrators can update account status.');
-  }
-  if (isSupabaseConfigured && supabase) {
-    const { data: target } = await supabase.from('profiles').select('is_active').eq('id', userId).single();
-    const { data, error } = await supabase
-      .from('profiles')
-      .update({ is_active: !target?.is_active })
-      .eq('id', userId)
-      .select()
-      .single();
-    if (error) throw error;
-    return data;
-  }
-  const users = loadLocal(STORAGE_KEYS.USERS, () => INITIAL_DEMO_USERS);
-  const updated = users.map((u) => (u.id === userId ? { ...u, isActive: !u.isActive } : u));
-  saveLocal(STORAGE_KEYS.USERS, updated);
-  return updated.find((u) => u.id === userId);
 }

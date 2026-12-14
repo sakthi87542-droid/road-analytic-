@@ -1,264 +1,143 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AuthProvider, useAuth } from './context/AuthContext';
-import LoginPage from './components/LoginPage';
-import Sidebar, { NAV_ITEMS } from './components/Sidebar';
-import TopBar from './components/TopBar';
-import FilterBar, { DEFAULT_FILTERS, applyFilters } from './components/FilterBar';
-import OverviewDashboard from './components/OverviewDashboard';
-import AccidentRecordsTable from './components/AccidentRecordsTable';
-import AccidentForm from './components/AccidentForm';
-import ChartsPanel from './components/ChartsPanel';
-import { DistrictAnalysisView, PoliceStationsView } from './components/DistrictAndStationsView';
-import { AuditHistoryView, ReportsView } from './components/ReportsAndAuditView';
-import { SettingsView, UserManagementView } from './components/UserManagementAndSettings';
+import React from 'react';
+import { BrowserRouter, Outlet, Route, Routes } from 'react-router-dom';
+import { LanguageProvider } from './context/LanguageContext';
+import { AuthProvider } from './context/AuthContext';
+import { PublicDataProvider } from './context/PublicDataContext';
+import PublicLayout from './components/public/PublicLayout';
+import HomePage from './pages/public/HomePage';
+import DistrictsDirectoryPage from './pages/public/DistrictsDirectoryPage';
+import DistrictDetailPage from './pages/public/DistrictDetailPage';
+import CompareDistrictsPage from './pages/public/CompareDistrictsPage';
+import PublicAnalyticsPage from './pages/public/PublicAnalyticsPage';
 import {
-  createAccidentRecord,
-  fetchScopedData,
-  updateAccidentRecord,
-} from './services/dataService';
+  PublicAccidentDetailPage,
+  PublicAccidentsListPage,
+} from './pages/public/PublicRecordsPages';
+import {
+  AboutPage,
+  NotFoundPage,
+  PrivacyPage,
+  PublicReportsPage,
+  RoadSafetyPage,
+  UnauthorizedPage,
+} from './pages/public/PublicExtraPages';
+import PoliceLoginPage from './pages/police/PoliceLoginPage';
+import PoliceLayout, { ProtectedPoliceRoute } from './components/police/PoliceLayout';
+import PoliceDashboardPage from './pages/police/PoliceDashboardPage';
+import PoliceMultiStepFormPage from './pages/police/PoliceMultiStepFormPage';
+import {
+  PoliceAccidentsListPage,
+  PoliceAnalyticsPage,
+  PoliceAuditPage,
+  PoliceRecordDetailPage,
+  PoliceReportsPage,
+  PoliceSettingsPage,
+  PoliceStationsPage,
+  PoliceUsersPage,
+} from './pages/police/PoliceManagementPages';
 
-function DashboardShell() {
-  const { user, loading: authLoading, authMode, logout } = useAuth();
-  const [activeTab, setActiveTab] = useState('overview');
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const [records, setRecords] = useState([]);
-  const [auditLogs, setAuditLogs] = useState([]);
-  const [dataLoading, setDataLoading] = useState(false);
-  const [dataError, setDataError] = useState('');
-
-  const [filters, setFilters] = useState(DEFAULT_FILTERS);
-  const [globalSearch, setGlobalSearch] = useState('');
-  const [editingRecord, setEditingRecord] = useState(null);
-
-  const loadData = useCallback(async () => {
-    if (!user) return;
-    setDataLoading(true);
-    setDataError('');
-    try {
-      const res = await fetchScopedData(user);
-      setRecords(res.accidents);
-      setAuditLogs(res.auditLogs);
-    } catch (err) {
-      setDataError(err.message || 'Unable to load monitoring data.');
-    } finally {
-      setDataLoading(false);
+class AppErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, errorMessage: '' };
+  }
+  static getDerivedStateFromError(error) {
+    return { hasError: true, errorMessage: error?.message || 'Unexpected application error.' };
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen bg-[#F4F7FB] flex items-center justify-center p-6">
+          <div className="bg-white rounded-2xl border border-red-200 p-8 max-w-md text-center space-y-4 shadow-sm">
+            <h1 className="text-xl font-bold text-[#071B36]">Something went wrong</h1>
+            <p className="text-sm text-[#64748B]">{this.state.errorMessage}</p>
+            <button
+              type="button"
+              onClick={() => window.location.assign('/')}
+              className="px-4 py-2 rounded-lg bg-[#071B36] text-white text-sm font-semibold"
+            >
+              Reload Portal
+            </button>
+          </div>
+        </div>
+      );
     }
-  }, [user]);
-
-  useEffect(() => {
-    if (user) {
-      setActiveTab('overview');
-      setFilters(DEFAULT_FILTERS);
-      setGlobalSearch('');
-      setEditingRecord(null);
-      loadData();
-    }
-  }, [user, loadData]);
-
-  // Guard against accessing a tab not allowed for current role
-  const allowedTabIds = useMemo(
-    () => (user ? NAV_ITEMS.filter((n) => n.roles.includes(user.role)).map((n) => n.id) : []),
-    [user]
-  );
-
-  useEffect(() => {
-    if (user && !allowedTabIds.includes(activeTab)) {
-      setActiveTab('overview');
-    }
-  }, [user, activeTab, allowedTabIds]);
-
-  const filteredRecords = useMemo(
-    () => applyFilters(records, filters, globalSearch),
-    [records, filters, globalSearch]
-  );
-
-  const notifications = useMemo(() => {
-    const alerts = [];
-    const pending = records.filter((r) => r.reportStatus === 'Submitted' || r.reportStatus === 'Draft');
-    if (pending.length > 0) {
-      alerts.push({
-        id: 'notif-pending',
-        title: `${pending.length} Report(s) Awaiting Review/Submission`,
-        detail: `Latest: ${pending[0].accidentId} at ${pending[0].accidentLocation}`,
-      });
-    }
-    const fatalRecent = records.filter((r) => r.fatalityCount > 0).slice(0, 2);
-    fatalRecent.forEach((f) => {
-      alerts.push({
-        id: `notif-fatal-${f.id}`,
-        title: `Fatal Incident Alert: ${f.accidentId}`,
-        detail: `${f.fatalityCount} fatality(s) reported at ${f.accidentLocation}`,
-      });
-    });
-    return alerts;
-  }, [records]);
-
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-navy-950 flex items-center justify-center text-white text-sm">
-        Initializing Tamil Nadu Road Accident Monitoring Portal...
-      </div>
-    );
+    return this.props.children;
   }
+}
 
-  if (!user) {
-    return <LoginPage />;
-  }
-
-  async function handleSaveNew(payload) {
-    await createAccidentRecord(payload, user);
-    await loadData();
-  }
-
-  async function handleUpdateExisting(recordId, updates) {
-    await updateAccidentRecord(recordId, updates, user);
-    setEditingRecord(null);
-    await loadData();
-  }
-
-  async function handleQuickStatusUpdate(rec, newStatus) {
-    await updateAccidentRecord(rec.id, { reportStatus: newStatus }, user);
-    await loadData();
-  }
-
-  function handleStartEdit(rec) {
-    setEditingRecord(rec);
-    setActiveTab('add-accident');
-  }
-
-  function handleGlobalSearch(val) {
-    setGlobalSearch(val);
-    if (val.trim() && activeTab !== 'records' && activeTab !== 'analytics' && activeTab !== 'overview') {
-      setActiveTab('records');
-    }
-  }
-
-  const showFilterBar = ['overview', 'records', 'analytics', 'reports'].includes(activeTab);
-
+function PublicShell() {
   return (
-    <div className="min-h-screen flex bg-slate-50 text-slate-900">
-      <Sidebar
-        user={user}
-        activeTab={activeTab}
-        onSelectTab={(tab) => {
-          if (tab !== 'add-accident') setEditingRecord(null);
-          setActiveTab(tab);
-        }}
-        mobileOpen={mobileMenuOpen}
-        onCloseMobile={() => setMobileMenuOpen(false)}
-      />
-
-      <div className="flex-1 flex flex-col min-w-0">
-        <TopBar
-          user={user}
-          authMode={authMode}
-          globalSearch={globalSearch}
-          onGlobalSearchChange={handleGlobalSearch}
-          onOpenMobileMenu={() => setMobileMenuOpen(true)}
-          onLogout={logout}
-          notifications={notifications}
-          onSelectTab={setActiveTab}
-        />
-
-        <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto space-y-6">
-          {dataError && (
-            <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
-              {dataError}
-            </div>
-          )}
-
-          {showFilterBar && (
-            <FilterBar
-              user={user}
-              filters={filters}
-              onChange={setFilters}
-              onReset={() => {
-                setFilters(DEFAULT_FILTERS);
-                setGlobalSearch('');
-              }}
-            />
-          )}
-
-          {dataLoading ? (
-            <div className="bg-white rounded-xl border border-slate-200 p-12 text-center text-sm text-slate-500">
-              Loading authorized records...
-            </div>
-          ) : (
-            <>
-              {activeTab === 'overview' && (
-                <OverviewDashboard
-                  user={user}
-                  records={filteredRecords}
-                  onNavigate={setActiveTab}
-                  onEditRecord={handleStartEdit}
-                />
-              )}
-
-              {activeTab === 'records' && (
-                <AccidentRecordsTable
-                  records={filteredRecords}
-                  user={user}
-                  onEditRecord={handleStartEdit}
-                  onQuickStatusUpdate={handleQuickStatusUpdate}
-                />
-              )}
-
-              {activeTab === 'add-accident' && (
-                <AccidentForm
-                  user={user}
-                  existingRecords={records}
-                  editingRecord={editingRecord}
-                  onSaveNew={handleSaveNew}
-                  onUpdateExisting={handleUpdateExisting}
-                  onCancelEdit={() => setEditingRecord(null)}
-                />
-              )}
-
-              {activeTab === 'district-analysis' && (
-                <DistrictAnalysisView
-                  user={user}
-                  records={records}
-                  onFilterByDistrict={(districtId) => {
-                    setFilters((f) => ({ ...f, districtId, stationId: 'ALL' }));
-                    setActiveTab('records');
-                  }}
-                />
-              )}
-
-              {activeTab === 'stations' && (
-                <PoliceStationsView user={user} records={records} />
-              )}
-
-              {activeTab === 'analytics' && (
-                <ChartsPanel records={filteredRecords} userRole={user.role} compact={false} />
-              )}
-
-              {activeTab === 'reports' && (
-                <ReportsView user={user} records={filteredRecords} />
-              )}
-
-              {activeTab === 'audit' && <AuditHistoryView auditLogs={auditLogs} />}
-
-              {activeTab === 'users' && user.role === 'state_admin' && (
-                <UserManagementView user={user} />
-              )}
-
-              {activeTab === 'settings' && (
-                <SettingsView user={user} authMode={authMode} onDataReset={loadData} />
-              )}
-            </>
-          )}
-        </main>
-      </div>
-    </div>
+    <PublicLayout>
+      <Outlet />
+    </PublicLayout>
   );
 }
 
 export default function App() {
   return (
-    <AuthProvider>
-      <DashboardShell />
-    </AuthProvider>
+    <AppErrorBoundary>
+      <LanguageProvider>
+        <AuthProvider>
+          <PublicDataProvider>
+            <BrowserRouter>
+              <Routes>
+                {/* PUBLIC PORTAL ROUTES (No Login Required) */}
+                <Route element={<PublicShell />}>
+                  <Route path="/" element={<HomePage />} />
+                  <Route path="/districts" element={<DistrictsDirectoryPage />} />
+                  <Route path="/district/:slug" element={<DistrictDetailPage />} />
+                  <Route path="/accidents" element={<PublicAccidentsListPage />} />
+                  <Route path="/accidents/:publicId" element={<PublicAccidentDetailPage />} />
+                  <Route path="/analytics" element={<PublicAnalyticsPage />} />
+                  <Route path="/compare" element={<CompareDistrictsPage />} />
+                  <Route path="/reports" element={<PublicReportsPage />} />
+                  <Route path="/road-safety" element={<RoadSafetyPage />} />
+                  <Route path="/about" element={<AboutPage />} />
+                  <Route path="/privacy" element={<PrivacyPage />} />
+                  <Route path="/unauthorized" element={<UnauthorizedPage />} />
+                </Route>
+
+                {/* SEPARATE POLICE LOGIN */}
+                <Route path="/police/login" element={<PoliceLoginPage />} />
+
+                {/* PROTECTED POLICE MANAGEMENT PORTAL */}
+                <Route element={<ProtectedPoliceRoute />}>
+                  <Route element={<PoliceLayout />}>
+                    <Route path="/police/dashboard" element={<PoliceDashboardPage />} />
+                    <Route path="/police/accidents" element={<PoliceAccidentsListPage filterMode="all" title="All Authorized Accident Records" />} />
+                    <Route path="/police/accidents/new" element={<PoliceMultiStepFormPage />} />
+                    <Route path="/police/accidents/:id" element={<PoliceRecordDetailPage />} />
+                    <Route path="/police/accidents/:id/edit" element={<PoliceMultiStepFormPage />} />
+                    <Route path="/police/drafts" element={<PoliceAccidentsListPage filterMode="drafts" title="Draft Accident Reports" />} />
+                    <Route path="/police/submissions" element={<PoliceAccidentsListPage filterMode="submissions" title="Submitted & Returned Reports" />} />
+                    <Route path="/police/approvals" element={<PoliceAccidentsListPage filterMode="approvals" title="Pending Approvals & Publication Queue" />} />
+                    <Route path="/police/stations" element={<PoliceStationsPage />} />
+                    <Route path="/police/analytics" element={<PoliceAnalyticsPage />} />
+                    <Route path="/police/reports" element={<PoliceReportsPage />} />
+                    <Route path="/police/audit" element={<PoliceAuditPage />} />
+                    <Route path="/police/settings" element={<PoliceSettingsPage />} />
+
+                    <Route element={<ProtectedPoliceRoute allowedRoles={['state_admin']} />}>
+                      <Route path="/police/users" element={<PoliceUsersPage />} />
+                    </Route>
+                  </Route>
+                </Route>
+
+                {/* 404 */}
+                <Route
+                  path="*"
+                  element={
+                    <PublicLayout>
+                      <NotFoundPage />
+                    </PublicLayout>
+                  }
+                />
+              </Routes>
+            </BrowserRouter>
+          </PublicDataProvider>
+        </AuthProvider>
+      </LanguageProvider>
+    </AppErrorBoundary>
   );
 }
