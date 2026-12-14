@@ -22,8 +22,8 @@ function mapProfile(p) {
     policeZoneId: p.police_zone_id,
     policeStationId: p.police_station_id,
     permissions: {
-      canCreate: p.role === 'station_officer',
-      canEdit: p.role === 'station_officer',
+      canCreate: p.role === 'station_officer' || (p.role === 'district_admin' && p.admin_district_id === 'dist-chennai'),
+      canEdit: p.role === 'station_officer' || (p.role === 'district_admin' && p.admin_district_id === 'dist-chennai'),
       canApprove: p.role === 'district_admin' || p.role === 'state_admin',
       canPublish: p.role === 'district_admin' || p.role === 'state_admin',
     },

@@ -444,6 +444,7 @@ AS $$
     WHERE p.id = (SELECT auth.uid()) AND p.is_active = TRUE
       AND (
         (p.role = 'station_officer' AND p.police_station_id = p_station_id)
+        OR (p.role = 'district_admin' AND p.admin_district_id = p_district_id AND (p.admin_district_id = 'dist-chennai' OR uj.can_edit = TRUE))
         OR (p.role = 'zone_officer' AND uj.can_edit = TRUE)
         OR (uj.admin_district_id = p_district_id AND uj.can_edit = TRUE)
         OR (uj.police_station_id = p_station_id AND uj.can_edit = TRUE)

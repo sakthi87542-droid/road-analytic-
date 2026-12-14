@@ -85,7 +85,7 @@ export const INITIAL_DEMO_USERS = [
     adminDistrictId: 'dist-chennai',
     policeZoneId: 'unit-zone-metro',
     policeStationId: null,
-    permissions: { canCreate: false, canEdit: false, canApprove: true, canPublish: true },
+    permissions: { canCreate: true, canEdit: true, canApprove: true, canPublish: true },
     isDemoAccount: true,
     isActive: true,
     passwordSha256: 'ef797c8118f02dfb649607dd5d3f8c7623048c9c063d532cc95c5ed7a898a64f',

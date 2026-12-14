@@ -489,11 +489,16 @@ export async function updatePoliceAccidentRecord(
   correctionReason,
   expectedVersion,
   user,
-  authMode
+  authMode,
+  publishDirectly = false
 ) {
   if (!correctionReason || correctionReason.trim().length < 5) {
     throw new Error('A clear reason for correction (min 5 characters) is required when updating.');
   }
+
+  const canPublishDirectly =
+    Boolean(publishDirectly) &&
+    ((user.role === 'district_admin' && Boolean(user.permissions?.canPublish)) || user.role === 'state_admin');
 
   if (authMode === 'supabase' && isSupabaseConfigured && supabase) {
     const { data: existing, error: fetchErr } = await supabase
@@ -509,6 +514,15 @@ export async function updatePoliceAccidentRecord(
       },
       user
     );
+    if (updates.policeStationId) {
+      const targetStation = getStationById(updates.policeStationId);
+      if (user.role === 'district_admin' && targetStation?.adminDistrictId !== user.adminDistrictId) {
+        throw new Error('Access Denied: Cannot reassign a record to a station outside your assigned district.');
+      }
+      if (user.role === 'station_officer' && updates.policeStationId !== user.policeStationId) {
+        throw new Error('Access Denied: Station Officers cannot reassign records to another station.');
+      }
+    }
 
     if (expectedVersion && existing.version !== expectedVersion) {
       throw new Error('Conflict Detected: Another officer updated this record while you were editing. Please reload.');
@@ -516,10 +530,11 @@ export async function updatePoliceAccidentRecord(
 
     const severity = computeSeverity(Number(updates.fatalityCount), Number(updates.injuredCount));
     const hour = Number((updates.accidentTime || existing.accident_time).slice(0, 2));
+    const timePeriod = getTimePeriodFromHour(hour);
+    const nextVersion = existing.version + 1;
 
-    // If already published, create a PROPOSED REVISION and keep published_accident_records unchanged!
-    if (existing.is_published) {
-      const nextVersion = existing.version + 1;
+    // If already published and NOT directly published by District Admin, create a PROPOSED REVISION and keep public table unchanged!
+    if (existing.is_published && !canPublishDirectly) {
       const { error: revErr } = await supabase.from('accident_revisions').insert({
         accident_record_id: existing.id,
         version_number: nextVersion,
@@ -545,12 +560,27 @@ export async function updatePoliceAccidentRecord(
       return { record: mapInternalRow(updated), revisionCreated: true };
     }
 
+    if (existing.is_published && canPublishDirectly) {
+      await supabase.from('accident_revisions').insert({
+        accident_record_id: existing.id,
+        version_number: nextVersion,
+        correction_reason: correctionReason.trim(),
+        previous_data: existing,
+        proposed_data: { ...updates, severity },
+        revision_status: 'Approved',
+        proposed_by: user.id,
+        reviewed_by: user.id,
+        reviewed_at: new Date().toISOString(),
+      });
+    }
+
     const { data: updated, error: updErr } = await supabase
       .from('accident_records')
       .update({
+        police_station_id: updates.policeStationId || existing.police_station_id,
         accident_date: updates.accidentDate,
         accident_time: updates.accidentTime,
-        time_period: getTimePeriodFromHour(hour),
+        time_period: timePeriod,
         general_location: updates.generalLocation,
         road_name: updates.roadName,
         road_type: updates.roadType,
@@ -563,8 +593,10 @@ export async function updatePoliceAccidentRecord(
         severity,
         public_summary: updates.publicSummary,
         internal_description: updates.internalDescription,
-        workflow_status: updates.workflowStatus || existing.workflow_status,
-        version: existing.version + 1,
+        workflow_status: canPublishDirectly ? 'Published' : updates.workflowStatus || existing.workflow_status,
+        is_published: canPublishDirectly ? true : existing.is_published,
+        published_at: canPublishDirectly ? new Date().toISOString() : existing.published_at,
+        version: nextVersion,
         correction_reason: correctionReason.trim(),
         updated_by: user.id,
       })
@@ -572,6 +604,31 @@ export async function updatePoliceAccidentRecord(
       .select()
       .single();
     if (updErr) throw updErr;
+
+    if (canPublishDirectly || existing.is_published) {
+      await supabase.from('published_accident_records').upsert({
+        source_record_id: updated.id,
+        public_id: updated.public_id,
+        admin_district_id: updated.admin_district_id,
+        accident_date: updated.accident_date,
+        time_period: updated.time_period,
+        general_location: updated.general_location,
+        approx_lat: updated.approx_lat,
+        approx_lng: updated.approx_lng,
+        vehicle_categories: updates.vehicleCategories || ['Other'],
+        accident_type: updated.accident_type,
+        weather_conditions: updated.weather_conditions,
+        road_conditions: updated.road_conditions,
+        vehicles_involved: updated.vehicles_involved,
+        injured_count: updated.injured_count,
+        fatality_count: updated.fatality_count,
+        severity: updated.severity,
+        public_summary: updated.public_summary,
+        is_demo_data: updated.is_demo_data,
+        published_at: updated.published_at || new Date().toISOString(),
+      });
+    }
+
     return { record: mapInternalRow(updated), revisionCreated: false };
   }
 
@@ -581,6 +638,16 @@ export async function updatePoliceAccidentRecord(
   if (!existing) throw new Error('Accident record not found.');
 
   assertOfficerCanEditRecord(existing, user);
+
+  if (updates.policeStationId) {
+    const targetStation = getStationById(updates.policeStationId);
+    if (user.role === 'district_admin' && targetStation?.adminDistrictId !== user.adminDistrictId) {
+      throw new Error('Access Denied: Cannot reassign a record to a station outside your assigned district.');
+    }
+    if (user.role === 'station_officer' && updates.policeStationId !== user.policeStationId) {
+      throw new Error('Access Denied: Station Officers cannot reassign records to another station.');
+    }
+  }
 
   if (expectedVersion && existing.version !== expectedVersion) {
     throw new Error('Conflict Detected: Another officer updated this record. Please refresh and retry.');
@@ -592,8 +659,8 @@ export async function updatePoliceAccidentRecord(
   const hour = Number((updates.accidentTime || existing.accidentTime).slice(0, 2));
   const timePeriod = getTimePeriodFromHour(hour);
 
-  // CRITICAL RULE: Editing an already-published record creates a proposed revision while keeping old public info visible!
-  if (existing.isPublished) {
+  // CRITICAL RULE: Station Officers editing an already-published record create a proposed revision while keeping old public info visible!
+  if (existing.isPublished && !canPublishDirectly) {
     const nextVersion = (existing.version || 1) + 1;
     const revision = {
       id: `rev-${Date.now()}`,
@@ -601,6 +668,8 @@ export async function updatePoliceAccidentRecord(
       correctionReason: correctionReason.trim(),
       previousData: {
         generalLocation: existing.generalLocation,
+        accidentDate: existing.accidentDate,
+        accidentTime: existing.accidentTime,
         injuredCount: existing.injuredCount,
         fatalityCount: existing.fatalityCount,
         publicSummary: existing.publicSummary,
@@ -660,13 +729,49 @@ export async function updatePoliceAccidentRecord(
     return { record: { ...existing, ...patch }, revisionCreated: true };
   }
 
-  // Non-published record update
+  // Direct update (non-published record OR Chennai District Admin updating & publishing within Chennai)
+  const nextVersion = (existing.version || 1) + 1;
+  const approvedRevision = existing.isPublished && canPublishDirectly
+    ? [
+        {
+          id: `rev-${Date.now()}`,
+          versionNumber: nextVersion,
+          correctionReason: correctionReason.trim(),
+          previousData: {
+            generalLocation: existing.generalLocation,
+            accidentDate: existing.accidentDate,
+            accidentTime: existing.accidentTime,
+            injuredCount: existing.injuredCount,
+            fatalityCount: existing.fatalityCount,
+            publicSummary: existing.publicSummary,
+          },
+          proposedData: {
+            generalLocation: updates.generalLocation,
+            accidentDate: updates.accidentDate,
+            accidentTime: updates.accidentTime,
+            injuredCount: Number(updates.injuredCount),
+            fatalityCount: Number(updates.fatalityCount),
+            publicSummary: updates.publicSummary,
+          },
+          revisionStatus: 'Approved',
+          proposedByName: user.fullName,
+          createdAt: now,
+          reviewedAt: now,
+        },
+        ...(existing.revisions || []),
+      ]
+    : existing.revisions || [];
+
   const patch = {
     ...updates,
     timePeriod,
     severity,
     vehicleCategory: (updates.vehicleCategories || existing.vehicleCategories).join(' & '),
-    version: (existing.version || 1) + 1,
+    version: nextVersion,
+    workflowStatus: canPublishDirectly ? 'Published' : updates.workflowStatus || existing.workflowStatus,
+    isPublished: canPublishDirectly ? true : existing.isPublished,
+    publishedAt: canPublishDirectly ? now : existing.publishedAt,
+    revisions: approvedRevision,
     correctionReason: correctionReason.trim(),
     updatedAt: now,
   };
@@ -681,13 +786,23 @@ export async function updatePoliceAccidentRecord(
     accidentId: existing.accidentId,
     adminDistrictId: existing.adminDistrictId,
     policeZoneId: existing.policeZoneId,
-    policeStationId: existing.policeStationId,
-    action: 'UPDATE',
+    policeStationId: patch.policeStationId || existing.policeStationId,
+    action: canPublishDirectly ? 'PUBLISH' : 'UPDATE',
     actorName: user.fullName,
     actorRole: user.role,
-    summary: `Updated ${existing.accidentId} v${patch.version}: ${correctionReason.trim()}`,
-    previousValues: { workflowStatus: existing.workflowStatus, severity: existing.severity },
-    newValues: { workflowStatus: patch.workflowStatus || existing.workflowStatus, severity },
+    summary: `Updated ${existing.accidentId} v${nextVersion} (${patch.generalLocation}, ${patch.accidentDate} ${patch.accidentTime}): ${correctionReason.trim()}`,
+    previousValues: {
+      generalLocation: existing.generalLocation,
+      accidentDate: existing.accidentDate,
+      accidentTime: existing.accidentTime,
+      severity: existing.severity,
+    },
+    newValues: {
+      generalLocation: patch.generalLocation,
+      accidentDate: patch.accidentDate,
+      accidentTime: patch.accidentTime,
+      severity,
+    },
     createdAt: now,
   });
 

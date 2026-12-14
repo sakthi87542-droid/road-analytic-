@@ -187,7 +187,7 @@ export default function PoliceMultiStepFormPage() {
     if (ok) setStep((s) => Math.min(3, s + 1));
   }
 
-  async function onFormSubmit(data, submitForApproval) {
+  async function onFormSubmit(data, submitForApproval, publishDirectly = false) {
     setSubmitError('');
     if (isEditMode && (!data.correctionReason || data.correctionReason.trim().length < 5)) {
       setSubmitError('Please provide a Reason for Correction (min 5 characters) before saving.');
@@ -204,7 +204,8 @@ export default function PoliceMultiStepFormPage() {
           data.correctionReason,
           editingRecord.version,
           user,
-          authMode
+          authMode,
+          publishDirectly
         );
         await syncAllData();
         setSubmittedResult({
@@ -374,7 +375,7 @@ export default function PoliceMultiStepFormPage() {
                 <label className="block text-xs font-bold text-[#64748B] uppercase mb-1">Police Station *</label>
                 <select
                   {...register('policeStationId')}
-                  disabled={stationLocked || isEditMode}
+                  disabled={stationLocked}
                   className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white disabled:bg-slate-100"
                 >
                   {stationsForDistrict.map((s) => (
@@ -585,12 +586,23 @@ export default function PoliceMultiStepFormPage() {
                   <button
                     type="button"
                     disabled={submitting}
-                    onClick={handleSubmit((d) => onFormSubmit(d, true))}
+                    onClick={handleSubmit((d) => onFormSubmit(d, true, false))}
                     className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold"
                   >
                     {isEditMode ? <FileCheck className="w-4 h-4" /> : <Send className="w-4 h-4" />}
                     {submitting ? 'Processing...' : isEditMode ? 'Save Revision / Update' : 'Submit for Approval'}
                   </button>
+                  {isEditMode && user.permissions?.canPublish && (
+                    <button
+                      type="button"
+                      disabled={submitting}
+                      onClick={handleSubmit((d) => onFormSubmit(d, true, true))}
+                      className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#16A34A] hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold"
+                    >
+                      <ShieldCheck className="w-4 h-4" />
+                      {submitting ? 'Publishing...' : 'Update & Publish to Public Portal'}
+                    </button>
+                  )}
                 </>
               )}
             </div>
