@@ -9,6 +9,7 @@ import DistrictsDirectoryPage from './pages/public/DistrictsDirectoryPage';
 import DistrictDetailPage from './pages/public/DistrictDetailPage';
 import CompareDistrictsPage from './pages/public/CompareDistrictsPage';
 import PublicAnalyticsPage from './pages/public/PublicAnalyticsPage';
+import RoadExplorerPage from './pages/public/RoadExplorerPage';
 import {
   PublicAccidentDetailPage,
   PublicAccidentsListPage,
@@ -25,6 +26,7 @@ import PoliceLoginPage from './pages/police/PoliceLoginPage';
 import PoliceLayout, { ProtectedPoliceRoute } from './components/police/PoliceLayout';
 import PoliceDashboardPage from './pages/police/PoliceDashboardPage';
 import PoliceMultiStepFormPage from './pages/police/PoliceMultiStepFormPage';
+import PoliceRoadDatabasePage from './pages/police/PoliceRoadDatabasePage';
 import {
   PoliceAccidentsListPage,
   PoliceAnalyticsPage,
@@ -89,6 +91,7 @@ export default function App() {
                   <Route path="/area/:slug" element={<DistrictDetailPage />} />
                   <Route path="/districts" element={<DistrictsDirectoryPage />} />
                   <Route path="/district/:slug" element={<DistrictDetailPage />} />
+                  <Route path="/roads" element={<RoadExplorerPage />} />
                   <Route path="/accidents" element={<PublicAccidentsListPage />} />
                   <Route path="/accidents/:publicId" element={<PublicAccidentDetailPage />} />
                   <Route path="/analytics" element={<PublicAnalyticsPage />} />
@@ -115,6 +118,7 @@ export default function App() {
                     <Route path="/police/submissions" element={<PoliceAccidentsListPage filterMode="submissions" title="Submitted & Returned Reports" />} />
                     <Route path="/police/approvals" element={<PoliceAccidentsListPage filterMode="approvals" title="Pending Approvals & Publication Queue" />} />
                     <Route path="/police/stations" element={<PoliceStationsPage />} />
+                    <Route path="/police/roads" element={<PoliceRoadDatabasePage />} />
                     <Route path="/police/analytics" element={<PoliceAnalyticsPage />} />
                     <Route path="/police/reports" element={<PoliceReportsPage />} />
                     <Route path="/police/audit" element={<PoliceAuditPage />} />

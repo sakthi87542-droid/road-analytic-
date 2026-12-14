@@ -36,6 +36,7 @@ export default function PublicLayout({ children }) {
   const navLinks = [
     { to: '/', label: t.nav.home, end: true },
     { to: '/areas', label: t.nav.districts },
+    { to: '/roads', label: t.nav.roads },
     { to: '/accidents', label: t.nav.records },
     { to: '/analytics', label: t.nav.analytics },
     { to: '/compare', label: t.nav.compare },

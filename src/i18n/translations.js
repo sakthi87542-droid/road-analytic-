@@ -28,6 +28,7 @@ export const TRANSLATIONS = {
     nav: {
       home: 'Home',
       districts: 'Chennai Areas',
+      roads: 'GCC Road Map',
       records: 'Accident Records',
       analytics: 'Analytics',
       compare: 'Compare Areas',
@@ -146,6 +147,7 @@ export const TRANSLATIONS = {
     nav: {
       home: 'முகப்பு',
       districts: 'சென்னை பகுதிகள்',
+      roads: 'GCC சாலை வரைபடம்',
       records: 'விபத்துப் பதிவுகள்',
       analytics: 'பகுப்பாய்வு',
       compare: 'பகுதி ஒப்பீடு',
