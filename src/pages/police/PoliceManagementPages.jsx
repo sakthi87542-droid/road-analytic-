@@ -69,11 +69,9 @@ export function PoliceAccidentsListPage({ filterMode = 'all', title = 'Authorize
   const [msg, setMsg] = useState('');
 
   const scopedStations =
-    user.role === 'state_admin' || user.role === 'zone_officer'
-      ? POLICE_STATIONS
-      : user.role === 'district_admin'
-      ? POLICE_STATIONS.filter((s) => s.adminDistrictId === user.adminDistrictId)
-      : POLICE_STATIONS.filter((s) => s.id === user.policeStationId);
+    user.role === 'station_officer'
+      ? POLICE_STATIONS.filter((s) => s.id === user.policeStationId)
+      : POLICE_STATIONS.filter((s) => s.adminDistrictId === 'dist-chennai');
 
   const filtered = useMemo(() => {
     const q = (search || globalSearch).trim().toLowerCase();
@@ -405,22 +403,18 @@ export function PoliceRecordDetailPage() {
 }
 
 export function PoliceStationsPage() {
-  const { user } = useAuth();
   const { records } = usePoliceData();
-  const stations =
-    user.role === 'state_admin' || user.role === 'zone_officer'
-      ? POLICE_STATIONS
-      : POLICE_STATIONS.filter((s) => s.adminDistrictId === user.adminDistrictId);
+  const stations = POLICE_STATIONS.filter((s) => s.adminDistrictId === 'dist-chennai');
 
   return (
     <div className="space-y-6">
       <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
         <h2 className="text-lg font-display font-bold text-[#071B36] flex items-center gap-2">
           <GitBranch className="w-5 h-5 text-[#2563EB]" />
-          Flexible Non-1:1 Police Administrative Hierarchy
+          Chennai Police Jurisdictions (Flexible Non-1:1 Hierarchy)
         </h2>
         <p className="text-xs text-[#64748B] mt-1">
-          Tamil Nadu State &rarr; Police Zone &rarr; Range / Commissionerate &rarr; Police District &rarr; Subdivision &rarr; Circle &rarr; Police Station ({POLICE_UNITS.length} units, {stations.length} scoped stations).
+          Chennai District includes {stations.length} Traffic Investigation stations spanning Greater Chennai, Avadi, and Tambaram Police Commissionerates.
         </p>
       </div>
 
@@ -475,7 +469,7 @@ export function PoliceAnalyticsPage() {
 export function PoliceReportsPage() {
   const { user } = useAuth();
   const { records } = usePoliceData();
-  const scopeLabel = user.adminDistrictId ? `${getDistrictName(user.adminDistrictId)} District` : 'Tamil Nadu Statewide';
+  const scopeLabel = 'Chennai District';
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
@@ -533,8 +527,8 @@ export function PoliceUsersPage() {
     designation: '',
     badgeNumber: '',
     role: 'district_admin',
-    adminDistrictId: 'dist-madurai',
-    policeStationId: 'ps-madurai',
+    adminDistrictId: 'dist-chennai',
+    policeStationId: 'ps-chn-anna-nagar',
     password: '',
   });
 
@@ -574,8 +568,8 @@ export function PoliceUsersPage() {
             <option value="station_officer">Police Station Officer</option>
             <option value="zone_officer">Zone Officer</option>
           </select>
-          <select value={form.adminDistrictId} onChange={(e) => setForm({ ...form, adminDistrictId: e.target.value })} className="rounded-lg border px-3 py-2 text-xs bg-white">
-            {ADMIN_DISTRICTS.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+          <select value={form.adminDistrictId} disabled className="rounded-lg border px-3 py-2 text-xs bg-slate-100">
+            <option value="dist-chennai">Chennai</option>
           </select>
           <button type="submit" className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#071B36] text-white text-xs font-semibold px-4 py-2">
             <UserPlus className="w-3.5 h-3.5" /> Provision Demo Account

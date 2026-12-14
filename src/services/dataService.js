@@ -149,37 +149,24 @@ function mapInternalRow(row, vehiclesMap = new Map(), revisionsMap = new Map()) 
 export async function fetchPublicPublishedRecords() {
   if (isSupabaseConfigured && supabase) {
     try {
-      const { count } = await supabase
+      const { data, error } = await supabase
         .from('published_accident_records')
-        .select('*', { count: 'exact', head: true });
+        .select('*')
+        .eq('admin_district_id', 'dist-chennai')
+        .order('accident_date', { ascending: false })
+        .limit(1000);
 
-      const total = count || 0;
-      if (total > 0) {
-        const pageSize = 1000;
-        const promises = [];
-        for (let from = 0; from < total; from += pageSize) {
-          promises.push(
-            supabase
-              .from('published_accident_records')
-              .select('*')
-              .order('accident_date', { ascending: false })
-              .range(from, from + pageSize - 1)
-          );
-        }
-        const results = await Promise.all(promises);
-        const rows = [];
-        for (const res of results) {
-          if (res.error) throw res.error;
-          if (res.data) rows.push(...res.data.map(mapPublishedRow));
-        }
-
-        // Merge any local demo-preview publications if user tested offline preview
+      if (error) throw error;
+      if (data && data.length > 0) {
+        const rows = data.map(mapPublishedRow);
         const deltas = loadDeltas();
         const localPublishedExtras = deltas.addedRecords
-          .filter((r) => r.isPublished)
+          .filter((r) => r.isPublished && r.adminDistrictId === 'dist-chennai')
           .map((r) => ({ ...r }));
+        const updatedMap = new Map(Object.entries(deltas.updatedRecords || {}));
+        const merged = rows.map((r) => (updatedMap.get(r.id) ? { ...r, ...updatedMap.get(r.id) } : r));
         return {
-          records: [...localPublishedExtras, ...rows],
+          records: [...localPublishedExtras, ...merged],
           source: 'supabase',
         };
       }
@@ -190,7 +177,7 @@ export async function fetchPublicPublishedRecords() {
 
   const { records } = getMergedLocalStore();
   return {
-    records: records.filter((r) => r.isPublished),
+    records: records.filter((r) => r.isPublished && r.adminDistrictId === 'dist-chennai'),
     source: 'demo',
   };
 }
@@ -214,10 +201,11 @@ export async function attemptUnauthorizedPublicWrite() {
 // ----------------------------------------------------------------------------
 function scopePoliceRecords(records, user) {
   if (!user) return [];
-  if (user.role === 'state_admin') return records;
-  if (user.role === 'district_admin') return records.filter((r) => r.adminDistrictId === user.adminDistrictId);
-  if (user.role === 'zone_officer') return records.filter((r) => r.policeZoneId === user.policeZoneId);
-  if (user.role === 'station_officer') return records.filter((r) => r.policeStationId === user.policeStationId);
+  const chennaiOnly = records.filter((r) => r.adminDistrictId === 'dist-chennai');
+  if (user.role === 'state_admin') return chennaiOnly;
+  if (user.role === 'district_admin') return chennaiOnly;
+  if (user.role === 'zone_officer') return chennaiOnly.filter((r) => r.policeZoneId === user.policeZoneId);
+  if (user.role === 'station_officer') return chennaiOnly.filter((r) => r.policeStationId === user.policeStationId);
   return [];
 }
 

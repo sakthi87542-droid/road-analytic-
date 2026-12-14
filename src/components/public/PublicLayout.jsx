@@ -35,7 +35,7 @@ export default function PublicLayout({ children }) {
 
   const navLinks = [
     { to: '/', label: t.nav.home, end: true },
-    { to: '/districts', label: t.nav.districts },
+    { to: '/areas', label: t.nav.districts },
     { to: '/accidents', label: t.nav.records },
     { to: '/analytics', label: t.nav.analytics },
     { to: '/compare', label: t.nav.compare },
@@ -190,7 +190,7 @@ export default function PublicLayout({ children }) {
               <BrandLogo className="w-10 h-10" dark />
               <div>
                 <p className="font-display font-bold text-base">{t.brandName}</p>
-                <p className="text-xs text-slate-300">Tamil Nadu Road Safety Portal</p>
+                <p className="text-xs text-slate-300">Chennai Road Safety Portal</p>
               </div>
             </div>
             <p className="mt-4 text-xs text-slate-300 leading-relaxed">
@@ -208,7 +208,7 @@ export default function PublicLayout({ children }) {
             </h3>
             <ul className="space-y-2 text-xs text-slate-300">
               <li><Link to="/" className="hover:text-white">{t.nav.home}</Link></li>
-              <li><Link to="/districts" className="hover:text-white">{t.nav.districts}</Link></li>
+              <li><Link to="/areas" className="hover:text-white">{t.nav.districts}</Link></li>
               <li><Link to="/analytics" className="hover:text-white">{t.nav.analytics}</Link></li>
               <li><Link to="/compare" className="hover:text-white">{t.nav.compare}</Link></li>
               <li><Link to="/reports" className="hover:text-white">{t.nav.reports}</Link></li>
@@ -217,14 +217,14 @@ export default function PublicLayout({ children }) {
 
           <div>
             <h3 className="font-display font-bold text-sm uppercase tracking-wider text-slate-200 mb-3">
-              Featured Districts
+              Chennai Key Areas
             </h3>
             <ul className="space-y-2 text-xs text-slate-300">
-              <li><Link to="/district/chennai" className="hover:text-white">Chennai District</Link></li>
-              <li><Link to="/district/coimbatore" className="hover:text-white">Coimbatore District</Link></li>
-              <li><Link to="/district/madurai" className="hover:text-white">Madurai District</Link></li>
-              <li><Link to="/district/tiruchirappalli" className="hover:text-white">Tiruchirappalli District</Link></li>
-              <li><Link to="/district/salem" className="hover:text-white">Salem District</Link></li>
+              <li><Link to="/area/anna-nagar" className="hover:text-white">Anna Nagar</Link></li>
+              <li><Link to="/area/t-nagar" className="hover:text-white">T Nagar</Link></li>
+              <li><Link to="/area/guindy" className="hover:text-white">Guindy</Link></li>
+              <li><Link to="/area/adyar" className="hover:text-white">Adyar</Link></li>
+              <li><Link to="/area/velachery" className="hover:text-white">Velachery</Link></li>
             </ul>
           </div>
 

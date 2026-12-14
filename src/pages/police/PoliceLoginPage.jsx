@@ -73,8 +73,8 @@ export default function PoliceLoginPage() {
             <div className="flex items-center gap-3">
               <BrandLogo className="w-11 h-11" dark />
               <div>
-                <p className="font-display font-extrabold text-base tracking-tight">TN ROAD SAFETY</p>
-                <p className="text-xs text-slate-300">Authorized Police Management Portal</p>
+                <p className="font-display font-extrabold text-base tracking-tight">CHENNAI ROAD SAFETY</p>
+                <p className="text-xs text-slate-300">Chennai Police Management Portal</p>
               </div>
             </div>
 
@@ -125,11 +125,10 @@ export default function PoliceLoginPage() {
 
               <div className="pt-2 border-t border-white/10 flex flex-wrap gap-1.5">
                 {[
-                  { u: 'chennai', label: 'Chennai Admin' },
+                  { u: 'chennai', label: 'Chennai District Officer' },
                   { u: 'anna_nagar_tiw', label: 'Anna Nagar TIW' },
                   { u: 'guindy_tiw', label: 'Guindy TIW' },
-                  { u: 'metro_zone_cmd', label: 'Zone Officer' },
-                  { u: 'tn_state_admin', label: 'State Admin' },
+                  { u: 'metro_zone_cmd', label: 'Chennai Metro Zone' },
                 ].map((acc) => (
                   <button
                     key={acc.u}

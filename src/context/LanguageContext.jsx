@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { DISTRICT_TAMIL_NAMES, TRANSLATIONS } from '../i18n/translations';
+import { CHENNAI_AREA_TAMIL_NAMES, DISTRICT_TAMIL_NAMES, TRANSLATIONS } from '../i18n/translations';
 
 const LanguageContext = createContext(null);
 const LANG_KEY = 'tn_road_safety_lang_v2';
@@ -45,9 +45,10 @@ export function LanguageProvider({ children }) {
 
   const t = TRANSLATIONS[lang];
 
-  function getLocalizedDistrictName(districtId, englishName) {
-    if (lang === 'ta' && DISTRICT_TAMIL_NAMES[districtId]) {
-      return DISTRICT_TAMIL_NAMES[districtId];
+  function getLocalizedDistrictName(idOrName, englishName) {
+    if (lang === 'ta') {
+      if (DISTRICT_TAMIL_NAMES[idOrName]) return DISTRICT_TAMIL_NAMES[idOrName];
+      if (CHENNAI_AREA_TAMIL_NAMES[englishName]) return CHENNAI_AREA_TAMIL_NAMES[englishName];
     }
     return englishName;
   }

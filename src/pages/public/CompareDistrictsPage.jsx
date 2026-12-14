@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Bar, Line } from 'react-chartjs-2';
 import { Info, Scale } from 'lucide-react';
-import { ADMIN_DISTRICTS, getDistrictById } from '../../data/tamilNaduHierarchy';
+import { CHENNAI_GENERAL_AREAS } from '../../data/tamilNaduHierarchy';
 import { usePublicData } from '../../context/PublicDataContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { ChartPanelCard } from '../../components/public/PublicCharts';
@@ -12,22 +12,22 @@ const COLORS = ['#071B36', '#2563EB', '#0D9488'];
 export default function CompareDistrictsPage() {
   const { records } = usePublicData();
   const { getLocalizedDistrictName } = useLanguage();
-  const [selectedIds, setSelectedIds] = useState(['dist-chennai', 'dist-coimbatore', 'dist-madurai']);
+  const [selectedAreas, setSelectedAreas] = useState(['Anna Nagar', 'Guindy', 'T Nagar']);
 
-  function updateSlot(slotIdx, districtId) {
-    setSelectedIds((prev) => {
+  function updateSlot(slotIdx, areaName) {
+    setSelectedAreas((prev) => {
       const next = [...prev];
-      next[slotIdx] = districtId;
+      next[slotIdx] = areaName;
       return next;
     });
   }
 
   const summaries = useMemo(() => {
-    return selectedIds
+    return selectedAreas
       .filter(Boolean)
-      .map((id, idx) => {
-        const d = getDistrictById(id);
-        const list = records.filter((r) => r.adminDistrictId === id);
+      .map((areaName, idx) => {
+        const area = CHENNAI_GENERAL_AREAS.find((a) => a.name === areaName);
+        const list = records.filter((r) => r.generalLocation === areaName);
         const total = list.length;
         const fatalities = list.reduce((s, r) => s + (r.fatalityCount || 0), 0);
         const injured = list.reduce((s, r) => s + (r.injuredCount || 0), 0);
@@ -50,20 +50,19 @@ export default function CompareDistrictsPage() {
             : 0;
 
         return {
-          id,
-          name: d ? getLocalizedDistrictName(d.id, d.name) : id,
+          name: area ? getLocalizedDistrictName(area.id, area.name) : areaName,
+          zone: area?.zone || 'Chennai',
           color: COLORS[idx % COLORS.length],
           total,
           fatalities,
           injured,
-          fatalAcc,
           fatalPct,
           monthly,
           yoy,
           twoWheelerPct,
         };
       });
-  }, [selectedIds, records, getLocalizedDistrictName]);
+  }, [selectedAreas, records, getLocalizedDistrictName]);
 
   const chartOpts = {
     responsive: true,
@@ -76,38 +75,36 @@ export default function CompareDistrictsPage() {
       <div>
         <h1 className="text-2xl sm:text-3xl font-display font-bold text-[#071B36] flex items-center gap-2">
           <Scale className="w-6 h-6 text-[#2563EB]" />
-          Compare Tamil Nadu Districts
+          Compare Chennai Areas &amp; Corridors
         </h1>
         <p className="text-sm text-[#64748B] mt-1">
-          Select two or three districts to compare published accident counts, fatalities, injuries, and monthly trends.
+          Select two or three Chennai areas to compare published accident counts, fatalities, injuries, and monthly trends.
         </p>
       </div>
 
-      {/* Methodological Fairness Notice */}
       <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-xs sm:text-sm text-[#14213D] flex items-start gap-3">
         <Info className="w-5 h-5 text-[#2563EB] shrink-0 mt-0.5" />
         <p>
-          <strong>Important Analytical Context:</strong> A district with fewer raw accident reports is <strong>not automatically safer</strong>.
-          District totals depend heavily on population density, registered vehicle volume, road network length, and highway transit exposure.
+          <strong>Analytical Context:</strong> Lower raw incident counts in an area do <strong>not automatically mean it is safer</strong>.
+          Junctions along National Highways (like Guindy Kathipara) or commercial hubs (T Nagar) carry higher vehicle volume and transit exposure.
         </p>
       </div>
 
-      {/* District Selectors */}
       <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs grid grid-cols-1 md:grid-cols-3 gap-4">
         {[0, 1, 2].map((slot) => (
           <div key={slot}>
             <label className="block text-xs font-bold uppercase text-[#64748B] mb-1.5">
-              District {slot + 1} {slot === 2 ? '(Optional)' : ''}
+              Chennai Area {slot + 1} {slot === 2 ? '(Optional)' : ''}
             </label>
             <select
-              value={selectedIds[slot] || ''}
+              value={selectedAreas[slot] || ''}
               onChange={(e) => updateSlot(slot, e.target.value)}
               className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white font-semibold text-[#071B36]"
             >
-              {slot === 2 && <option value="">None (Compare 2 Districts)</option>}
-              {ADMIN_DISTRICTS.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.number}. {getLocalizedDistrictName(d.id, d.name)}
+              {slot === 2 && <option value="">None (Compare 2 Areas)</option>}
+              {CHENNAI_GENERAL_AREAS.map((a) => (
+                <option key={a.id} value={a.name}>
+                  {a.number}. {getLocalizedDistrictName(a.id, a.name)} ({a.zone})
                 </option>
               ))}
             </select>
@@ -115,11 +112,13 @@ export default function CompareDistrictsPage() {
         ))}
       </div>
 
-      {/* Side-by-Side KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {summaries.map((s) => (
-          <div key={s.id} className="bg-white rounded-2xl border-t-4 border border-slate-200 p-5 shadow-xs space-y-3" style={{ borderTopColor: s.color }}>
-            <h2 className="font-display font-bold text-xl text-[#071B36]">{s.name}</h2>
+          <div key={s.name} className="bg-white rounded-2xl border-t-4 border border-slate-200 p-5 shadow-xs space-y-3" style={{ borderTopColor: s.color }}>
+            <div>
+              <h2 className="font-display font-bold text-xl text-[#071B36]">{s.name}</h2>
+              <p className="text-xs text-[#64748B]">{s.zone}</p>
+            </div>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="bg-[#F4F7FB] rounded-xl p-3">
                 <span className="text-[#64748B] block">Total Accidents</span>
@@ -142,9 +141,8 @@ export default function CompareDistrictsPage() {
         ))}
       </div>
 
-      {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <ChartPanelCard title="Grouped Metric Comparison" subtitle="Total accidents, fatalities & injuries side-by-side">
+        <ChartPanelCard title="Grouped Metric Comparison" subtitle="Accidents, fatalities & injuries across Chennai areas">
           <Bar
             options={chartOpts}
             data={{
@@ -158,7 +156,7 @@ export default function CompareDistrictsPage() {
           />
         </ChartPanelCard>
 
-        <ChartPanelCard title="Monthly Trend Comparison" subtitle="Month-by-month incident volume across selected districts">
+        <ChartPanelCard title="Monthly Trend Comparison" subtitle="Month-by-month incident volume across selected areas">
           <Line
             options={chartOpts}
             data={{
@@ -175,42 +173,39 @@ export default function CompareDistrictsPage() {
         </ChartPanelCard>
       </div>
 
-      {/* Detailed Comparison Table */}
       <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-xs">
         <table className="w-full text-left text-xs sm:text-sm">
           <thead className="bg-slate-50 border-b border-slate-200 text-[#64748B] uppercase text-xs">
             <tr>
               <th className="py-3 px-4">Metric</th>
-              {summaries.map((s) => (
-                <th key={s.id} className="py-3 px-4 font-bold text-[#071B36]">{s.name}</th>
-              ))}
+              {summaries.map((s) => <th key={s.name} className="py-3 px-4 font-bold text-[#071B36]">{s.name}</th>)}
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             <tr>
               <td className="py-3 px-4 font-semibold">Published Accidents</td>
-              {summaries.map((s) => <td key={s.id} className="py-3 px-4 font-bold">{s.total}</td>)}
+              {summaries.map((s) => <td key={s.name} className="py-3 px-4 font-bold">{s.total}</td>)}
             </tr>
             <tr>
               <td className="py-3 px-4 font-semibold">Total Fatalities</td>
-              {summaries.map((s) => <td key={s.id} className="py-3 px-4 text-[#DC2626] font-semibold">{s.fatalities}</td>)}
+              {summaries.map((s) => <td key={s.name} className="py-3 px-4 text-[#DC2626] font-semibold">{s.fatalities}</td>)}
             </tr>
             <tr>
               <td className="py-3 px-4 font-semibold">Total Injured Persons</td>
-              {summaries.map((s) => <td key={s.id} className="py-3 px-4 text-[#EA8A15] font-semibold">{s.injured}</td>)}
+              {summaries.map((s) => <td key={s.name} className="py-3 px-4 text-[#EA8A15] font-semibold">{s.injured}</td>)}
             </tr>
             <tr>
               <td className="py-3 px-4 font-semibold">Fatal Accident Share (%)</td>
-              {summaries.map((s) => <td key={s.id} className="py-3 px-4">{s.fatalPct}%</td>)}
+              {summaries.map((s) => <td key={s.name} className="py-3 px-4">{s.fatalPct}%</td>)}
             </tr>
             <tr>
               <td className="py-3 px-4 font-semibold">Two-Wheeler Involvement (%)</td>
-              {summaries.map((s) => <td key={s.id} className="py-3 px-4">{s.twoWheelerPct}%</td>)}
+              {summaries.map((s) => <td key={s.name} className="py-3 px-4">{s.twoWheelerPct}%</td>)}
             </tr>
             <tr>
               <td className="py-3 px-4 font-semibold">Year-on-Year Change (2026 vs 2025)</td>
               {summaries.map((s) => (
-                <td key={s.id} className={`py-3 px-4 font-semibold ${s.yoy > 0 ? 'text-[#DC2626]' : 'text-[#16A34A]'}`}>
+                <td key={s.name} className={`py-3 px-4 font-semibold ${s.yoy > 0 ? 'text-[#DC2626]' : 'text-[#16A34A]'}`}>
                   {s.yoy > 0 ? `+${s.yoy}%` : `${s.yoy}%`}
                 </td>
               ))}

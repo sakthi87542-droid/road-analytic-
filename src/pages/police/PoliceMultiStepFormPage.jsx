@@ -14,7 +14,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import {
-  ADMIN_DISTRICTS,
+  CHENNAI_GENERAL_AREAS,
   POLICE_STATIONS,
   getDistrictName,
   getPoliceHierarchyChain,
@@ -359,20 +359,16 @@ export default function PoliceMultiStepFormPage() {
 
               <div>
                 <label className="block text-xs font-bold text-[#64748B] uppercase mb-1">Administrative District *</label>
-                <select
-                  {...register('adminDistrictId')}
-                  disabled={districtLocked || isEditMode}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white disabled:bg-slate-100"
-                >
-                  {ADMIN_DISTRICTS.map((d) => (
-                    <option key={d.id} value={d.id}>{d.name}</option>
-                  ))}
-                </select>
-                {errors.adminDistrictId && <p className="text-xs text-[#DC2626] mt-1">{errors.adminDistrictId.message}</p>}
+                <input
+                  type="text"
+                  readOnly
+                  value="Chennai (Tamil Nadu)"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-slate-100 font-semibold text-[#071B36]"
+                />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#64748B] uppercase mb-1">Police Station *</label>
+                <label className="block text-xs font-bold text-[#64748B] uppercase mb-1">Chennai Police Station *</label>
                 <select
                   {...register('policeStationId')}
                   disabled={stationLocked}
@@ -398,8 +394,19 @@ export default function PoliceMultiStepFormPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#64748B] uppercase mb-1">General Location (Public-Safe Area) *</label>
-                <input type="text" {...register('generalLocation')} placeholder="e.g. Anna Nagar" className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                <label className="block text-xs font-bold text-[#64748B] uppercase mb-1">Chennai Area / General Location *</label>
+                <input
+                  type="text"
+                  list="chennai-areas-list"
+                  {...register('generalLocation')}
+                  placeholder="e.g. Anna Nagar, Guindy, T Nagar"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                />
+                <datalist id="chennai-areas-list">
+                  {CHENNAI_GENERAL_AREAS.map((a) => (
+                    <option key={a.id} value={a.name} />
+                  ))}
+                </datalist>
                 {errors.generalLocation && <p className="text-xs text-[#DC2626] mt-1">{errors.generalLocation.message}</p>}
               </div>
 

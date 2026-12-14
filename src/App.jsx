@@ -85,6 +85,8 @@ export default function App() {
                 {/* PUBLIC PORTAL ROUTES (No Login Required) */}
                 <Route element={<PublicShell />}>
                   <Route path="/" element={<HomePage />} />
+                  <Route path="/areas" element={<DistrictsDirectoryPage />} />
+                  <Route path="/area/:slug" element={<DistrictDetailPage />} />
                   <Route path="/districts" element={<DistrictsDirectoryPage />} />
                   <Route path="/district/:slug" element={<DistrictDetailPage />} />
                   <Route path="/accidents" element={<PublicAccidentsListPage />} />

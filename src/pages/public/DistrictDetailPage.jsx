@@ -16,9 +16,10 @@ import {
   Star,
 } from 'lucide-react';
 import {
-  ADMIN_DISTRICTS,
+  CHENNAI_GENERAL_AREAS,
   POLICE_STATIONS,
-  getDistrictBySlug,
+  getChennaiAreaBySlug,
+  getDistrictById,
 } from '../../data/tamilNaduHierarchy';
 import { SEVERITY_LEVELS } from '../../data/demoDataset';
 import { usePublicData } from '../../context/PublicDataContext';
@@ -40,7 +41,9 @@ export default function DistrictDetailPage() {
   const { records, favDistricts, toggleFavouriteDistrict, recordDistrictVisit } = usePublicData();
   const { getLocalizedDistrictName } = useLanguage();
 
-  const district = getDistrictBySlug(slug);
+  const chennaiDistrict = getDistrictById('dist-chennai');
+  const activeArea = slug && slug !== 'chennai' ? getChennaiAreaBySlug(slug) : null;
+  const isValid = slug === 'chennai' || Boolean(activeArea);
 
   const [year, setYear] = useState('ALL');
   const [month, setMonth] = useState('ALL');
@@ -51,16 +54,16 @@ export default function DistrictDetailPage() {
   const [page, setPage] = useState(1);
 
   useEffect(() => {
-    if (district) {
-      recordDistrictVisit(district.id);
-      setPage(1);
+    if (activeArea) {
+      recordDistrictVisit(activeArea.id);
     }
-  }, [district, recordDistrictVisit]);
+    setPage(1);
+  }, [activeArea, recordDistrictVisit]);
 
-  const districtRecords = useMemo(() => {
-    if (!district) return [];
+  const scopedRecords = useMemo(() => {
+    if (!isValid) return [];
     return records.filter((r) => {
-      if (r.adminDistrictId !== district.id) return false;
+      if (activeArea && r.generalLocation !== activeArea.name) return false;
       if (year !== 'ALL' && !r.accidentDate.startsWith(year)) return false;
       if (month !== 'ALL' && r.accidentDate.slice(5, 7) !== month) return false;
       if (dateFrom && r.accidentDate < dateFrom) return false;
@@ -68,34 +71,45 @@ export default function DistrictDetailPage() {
       if (severity !== 'ALL' && r.severity !== severity) return false;
       return true;
     });
-  }, [records, district, year, month, dateFrom, dateTo, severity]);
+  }, [records, isValid, activeArea, year, month, dateFrom, dateTo, severity]);
 
-  const analytics = useAccidentAnalytics(districtRecords);
+  const analytics = useAccidentAnalytics(scopedRecords);
 
-  if (!district) {
+  if (!isValid) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-16 text-center space-y-4">
-        <h1 className="text-2xl font-display font-bold text-[#071B36]">District Not Found</h1>
-        <p className="text-sm text-[#64748B]">The requested Tamil Nadu district could not be found.</p>
-        <Link to="/districts" className="inline-block px-4 py-2 rounded-lg bg-[#071B36] text-white text-sm font-semibold">
-          Browse All 38 Districts
+        <h1 className="text-2xl font-display font-bold text-[#071B36]">Chennai Area Not Found</h1>
+        <p className="text-sm text-[#64748B]">Only Chennai District and its 10 traffic areas are active in this portal.</p>
+        <Link to="/areas" className="inline-block px-4 py-2 rounded-lg bg-[#071B36] text-white text-sm font-semibold">
+          Browse Chennai Areas
         </Link>
       </div>
     );
   }
 
-  const totalAcc = districtRecords.length;
-  const totalFat = districtRecords.reduce((s, r) => s + (r.fatalityCount || 0), 0);
-  const totalInj = districtRecords.reduce((s, r) => s + (r.injuredCount || 0), 0);
-  const fatalAccCount = districtRecords.filter((r) => (r.fatalityCount || 0) > 0).length;
+  const totalAcc = scopedRecords.length;
+  const totalFat = scopedRecords.reduce((s, r) => s + (r.fatalityCount || 0), 0);
+  const totalInj = scopedRecords.reduce((s, r) => s + (r.injuredCount || 0), 0);
+  const fatalAccCount = scopedRecords.filter((r) => (r.fatalityCount || 0) > 0).length;
   const nonFatalCount = totalAcc - fatalAccCount;
-  const stationCount = POLICE_STATIONS.filter((s) => s.adminDistrictId === district.id).length;
+  const stationCount = activeArea
+    ? 1
+    : POLICE_STATIONS.filter((s) => s.adminDistrictId === 'dist-chennai').length;
 
-  const isFav = favDistricts.includes(district.id);
+  const mapCenterTarget = activeArea
+    ? { ...chennaiDistrict, name: `${activeArea.name}, Chennai`, lat: activeArea.lat, lng: activeArea.lng }
+    : chennaiDistrict;
+
+  const targetId = activeArea ? activeArea.id : 'dist-chennai';
+  const isFav = favDistricts.includes(targetId);
+  const displayTitle = activeArea
+    ? `${getLocalizedDistrictName(activeArea.id, activeArea.name)} — Chennai`
+    : 'Chennai District (All 10 Areas)';
+
   const pageSize = 10;
-  const totalPages = Math.max(1, Math.ceil(districtRecords.length / pageSize));
+  const totalPages = Math.max(1, Math.ceil(scopedRecords.length / pageSize));
   const safePage = Math.min(page, totalPages);
-  const visibleRows = districtRecords.slice((safePage - 1) * pageSize, safePage * pageSize);
+  const visibleRows = scopedRecords.slice((safePage - 1) * pageSize, safePage * pageSize);
 
   function handleCopyLink() {
     navigator.clipboard?.writeText(window.location.href);
@@ -105,14 +119,13 @@ export default function DistrictDetailPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
-      {/* A. DISTRICT HEADER & BREADCRUMB */}
       <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-5">
         <nav className="text-xs text-[#64748B] flex flex-wrap items-center gap-1.5" aria-label="Breadcrumb">
           <Link to="/" className="hover:text-[#2563EB] font-medium">Home</Link>
           <span>&gt;</span>
-          <Link to="/districts" className="hover:text-[#2563EB] font-medium">Districts</Link>
+          <Link to="/areas" className="hover:text-[#2563EB] font-medium">Chennai Areas</Link>
           <span>&gt;</span>
-          <span className="font-semibold text-[#071B36]">{getLocalizedDistrictName(district.id, district.name)}</span>
+          <span className="font-semibold text-[#071B36]">{displayTitle}</span>
         </nav>
 
         <div className="flex flex-wrap items-start justify-between gap-4">
@@ -122,11 +135,11 @@ export default function DistrictDetailPage() {
                 Academic Demonstration Project — Fictional Data
               </span>
               <span className="px-2.5 py-0.5 rounded bg-[#eef3fa] text-[#123B70] text-[11px] font-semibold">
-                {district.region} Region &bull; HQ: {district.headquarters}
+                {activeArea ? `${activeArea.zone} • ${activeArea.road}` : 'Chennai Metropolitan Area'}
               </span>
             </div>
             <h1 className="mt-2 text-2xl sm:text-3xl font-display font-extrabold text-[#071B36]">
-              {getLocalizedDistrictName(district.id, district.name)} District
+              {displayTitle}
             </h1>
             <p className="text-sm text-[#64748B] mt-0.5">
               Road Accident Statistics &amp; Safety Overview
@@ -136,15 +149,13 @@ export default function DistrictDetailPage() {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => toggleFavouriteDistrict(district.id)}
+              onClick={() => toggleFavouriteDistrict(targetId)}
               className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-semibold transition ${
-                isFav
-                  ? 'bg-amber-50 border-amber-300 text-amber-800'
-                  : 'bg-white border-slate-300 text-[#14213D] hover:bg-slate-50'
+                isFav ? 'bg-amber-50 border-amber-300 text-amber-800' : 'bg-white border-slate-300 text-[#14213D] hover:bg-slate-50'
               }`}
             >
               <Star className={`w-3.5 h-3.5 ${isFav ? 'fill-current' : ''}`} />
-              {isFav ? 'Saved' : 'Save District'}
+              {isFav ? 'Saved' : 'Save Area'}
             </button>
 
             <button
@@ -159,9 +170,9 @@ export default function DistrictDetailPage() {
             <button
               type="button"
               onClick={() =>
-                exportRecordsToPDF(districtRecords, {
-                  title: `${district.name} District Road Accident Public Report`,
-                  selectedDistrict: district.name,
+                exportRecordsToPDF(scopedRecords, {
+                  title: `${displayTitle} Road Accident Public Report`,
+                  selectedDistrict: displayTitle,
                   dateRange: year === 'ALL' ? '2023–2026' : year,
                 })
               }
@@ -176,25 +187,28 @@ export default function DistrictDetailPage() {
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-[#14213D] hover:bg-slate-50"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              Tamil Nadu Overview
+              Chennai Overview
             </Link>
           </div>
         </div>
 
-        {/* Filters */}
         <div className="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
           <div>
             <label className="block text-[11px] font-semibold text-[#64748B] uppercase mb-1">
-              Change District
+              Switch Chennai Area
             </label>
             <select
-              value={district.slug}
-              onChange={(e) => navigate(`/district/${e.target.value}`)}
+              value={activeArea ? activeArea.slug : 'chennai'}
+              onChange={(e) => {
+                const v = e.target.value;
+                navigate(v === 'chennai' ? '/district/chennai' : `/area/${v}`);
+              }}
               className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white font-semibold text-[#071B36]"
             >
-              {ADMIN_DISTRICTS.map((d) => (
-                <option key={d.id} value={d.slug}>
-                  {d.number}. {getLocalizedDistrictName(d.id, d.name)}
+              <option value="chennai">All Chennai Areas (Full City)</option>
+              {CHENNAI_GENERAL_AREAS.map((a) => (
+                <option key={a.id} value={a.slug}>
+                  {a.number}. {getLocalizedDistrictName(a.id, a.name)}
                 </option>
               ))}
             </select>
@@ -202,11 +216,7 @@ export default function DistrictDetailPage() {
 
           <div>
             <label className="block text-[11px] font-semibold text-[#64748B] uppercase mb-1">Year</label>
-            <select
-              value={year}
-              onChange={(e) => setYear(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"
-            >
+            <select value={year} onChange={(e) => setYear(e.target.value)} className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white">
               <option value="ALL">All Years</option>
               <option value="2026">2026</option>
               <option value="2025">2025</option>
@@ -217,59 +227,35 @@ export default function DistrictDetailPage() {
 
           <div>
             <label className="block text-[11px] font-semibold text-[#64748B] uppercase mb-1">Month</label>
-            <select
-              value={month}
-              onChange={(e) => setMonth(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"
-            >
+            <select value={month} onChange={(e) => setMonth(e.target.value)} className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white">
               <option value="ALL">All Months</option>
               {MONTHS.map((m, idx) => (
-                <option key={m} value={String(idx + 1).padStart(2, '0')}>
-                  {m}
-                </option>
+                <option key={m} value={String(idx + 1).padStart(2, '0')}>{m}</option>
               ))}
             </select>
           </div>
 
           <div>
             <label className="block text-[11px] font-semibold text-[#64748B] uppercase mb-1">From Date</label>
-            <input
-              type="date"
-              value={dateFrom}
-              onChange={(e) => setDateFrom(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"
-            />
+            <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white" />
           </div>
 
           <div>
             <label className="block text-[11px] font-semibold text-[#64748B] uppercase mb-1">To Date</label>
-            <input
-              type="date"
-              value={dateTo}
-              onChange={(e) => setDateTo(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"
-            />
+            <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white" />
           </div>
 
           <div>
             <label className="block text-[11px] font-semibold text-[#64748B] uppercase mb-1">Severity</label>
-            <select
-              value={severity}
-              onChange={(e) => setSeverity(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"
-            >
+            <select value={severity} onChange={(e) => setSeverity(e.target.value)} className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white">
               <option value="ALL">All Severities</option>
-              {SEVERITY_LEVELS.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
+              {SEVERITY_LEVELS.map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
           </div>
         </div>
       </div>
 
-      {/* B. DISTRICT STATISTICS (6 Cards) */}
+      {/* 6 KPI CARDS */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
         {[
           { label: 'Total Accidents', val: totalAcc, icon: Activity, color: 'text-[#2563EB] bg-blue-50' },
@@ -277,7 +263,7 @@ export default function DistrictDetailPage() {
           { label: 'Total Injured', val: totalInj, icon: HeartPulse, color: 'text-[#EA8A15] bg-amber-50' },
           { label: 'Fatal Accidents', val: fatalAccCount, icon: ShieldAlert, color: 'text-[#DC2626] bg-red-50' },
           { label: 'Non-Fatal Accidents', val: nonFatalCount, icon: ShieldCheck, color: 'text-[#16A34A] bg-emerald-50' },
-          { label: 'Police Stations', val: stationCount, icon: Building2, color: 'text-[#0D9488] bg-teal-50' },
+          { label: 'Traffic Stations', val: stationCount, icon: Building2, color: 'text-[#0D9488] bg-teal-50' },
         ].map((card) => {
           const Icon = card.icon;
           return (
@@ -294,147 +280,57 @@ export default function DistrictDetailPage() {
         })}
       </div>
 
-      {/* C. INTERACTIVE DISTRICT LEAFLET MAP */}
-      <DistrictLeafletMap district={district} records={districtRecords} />
+      {/* INTERACTIVE LEAFLET MAP */}
+      <DistrictLeafletMap district={mapCenterTarget} records={scopedRecords} />
 
-      {/* D. DISTRICT ANALYTICS (All 10 Charts) */}
+      {/* 10 INTERACTIVE CHARTS */}
       <div className="space-y-4">
         <h2 className="text-xl font-display font-bold text-[#071B36]">
-          {district.name} District Analytics (10 Interactive Charts)
+          {displayTitle} — Analytics (10 Interactive Charts)
         </h2>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* 1. Monthly accident trends */}
           <ChartPanelCard title="1. Monthly Accident Trends">
-            <Line
-              options={chartOpts}
-              data={{
-                labels: MONTHS,
-                datasets: [
-                  { label: 'Accidents', data: analytics.monthlyAcc, borderColor: '#071B36', backgroundColor: 'rgba(37,99,235,0.12)', fill: true, tension: 0.35 },
-                ],
-              }}
-            />
+            <Line options={chartOpts} data={{ labels: MONTHS, datasets: [{ label: 'Accidents', data: analytics.monthlyAcc, borderColor: '#071B36', backgroundColor: 'rgba(37,99,235,0.12)', fill: true, tension: 0.35 }] }} />
           </ChartPanelCard>
-
-          {/* 2. Accident type distribution */}
           <ChartPanelCard title="2. Accident Type Distribution">
-            <Bar
-              options={{ ...chartOpts, indexAxis: 'y' }}
-              data={{
-                labels: analytics.typeEntries.map(([k]) => k),
-                datasets: [{ label: 'Cases', data: analytics.typeEntries.map(([, v]) => v), backgroundColor: '#123B70', borderRadius: 4 }],
-              }}
-            />
+            <Bar options={{ ...chartOpts, indexAxis: 'y' }} data={{ labels: analytics.typeEntries.map(([k]) => k), datasets: [{ label: 'Cases', data: analytics.typeEntries.map(([, v]) => v), backgroundColor: '#123B70', borderRadius: 4 }] }} />
           </ChartPanelCard>
-
-          {/* 3. Vehicle category distribution */}
           <ChartPanelCard title="3. Vehicle Category Distribution">
-            <Doughnut
-              options={chartOpts}
-              data={{
-                labels: analytics.vehicleEntries.map(([k]) => k),
-                datasets: [{ data: analytics.vehicleEntries.map(([, v]) => v), backgroundColor: ['#071B36', '#2563EB', '#0D9488', '#EA8A15', '#DC2626', '#6366F1', '#16A34A', '#64748B'] }],
-              }}
-            />
+            <Doughnut options={chartOpts} data={{ labels: analytics.vehicleEntries.map(([k]) => k), datasets: [{ data: analytics.vehicleEntries.map(([, v]) => v), backgroundColor: ['#071B36', '#2563EB', '#0D9488', '#EA8A15', '#DC2626', '#6366F1', '#16A34A', '#64748B'] }] }} />
           </ChartPanelCard>
-
-          {/* 4. Fatalities vs injuries */}
           <ChartPanelCard title="4. Fatalities vs Injuries Comparison">
-            <Bar
-              options={chartOpts}
-              data={{
-                labels: MONTHS,
-                datasets: [
-                  { label: 'Injured', data: analytics.monthlyInj, backgroundColor: '#EA8A15', borderRadius: 4 },
-                  { label: 'Fatalities', data: analytics.monthlyFat, backgroundColor: '#DC2626', borderRadius: 4 },
-                ],
-              }}
-            />
+            <Bar options={chartOpts} data={{ labels: MONTHS, datasets: [{ label: 'Injured', data: analytics.monthlyInj, backgroundColor: '#EA8A15', borderRadius: 4 }, { label: 'Fatalities', data: analytics.monthlyFat, backgroundColor: '#DC2626', borderRadius: 4 }] }} />
           </ChartPanelCard>
-
-          {/* 5. Day-wise accident distribution */}
           <ChartPanelCard title="5. Day-Wise Accident Distribution">
-            <Bar
-              options={chartOpts}
-              data={{
-                labels: Array.from(analytics.dayMap.keys()),
-                datasets: [{ label: 'Accidents', data: Array.from(analytics.dayMap.values()), backgroundColor: '#2563EB', borderRadius: 4 }],
-              }}
-            />
+            <Bar options={chartOpts} data={{ labels: Array.from(analytics.dayMap.keys()), datasets: [{ label: 'Accidents', data: Array.from(analytics.dayMap.values()), backgroundColor: '#2563EB', borderRadius: 4 }] }} />
           </ChartPanelCard>
-
-          {/* 6. Time-of-day analysis */}
           <ChartPanelCard title="6. Time-of-Day Analysis">
-            <Bar
-              options={chartOpts}
-              data={{
-                labels: Array.from(analytics.periodMap.keys()),
-                datasets: [{ label: 'Accidents', data: Array.from(analytics.periodMap.values()), backgroundColor: ['#2563EB', '#0D9488', '#EA8A15', '#071B36'], borderRadius: 6 }],
-              }}
-            />
+            <Bar options={chartOpts} data={{ labels: Array.from(analytics.periodMap.keys()), datasets: [{ label: 'Accidents', data: Array.from(analytics.periodMap.values()), backgroundColor: ['#2563EB', '#0D9488', '#EA8A15', '#071B36'], borderRadius: 6 }] }} />
           </ChartPanelCard>
-
-          {/* 7. Road condition analysis */}
           <ChartPanelCard title="7. Road Condition Analysis">
-            <Bar
-              options={chartOpts}
-              data={{
-                labels: Array.from(analytics.roadMap.keys()),
-                datasets: [{ label: 'Accidents', data: Array.from(analytics.roadMap.values()), backgroundColor: '#0D9488', borderRadius: 4 }],
-              }}
-            />
+            <Bar options={chartOpts} data={{ labels: Array.from(analytics.roadMap.keys()), datasets: [{ label: 'Accidents', data: Array.from(analytics.roadMap.values()), backgroundColor: '#0D9488', borderRadius: 4 }] }} />
           </ChartPanelCard>
-
-          {/* 8. Weather condition analysis */}
           <ChartPanelCard title="8. Weather Condition Analysis">
-            <Doughnut
-              options={chartOpts}
-              data={{
-                labels: Array.from(analytics.weatherMap.keys()),
-                datasets: [{ data: Array.from(analytics.weatherMap.values()), backgroundColor: ['#2563EB', '#0D9488', '#64748B', '#EA8A15', '#071B36'] }],
-              }}
-            />
+            <Doughnut options={chartOpts} data={{ labels: Array.from(analytics.weatherMap.keys()), datasets: [{ data: Array.from(analytics.weatherMap.values()), backgroundColor: ['#2563EB', '#0D9488', '#64748B', '#EA8A15', '#071B36'] }] }} />
           </ChartPanelCard>
-
-          {/* 9. General location accident counts */}
-          <ChartPanelCard title="9. General Location Accident Counts">
-            <Bar
-              options={{ ...chartOpts, indexAxis: 'y' }}
-              data={{
-                labels: analytics.locEntries.map(([k]) => k),
-                datasets: [{ label: 'Accidents', data: analytics.locEntries.map(([, v]) => v), backgroundColor: '#071B36', borderRadius: 4 }],
-              }}
-            />
+          <ChartPanelCard title="9. Area-Wise Accident Counts">
+            <Bar options={{ ...chartOpts, indexAxis: 'y' }} data={{ labels: analytics.locEntries.map(([k]) => k), datasets: [{ label: 'Accidents', data: analytics.locEntries.map(([, v]) => v), backgroundColor: '#071B36', borderRadius: 4 }] }} />
           </ChartPanelCard>
-
-          {/* 10. Year-wise comparison */}
           <ChartPanelCard title="10. Year-Wise Comparison">
-            <Bar
-              options={chartOpts}
-              data={{
-                labels: analytics.sortedYears,
-                datasets: [
-                  { label: 'Accidents', data: analytics.sortedYears.map((y) => analytics.yearMap.get(y)?.accidents || 0), backgroundColor: '#123B70', borderRadius: 4 },
-                  { label: 'Injured', data: analytics.sortedYears.map((y) => analytics.yearMap.get(y)?.injured || 0), backgroundColor: '#EA8A15', borderRadius: 4 },
-                  { label: 'Fatalities', data: analytics.sortedYears.map((y) => analytics.yearMap.get(y)?.fatalities || 0), backgroundColor: '#DC2626', borderRadius: 4 },
-                ],
-              }}
-            />
+            <Bar options={chartOpts} data={{ labels: analytics.sortedYears, datasets: [{ label: 'Accidents', data: analytics.sortedYears.map((y) => analytics.yearMap.get(y)?.accidents || 0), backgroundColor: '#123B70', borderRadius: 4 }, { label: 'Injured', data: analytics.sortedYears.map((y) => analytics.yearMap.get(y)?.injured || 0), backgroundColor: '#EA8A15', borderRadius: 4 }, { label: 'Fatalities', data: analytics.sortedYears.map((y) => analytics.yearMap.get(y)?.fatalities || 0), backgroundColor: '#DC2626', borderRadius: 4 }] }} />
           </ChartPanelCard>
         </div>
       </div>
 
-      {/* E. DISTRICT PUBLISHED ACCIDENT RECORDS (Read-only) */}
+      {/* PUBLISHED RECORDS */}
       <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-display font-bold text-lg text-[#071B36]">
-              Published Accident Records — {district.name} ({districtRecords.length})
+              Published Accident Records — {displayTitle} ({scopedRecords.length})
             </h2>
-            <p className="text-xs text-[#64748B]">
-              Click any incident to open its sanitized read-only public summary.
-            </p>
+            <p className="text-xs text-[#64748B]">Click any incident to open its sanitized read-only public summary.</p>
           </div>
           <span className="px-2.5 py-1 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">
             Published Accident Information
@@ -447,7 +343,7 @@ export default function DistrictDetailPage() {
               <tr>
                 <th className="py-3 px-4">Public ID</th>
                 <th className="py-3 px-4">Date &amp; Period</th>
-                <th className="py-3 px-4">General Area</th>
+                <th className="py-3 px-4">Chennai Area</th>
                 <th className="py-3 px-4">Vehicle Category</th>
                 <th className="py-3 px-4">Type</th>
                 <th className="py-3 px-4">Casualties</th>
@@ -469,12 +365,8 @@ export default function DistrictDetailPage() {
                   </td>
                   <td className="py-3 px-4">{r.severity}</td>
                   <td className="py-3 px-4 text-right">
-                    <Link
-                      to={`/accidents/${r.publicId}`}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#eef3fa] text-[#2563EB] font-semibold hover:bg-[#2563EB] hover:text-white transition"
-                    >
-                      <Eye className="w-3.5 h-3.5" />
-                      View
+                    <Link to={`/accidents/${r.publicId}`} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#eef3fa] text-[#2563EB] font-semibold hover:bg-[#2563EB] hover:text-white transition">
+                      <Eye className="w-3.5 h-3.5" /> View
                     </Link>
                   </td>
                 </tr>
@@ -487,22 +379,8 @@ export default function DistrictDetailPage() {
           <div className="flex items-center justify-between text-xs text-[#64748B] pt-2">
             <span>Page {safePage} of {totalPages}</span>
             <div className="flex gap-2">
-              <button
-                type="button"
-                disabled={safePage <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="px-3 py-1 rounded border border-slate-300 disabled:opacity-40"
-              >
-                Previous
-              </button>
-              <button
-                type="button"
-                disabled={safePage >= totalPages}
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className="px-3 py-1 rounded border border-slate-300 disabled:opacity-40"
-              >
-                Next
-              </button>
+              <button type="button" disabled={safePage <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="px-3 py-1 rounded border border-slate-300 disabled:opacity-40">Previous</button>
+              <button type="button" disabled={safePage >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))} className="px-3 py-1 rounded border border-slate-300 disabled:opacity-40">Next</button>
             </div>
           </div>
         )}

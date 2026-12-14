@@ -169,15 +169,15 @@ export function StateAnalyticsPreviewGrid({ records }) {
         />
       </ChartPanelCard>
 
-      <ChartPanelCard title="Top 10 Districts by Accident Count" subtitle="Highest published incident totals">
+      <ChartPanelCard title="Chennai Areas by Accident Count" subtitle="Published incidents across Chennai traffic zones">
         <Bar
           options={{ ...baseOpts, indexAxis: 'y' }}
           data={{
-            labels: a.topDistricts.map(([n]) => n),
+            labels: a.locEntries.map(([n]) => n),
             datasets: [
               {
                 label: 'Accidents',
-                data: a.topDistricts.map(([, v]) => v.accidents),
+                data: a.locEntries.map(([, v]) => v),
                 backgroundColor: '#123B70',
                 borderRadius: 4,
               },

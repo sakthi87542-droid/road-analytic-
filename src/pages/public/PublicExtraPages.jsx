@@ -11,7 +11,7 @@ import {
   ShieldAlert,
   ShieldCheck,
 } from 'lucide-react';
-import { ADMIN_DISTRICTS } from '../../data/tamilNaduHierarchy';
+import { CHENNAI_GENERAL_AREAS } from '../../data/tamilNaduHierarchy';
 import { usePublicData } from '../../context/PublicDataContext';
 import {
   exportRecordsToCSV,
@@ -21,31 +21,28 @@ import {
 
 export function PublicReportsPage() {
   const { records } = usePublicData();
-  const [districtId, setDistrictId] = useState('ALL');
+  const [areaName, setAreaName] = useState('ALL');
   const [year, setYear] = useState('ALL');
-  const [reportPreset, setReportPreset] = useState('tn_summary');
+  const [reportPreset, setReportPreset] = useState('chennai_summary');
 
   const filtered = useMemo(() => {
     return records.filter((r) => {
-      if (districtId !== 'ALL' && r.adminDistrictId !== districtId) return false;
+      if (areaName !== 'ALL' && r.generalLocation !== areaName) return false;
       if (year !== 'ALL' && !r.accidentDate.startsWith(year)) return false;
       if (reportPreset === 'fatal_summary' && (r.fatalityCount || 0) === 0) return false;
       return true;
     });
-  }, [records, districtId, year, reportPreset]);
+  }, [records, areaName, year, reportPreset]);
 
-  const districtLabel =
-    districtId === 'ALL'
-      ? 'All 38 Districts (Tamil Nadu)'
-      : ADMIN_DISTRICTS.find((d) => d.id === districtId)?.name || 'Selected District';
+  const areaLabel = areaName === 'ALL' ? 'All Chennai Areas (10 Zones)' : `${areaName}, Chennai`;
 
   const presetTitles = {
-    tn_summary: 'Tamil Nadu Road Accident Statistical Summary',
-    district_summary: 'District-Wise Road Accident Report',
-    monthly_report: 'Monthly Road Accident Trend Report',
-    yearly_report: 'Yearly Road Accident Analysis Report',
-    vehicle_report: 'Vehicle Category Involvement Report',
-    fatal_summary: 'Fatal Incidents Safety Awareness Report',
+    chennai_summary: 'Chennai Road Accident Statistical Summary',
+    area_summary: 'Chennai Area-Wise Road Accident Report',
+    monthly_report: 'Chennai Monthly Road Accident Trend Report',
+    yearly_report: 'Chennai Yearly Road Accident Analysis Report',
+    vehicle_report: 'Chennai Vehicle Category Involvement Report',
+    fatal_summary: 'Chennai Fatal Incidents Safety Awareness Report',
   };
 
   return (
@@ -53,10 +50,10 @@ export function PublicReportsPage() {
       <div>
         <h1 className="text-2xl sm:text-3xl font-display font-bold text-[#071B36] flex items-center gap-2">
           <FileText className="w-6 h-6 text-[#2563EB]" />
-          Public Statistical Reports
+          Chennai Public Statistical Reports
         </h1>
         <p className="text-sm text-[#64748B] mt-1">
-          Download sanitized public reports in PDF, CSV, or Excel format, or print a clean summary.
+          Download sanitized Chennai public reports in PDF, CSV, or Excel format, or print a clean summary.
         </p>
       </div>
 
@@ -65,8 +62,8 @@ export function PublicReportsPage() {
           <div>
             <label className="block text-xs font-bold uppercase text-[#64748B] mb-1">Report Type</label>
             <select value={reportPreset} onChange={(e) => setReportPreset(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
-              <option value="tn_summary">Tamil Nadu Accident Summary</option>
-              <option value="district_summary">District-Wise Accident Summary</option>
+              <option value="chennai_summary">Chennai Accident Summary</option>
+              <option value="area_summary">Chennai Area-Wise Summary</option>
               <option value="monthly_report">Monthly Accident Report</option>
               <option value="yearly_report">Yearly Accident Report</option>
               <option value="vehicle_report">Vehicle Category Report</option>
@@ -74,10 +71,10 @@ export function PublicReportsPage() {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-bold uppercase text-[#64748B] mb-1">District Filter</label>
-            <select value={districtId} onChange={(e) => setDistrictId(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
-              <option value="ALL">All 38 Districts</option>
-              {ADMIN_DISTRICTS.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+            <label className="block text-xs font-bold uppercase text-[#64748B] mb-1">Chennai Area Filter</label>
+            <select value={areaName} onChange={(e) => setAreaName(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
+              <option value="ALL">All Chennai Areas</option>
+              {CHENNAI_GENERAL_AREAS.map((a) => <option key={a.id} value={a.name}>{a.name}</option>)}
             </select>
           </div>
           <div>
@@ -96,32 +93,16 @@ export function PublicReportsPage() {
         </div>
 
         <div className="flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={() => exportRecordsToPDF(filtered, { title: presetTitles[reportPreset], selectedDistrict: districtLabel, dateRange: year === 'ALL' ? '2023–2026' : year })}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#071B36] hover:bg-[#123B70] text-white text-xs sm:text-sm font-semibold"
-          >
+          <button type="button" onClick={() => exportRecordsToPDF(filtered, { title: presetTitles[reportPreset], selectedDistrict: areaLabel, dateRange: year === 'ALL' ? '2023–2026' : year })} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#071B36] hover:bg-[#123B70] text-white text-xs sm:text-sm font-semibold">
             <Download className="w-4 h-4" /> Download Official PDF
           </button>
-          <button
-            type="button"
-            onClick={() => exportRecordsToCSV(filtered, { filenamePrefix: `tn_${reportPreset}` })}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold"
-          >
+          <button type="button" onClick={() => exportRecordsToCSV(filtered, { filenamePrefix: `chennai_${reportPreset}` })} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold">
             <FileSpreadsheet className="w-4 h-4 text-[#16A34A]" /> Download CSV
           </button>
-          <button
-            type="button"
-            onClick={() => exportRecordsToExcel(filtered, { filenamePrefix: `tn_${reportPreset}` })}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold"
-          >
+          <button type="button" onClick={() => exportRecordsToExcel(filtered, { filenamePrefix: `chennai_${reportPreset}` })} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold">
             <FileSpreadsheet className="w-4 h-4 text-[#0D9488]" /> Download Excel (.xlsx)
           </button>
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="no-print inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold"
-          >
+          <button type="button" onClick={() => window.print()} className="no-print inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold">
             <Printer className="w-4 h-4" /> Print Page
           </button>
         </div>
@@ -134,7 +115,7 @@ export function RoadSafetyPage() {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-6">
       <h1 className="text-2xl sm:text-3xl font-display font-bold text-[#071B36]">
-        Road Safety &amp; Emergency Awareness
+        Chennai Road Safety &amp; Emergency Awareness
       </h1>
       <div className="bg-red-50 border border-red-200 rounded-2xl p-5 flex items-start gap-3">
         <PhoneCall className="w-6 h-6 text-[#DC2626] shrink-0 mt-0.5" />
@@ -148,9 +129,9 @@ export function RoadSafetyPage() {
       <div className="grid sm:grid-cols-2 gap-4 text-sm">
         {[
           ['Two-Wheeler Helmets', 'Wear BIS/ISI-certified helmets with chin straps fastened; ensure pillion riders also wear helmets.'],
-          ['Seat Belts & Child Safety', 'All front and rear passengers should wear seat belts on urban and highway journeys.'],
-          ['Monsoon & Night Driving', 'Reduce speed on wet roads, use low-beam headlights in rain/fog, and maintain safe braking distance.'],
-          ['Zero Distraction & Fatigue', 'Do not use handheld phones or drive drowsy; stop safely at designated rest bays.'],
+          ['Seat Belts & Child Safety', 'All front and rear passengers should wear seat belts on Chennai arterial roads and highways.'],
+          ['Monsoon & Night Driving', 'Reduce speed on wet Chennai roads, use low-beam headlights in rain/fog, and maintain safe braking distance.'],
+          ['Zero Distraction & Fatigue', 'Do not use handheld phones or drive drowsy; stop safely off the carriageway.'],
         ].map(([title, body]) => (
           <div key={title} className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
             <h2 className="font-display font-bold text-base text-[#071B36]">{title}</h2>
@@ -170,15 +151,15 @@ export function AboutPage() {
           Academic Demonstration Project — Fictional Data
         </span>
         <h1 className="text-2xl sm:text-3xl font-display font-bold text-[#071B36]">
-          About Tamil Nadu Road Safety &amp; Accident Intelligence Portal
+          About Chennai Road Safety &amp; Accident Intelligence Portal
         </h1>
         <p className="text-sm text-[#14213D] leading-relaxed">
-          Developed as a full-stack college internship project, this platform separates a public road safety
-          information portal from a role-restricted police workflow portal backed by PostgreSQL Row Level Security (RLS).
+          Developed as a full-stack college internship project focused on Chennai, this platform separates a public
+          road safety information portal from a role-restricted Chennai police workflow portal backed by PostgreSQL Row Level Security (RLS).
         </p>
         <div className="bg-[#F4F7FB] rounded-xl p-4 border border-slate-200 text-xs space-y-1.5 text-[#64748B]">
           <p><strong className="text-[#071B36]">Technology Stack:</strong> React, Vite, Tailwind CSS, React Router, Chart.js, Leaflet / React-Leaflet, React Hook Form + Zod, jsPDF, SheetJS (xlsx), and Supabase (PostgreSQL + Auth + RLS).</p>
-          <p><strong className="text-[#071B36]">Map Boundary Attribution:</strong> Tamil Nadu 38-district vector boundaries derived from community open shapefile data (<code>datta07/INDIAN-SHAPEFILES</code>) and OpenStreetMap tiles via Leaflet. Boundaries are for academic visualization only.</p>
+          <p><strong className="text-[#071B36]">Map Boundary Attribution:</strong> Chennai district boundary derived from community open shapefile data (<code>datta07/INDIAN-SHAPEFILES</code>) and OpenStreetMap tiles via Leaflet.</p>
         </div>
       </div>
     </div>
@@ -194,13 +175,13 @@ export function PrivacyPage() {
           Public Data Privacy &amp; Security Architecture
         </h1>
         <p className="text-sm text-[#14213D] leading-relaxed">
-          Public visitors only query the sanitized <code>published_accident_records</code> table. Internal officer notes,
+          Public visitors only query the sanitized <code>published_accident_records</code> table for Chennai. Internal officer notes,
           station assignments, unpublished drafts, and personal identifiers are strictly excluded and protected by PostgreSQL RLS.
         </p>
         <ul className="list-disc list-inside text-xs sm:text-sm text-[#64748B] space-y-1.5">
           <li>No victim names, phone numbers, Aadhaar IDs, residential addresses, or vehicle registration plates are collected.</li>
-          <li>District maps display generalized public area centroids rather than exact sensitive coordinates.</li>
-          <li>Only District or State Administrators can approve and publish sanitized summaries.</li>
+          <li>Chennai maps display generalized public area centroids rather than exact sensitive coordinates.</li>
+          <li>Only authorized Chennai Police Administrators can approve and publish sanitized summaries.</li>
         </ul>
       </div>
     </div>
@@ -213,9 +194,7 @@ export function UnauthorizedPage() {
       <div className="bg-white rounded-2xl border border-red-200 p-8 max-w-md w-full text-center space-y-4 shadow-sm">
         <ShieldAlert className="w-12 h-12 text-[#DC2626] mx-auto" />
         <h1 className="text-2xl font-display font-bold text-[#071B36]">Unauthorized Access</h1>
-        <p className="text-sm text-[#64748B]">
-          Your authenticated role does not permit viewing or modifying this resource.
-        </p>
+        <p className="text-sm text-[#64748B]">Your authenticated role does not permit viewing or modifying this resource.</p>
         <div className="flex justify-center gap-3">
           <Link to="/" className="px-4 py-2 rounded-lg border border-slate-300 text-xs font-semibold">Public Home</Link>
           <Link to="/police/login" className="px-4 py-2 rounded-lg bg-[#071B36] text-white text-xs font-semibold inline-flex items-center gap-1.5">

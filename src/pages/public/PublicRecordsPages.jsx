@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Eye, Printer, ShieldCheck } from 'lucide-react';
-import { ADMIN_DISTRICTS, getDistrictById, getDistrictName } from '../../data/tamilNaduHierarchy';
+import { CHENNAI_GENERAL_AREAS, getChennaiAreaByName } from '../../data/tamilNaduHierarchy';
 import { SEVERITY_LEVELS, VEHICLE_CATEGORIES } from '../../data/demoDataset';
 import { usePublicData } from '../../context/PublicDataContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -10,7 +10,7 @@ export function PublicAccidentsListPage() {
   const { records } = usePublicData();
   const { getLocalizedDistrictName } = useLanguage();
   const [search, setSearch] = useState('');
-  const [districtId, setDistrictId] = useState('ALL');
+  const [areaName, setAreaName] = useState('ALL');
   const [vehicle, setVehicle] = useState('ALL');
   const [severity, setSeverity] = useState('ALL');
   const [page, setPage] = useState(1);
@@ -18,16 +18,16 @@ export function PublicAccidentsListPage() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return records.filter((r) => {
-      if (districtId !== 'ALL' && r.adminDistrictId !== districtId) return false;
+      if (areaName !== 'ALL' && r.generalLocation !== areaName) return false;
       if (vehicle !== 'ALL' && !(r.vehicleCategories || []).includes(vehicle)) return false;
       if (severity !== 'ALL' && r.severity !== severity) return false;
       if (q) {
-        const hay = `${r.publicId} ${r.generalLocation} ${r.accidentType} ${getDistrictName(r.adminDistrictId)}`.toLowerCase();
+        const hay = `${r.publicId} ${r.generalLocation} ${r.accidentType} ${r.vehicleCategory}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [records, search, districtId, vehicle, severity]);
+  }, [records, search, areaName, vehicle, severity]);
 
   const pageSize = 20;
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
@@ -38,10 +38,10 @@ export function PublicAccidentsListPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-6">
       <div>
         <h1 className="text-2xl sm:text-3xl font-display font-bold text-[#071B36]">
-          Published Road Accident Information
+          Published Chennai Road Accident Information
         </h1>
         <p className="text-sm text-[#64748B] mt-1">
-          Privacy-safe public summaries ({filtered.length.toLocaleString('en-IN')} published records).
+          Privacy-safe public summaries for Chennai ({filtered.length.toLocaleString('en-IN')} published records).
         </p>
       </div>
 
@@ -50,12 +50,12 @@ export function PublicAccidentsListPage() {
           type="text"
           value={search}
           onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-          placeholder="Search Public ID or area..."
+          placeholder="Search Public ID or Chennai area..."
           className="rounded-lg border border-slate-300 px-3 py-2 text-xs outline-none focus:border-[#2563EB]"
         />
-        <select value={districtId} onChange={(e) => { setDistrictId(e.target.value); setPage(1); }} className="rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white">
-          <option value="ALL">All 38 Districts</option>
-          {ADMIN_DISTRICTS.map((d) => <option key={d.id} value={d.id}>{getLocalizedDistrictName(d.id, d.name)}</option>)}
+        <select value={areaName} onChange={(e) => { setAreaName(e.target.value); setPage(1); }} className="rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white">
+          <option value="ALL">All Chennai Areas</option>
+          {CHENNAI_GENERAL_AREAS.map((a) => <option key={a.id} value={a.name}>{getLocalizedDistrictName(a.id, a.name)}</option>)}
         </select>
         <select value={vehicle} onChange={(e) => { setVehicle(e.target.value); setPage(1); }} className="rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white">
           <option value="ALL">All Vehicles</option>
@@ -73,8 +73,7 @@ export function PublicAccidentsListPage() {
             <tr>
               <th className="py-3 px-4">Public ID</th>
               <th className="py-3 px-4">Date</th>
-              <th className="py-3 px-4">District</th>
-              <th className="py-3 px-4">General Location</th>
+              <th className="py-3 px-4">Chennai Area</th>
               <th className="py-3 px-4">Vehicle Category</th>
               <th className="py-3 px-4">Accident Type</th>
               <th className="py-3 px-4">Injured</th>
@@ -87,8 +86,7 @@ export function PublicAccidentsListPage() {
               <tr key={r.publicId} className="hover:bg-slate-50">
                 <td className="py-3 px-4 font-mono font-bold text-[#071B36] whitespace-nowrap">{r.publicId}</td>
                 <td className="py-3 px-4 whitespace-nowrap">{r.accidentDate}</td>
-                <td className="py-3 px-4 font-semibold">{getLocalizedDistrictName(r.adminDistrictId, getDistrictName(r.adminDistrictId))}</td>
-                <td className="py-3 px-4">{r.generalLocation}</td>
+                <td className="py-3 px-4 font-semibold">{getLocalizedDistrictName(r.generalLocation, r.generalLocation)}</td>
                 <td className="py-3 px-4">{r.vehicleCategory}</td>
                 <td className="py-3 px-4">{r.accidentType}</td>
                 <td className="py-3 px-4 text-[#EA8A15] font-semibold">{r.injuredCount}</td>
@@ -132,23 +130,18 @@ export function PublicAccidentDetailPage() {
     );
   }
 
-  const district = getDistrictById(record.adminDistrictId);
+  const area = getChennaiAreaByName(record.generalLocation);
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-6">
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
-        <Link to={district ? `/district/${district.slug}` : '/accidents'} className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] hover:underline">
+        <Link to={area ? `/area/${area.slug}` : '/accidents'} className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] hover:underline">
           <ArrowLeft className="w-4 h-4" />
-          Back to {district ? `${district.name} District` : 'Published Records'}
+          Back to {area ? `${area.name}, Chennai` : 'Published Records'}
         </Link>
 
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold"
-        >
-          <Printer className="w-4 h-4" />
-          Print Summary
+        <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold">
+          <Printer className="w-4 h-4" /> Print Summary
         </button>
       </div>
 
@@ -163,9 +156,7 @@ export function PublicAccidentDetailPage() {
               ACCIDENT ID: {record.publicId}
             </h1>
           </div>
-          <span className="px-3 py-1 rounded-full bg-white/10 text-xs font-semibold">
-            Academic Demo — Fictional Data
-          </span>
+          <span className="px-3 py-1 rounded-full bg-white/10 text-xs font-semibold">Academic Demo — Fictional Data</span>
         </div>
 
         <div className="p-6 space-y-6 text-sm">
@@ -173,8 +164,8 @@ export function PublicAccidentDetailPage() {
             {[
               ['Date', record.accidentDate],
               ['Time Period', record.timePeriod],
-              ['District', getDistrictName(record.adminDistrictId)],
-              ['General Location', record.generalLocation],
+              ['City / District', 'Chennai'],
+              ['Chennai Area', record.generalLocation],
               ['Vehicle Category', record.vehicleCategory],
               ['Accident Type', record.accidentType],
               ['Weather', record.weatherConditions],

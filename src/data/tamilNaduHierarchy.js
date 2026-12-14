@@ -49,19 +49,29 @@ export const ADMIN_DISTRICTS = [
   { id: 'dist-nilgiris', number: 38, name: 'The Nilgiris', slug: 'the-nilgiris', code: 'NLG', region: 'West', headquarters: 'Udhagamandalam', lat: 11.4102, lng: 76.695 },
 ];
 
-// Generalized public area centroids (no sensitive exact incident coordinates!)
+// Generalized public area centroids for Chennai (no sensitive exact incident coordinates!)
 export const CHENNAI_GENERAL_AREAS = [
-  { name: 'Anna Nagar', road: '2nd Avenue & Roundtana', roadType: 'Urban Arterial', lat: 13.085, lng: 80.2101, stationId: 'ps-chn-anna-nagar' },
-  { name: 'T Nagar', road: 'Usman Road & Anna Salai', roadType: 'Commercial Arterial', lat: 13.0418, lng: 80.2341, stationId: 'ps-chn-tnagar' },
-  { name: 'Velachery', road: 'Velachery Bypass & 100ft Road', roadType: 'Urban Ring Road', lat: 12.9815, lng: 80.218, stationId: 'ps-chn-guindy' },
-  { name: 'Guindy', road: 'Kathipara Interchange & GST Road', roadType: 'National Highway', lat: 13.0067, lng: 80.2206, stationId: 'ps-chn-guindy' },
-  { name: 'Adyar', road: 'Sardar Patel Road & LB Road', roadType: 'Urban Arterial', lat: 13.0012, lng: 80.2565, stationId: 'ps-chn-adyar' },
-  { name: 'Egmore', road: 'Poonamallee High Road', roadType: 'Urban Arterial', lat: 13.0732, lng: 80.2609, stationId: 'ps-chn-kilpauk' },
-  { name: 'Nungambakkam', road: 'Valluvar Kottam High Road', roadType: 'Urban Collector', lat: 13.0569, lng: 80.2425, stationId: 'ps-chn-tnagar' },
-  { name: 'Thiruvanmiyur', road: 'East Coast Road & OMR Junction', roadType: 'State Highway', lat: 12.983, lng: 80.2594, stationId: 'ps-chn-sholinganallur' },
-  { name: 'Royapuram', road: 'Ennore High Road', roadType: 'Port Corridor', lat: 13.1137, lng: 80.2954, stationId: 'ps-chn-washermenpet' },
-  { name: 'Mylapore', road: 'Kamarajar Salai & Luz Corner', roadType: 'Urban Arterial', lat: 13.0368, lng: 80.2676, stationId: 'ps-chn-triplicane' },
+  { id: 'area-anna-nagar', number: 1, name: 'Anna Nagar', slug: 'anna-nagar', code: 'ANR', zone: 'West Chennai', road: '2nd Avenue & Roundtana', roadType: 'Urban Arterial', lat: 13.085, lng: 80.2101, stationId: 'ps-chn-anna-nagar' },
+  { id: 'area-t-nagar', number: 2, name: 'T Nagar', slug: 't-nagar', code: 'TNR', zone: 'Central Chennai', road: 'Usman Road & Anna Salai', roadType: 'Commercial Arterial', lat: 13.0418, lng: 80.2341, stationId: 'ps-chn-tnagar' },
+  { id: 'area-velachery', number: 3, name: 'Velachery', slug: 'velachery', code: 'VLC', zone: 'South Chennai', road: 'Velachery Bypass & 100ft Road', roadType: 'Urban Ring Road', lat: 12.9815, lng: 80.218, stationId: 'ps-chn-guindy' },
+  { id: 'area-guindy', number: 4, name: 'Guindy', slug: 'guindy', code: 'GND', zone: 'South Chennai', road: 'Kathipara Interchange & GST Road', roadType: 'National Highway', lat: 13.0067, lng: 80.2206, stationId: 'ps-chn-guindy' },
+  { id: 'area-adyar', number: 5, name: 'Adyar', slug: 'adyar', code: 'ADY', zone: 'South Chennai', road: 'Sardar Patel Road & LB Road', roadType: 'Urban Arterial', lat: 13.0012, lng: 80.2565, stationId: 'ps-chn-adyar' },
+  { id: 'area-egmore', number: 6, name: 'Egmore', slug: 'egmore', code: 'EGM', zone: 'Central Chennai', road: 'Poonamallee High Road', roadType: 'Urban Arterial', lat: 13.0732, lng: 80.2609, stationId: 'ps-chn-kilpauk' },
+  { id: 'area-nungambakkam', number: 7, name: 'Nungambakkam', slug: 'nungambakkam', code: 'NGB', zone: 'Central Chennai', road: 'Valluvar Kottam High Road', roadType: 'Urban Collector', lat: 13.0569, lng: 80.2425, stationId: 'ps-chn-tnagar' },
+  { id: 'area-thiruvanmiyur', number: 8, name: 'Thiruvanmiyur', slug: 'thiruvanmiyur', code: 'TVM', zone: 'OMR / ECR Corridor', road: 'East Coast Road & OMR Junction', roadType: 'State Highway', lat: 12.983, lng: 80.2594, stationId: 'ps-chn-sholinganallur' },
+  { id: 'area-royapuram', number: 9, name: 'Royapuram', slug: 'royapuram', code: 'RYP', zone: 'North Chennai', road: 'Ennore High Road', roadType: 'Port Corridor', lat: 13.1137, lng: 80.2954, stationId: 'ps-chn-washermenpet' },
+  { id: 'area-mylapore', number: 10, name: 'Mylapore', slug: 'mylapore', code: 'MYL', zone: 'Central Chennai', road: 'Kamarajar Salai & Luz Corner', roadType: 'Urban Arterial', lat: 13.0368, lng: 80.2676, stationId: 'ps-chn-triplicane' },
 ];
+
+export const CHENNAI_STATIONS = []; // populated below after POLICE_STATIONS
+
+export function getChennaiAreaBySlug(slug) {
+  return CHENNAI_GENERAL_AREAS.find((a) => a.slug === slug) || null;
+}
+
+export function getChennaiAreaByName(name) {
+  return CHENNAI_GENERAL_AREAS.find((a) => a.name.toLowerCase() === (name || '').toLowerCase()) || null;
+}
 
 export const POLICE_UNITS = [
   // Level 1: Zones
