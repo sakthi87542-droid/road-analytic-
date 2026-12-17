@@ -28,7 +28,6 @@ import { useLanguage } from '../../context/LanguageContext';
 import { usePublicData } from '../../context/PublicDataContext';
 import AnimatedCounter from '../../components/common/AnimatedCounter';
 import ChennaiHeroMap from '../../components/maps/ChennaiHeroMap';
-import { StateAnalyticsPreviewGrid } from '../../components/public/PublicCharts';
 
 export default function HomePage() {
   const navigate = useNavigate();
@@ -505,22 +504,6 @@ export default function HomePage() {
             </table>
           </div>
         )}
-      </section>
-
-      {/* CHENNAI ANALYTICS PREVIEW */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-16 space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-display font-bold text-[#071B36]">{t.analyticsSection.heading}</h2>
-            <p className="text-sm text-[#64748B] mt-1">{t.analyticsSection.subtitle}</p>
-          </div>
-          <Link to="/analytics" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#071B36] hover:bg-[#123B70] text-white text-xs sm:text-sm font-semibold transition">
-            {t.analyticsSection.exploreAll}
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-
-        <StateAnalyticsPreviewGrid records={records} />
       </section>
 
       {/* RECENTLY PUBLISHED CHENNAI ACCIDENT INFORMATION */}
