@@ -427,17 +427,16 @@ export default function HomePage() {
         {viewMode === 'cards' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
             {sortedAreas.map((a) => (
-              <Link
+              <div
                 key={a.id}
-                to={`/area/${a.slug}`}
-                className="group bg-white rounded-2xl border border-slate-200 p-4 shadow-xs hover:shadow-md hover:border-[#2563EB] transition flex flex-col justify-between"
+                className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <span className="text-[10px] font-bold text-[#64748B] uppercase">{a.zone}</span>
-                    <MapPin className="w-4 h-4 text-[#0D9488] group-hover:text-[#2563EB] transition" />
+                    <MapPin className="w-4 h-4 text-[#0D9488]" />
                   </div>
-                  <h3 className="mt-1 font-display font-bold text-base text-[#071B36] group-hover:text-[#2563EB] transition">
+                  <h3 className="mt-1 font-display font-bold text-base text-[#071B36]">
                     {getLocalizedDistrictName(a.id, a.name)}
                   </h3>
                   <p className="text-[11px] text-[#64748B] truncate">{a.road}</p>
@@ -461,11 +460,8 @@ export default function HomePage() {
                   <span className={`font-semibold ${a.delta > 0 ? 'text-[#DC2626]' : 'text-[#16A34A]'}`}>
                     {a.delta > 0 ? `+${a.delta}%` : `${a.delta}%`} YoY
                   </span>
-                  <span className="font-semibold text-[#2563EB] group-hover:translate-x-0.5 transition">
-                    {t.explore.viewDistrict}
-                  </span>
                 </div>
-              </Link>
+              </div>
             ))}
           </div>
         )}
@@ -481,15 +477,13 @@ export default function HomePage() {
                   <th className="py-3 px-4">{t.explore.accidentsLabel}</th>
                   <th className="py-3 px-4">{t.explore.fatalitiesLabel}</th>
                   <th className="py-3 px-4">{t.explore.injuriesLabel}</th>
-                  <th className="py-3 px-4 text-right">Details</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {sortedAreas.map((a) => (
                   <tr
                     key={a.id}
-                    onClick={() => navigate(`/area/${a.slug}`)}
-                    className="hover:bg-[#eef3fa] cursor-pointer transition"
+                    className="hover:bg-slate-50 transition"
                   >
                     <td className="py-2.5 px-4 text-[#64748B]">{a.number}</td>
                     <td className="py-2.5 px-4 font-bold text-[#071B36]">{getLocalizedDistrictName(a.id, a.name)}</td>
@@ -497,7 +491,6 @@ export default function HomePage() {
                     <td className="py-2.5 px-4 font-bold">{a.accidents.toLocaleString('en-IN')}</td>
                     <td className="py-2.5 px-4 font-semibold text-[#DC2626]">{a.fatalities.toLocaleString('en-IN')}</td>
                     <td className="py-2.5 px-4 font-semibold text-[#EA8A15]">{a.injuries.toLocaleString('en-IN')}</td>
-                    <td className="py-2.5 px-4 text-right font-semibold text-[#2563EB]">{t.explore.viewDistrict}</td>
                   </tr>
                 ))}
               </tbody>
