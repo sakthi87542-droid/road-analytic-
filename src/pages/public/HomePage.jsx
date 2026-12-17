@@ -116,10 +116,10 @@ export default function HomePage() {
 
             <div className="flex flex-wrap gap-3 pt-1">
               <Link
-                to="/analytics"
+                to="/road-safety"
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#0D9488] hover:bg-teal-700 text-white text-sm font-semibold shadow-md transition"
               >
-                {t.hero.analyticsBtn}
+                {t.nav.roadSafety}
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>

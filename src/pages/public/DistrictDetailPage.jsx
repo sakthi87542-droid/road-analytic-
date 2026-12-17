@@ -365,7 +365,7 @@ export default function DistrictDetailPage() {
                   </td>
                   <td className="py-3 px-4">{r.severity}</td>
                   <td className="py-3 px-4 text-right">
-                    <Link to={`/accidents/${r.publicId}`} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#eef3fa] text-[#2563EB] font-semibold hover:bg-[#2563EB] hover:text-white transition">
+                    <Link to={`/police/accidents/${r.id}`} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#eef3fa] text-[#2563EB] font-semibold hover:bg-[#2563EB] hover:text-white transition">
                       <Eye className="w-3.5 h-3.5" /> View
                     </Link>
                   </td>
