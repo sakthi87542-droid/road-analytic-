@@ -6,7 +6,6 @@ import {
   CarFront,
   ChevronRight,
   CloudRain,
-  Eye,
   HeartPulse,
   LayoutGrid,
   List,
@@ -146,7 +145,7 @@ export default function HomePage() {
       if (recSeverity !== 'ALL' && r.severity !== recSeverity) return false;
       if (recDate && r.accidentDate !== recDate) return false;
       if (q) {
-        const hay = `${r.publicId} ${r.generalLocation} ${r.accidentType} ${r.vehicleCategory}`.toLowerCase();
+        const hay = `${r.generalLocation} ${r.accidentType} ${r.vehicleCategory}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -516,7 +515,7 @@ export default function HomePage() {
             type="text"
             value={recSearch}
             onChange={(e) => { setRecSearch(e.target.value); setRecPage(1); }}
-            placeholder="Search Public ID or Chennai area..."
+            placeholder="Search Chennai area, type, or vehicle..."
             className="rounded-lg border border-slate-300 px-3 py-2 text-xs outline-none focus:border-[#2563EB]"
           />
           <input
@@ -545,32 +544,23 @@ export default function HomePage() {
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 border-b border-slate-200 text-[#64748B] uppercase">
               <tr>
-                <th className="py-3 px-4">{t.recordsTable.accidentId}</th>
                 <th className="py-3 px-4">{t.recordsTable.date}</th>
                 <th className="py-3 px-4">{t.recordsTable.location}</th>
                 <th className="py-3 px-4">{t.recordsTable.vehicle}</th>
                 <th className="py-3 px-4">{t.recordsTable.type}</th>
                 <th className="py-3 px-4">{t.recordsTable.injured}</th>
                 <th className="py-3 px-4">{t.recordsTable.fatalities}</th>
-                <th className="py-3 px-4 text-right">{t.recordsTable.actions}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {visibleRecords.map((r) => (
                 <tr key={r.publicId} className="hover:bg-slate-50">
-                  <td className="py-3 px-4 font-mono font-bold text-[#071B36] whitespace-nowrap">{r.publicId}</td>
                   <td className="py-3 px-4 whitespace-nowrap text-[#64748B]">{r.accidentDate}</td>
                   <td className="py-3 px-4 font-semibold">{getLocalizedDistrictName(r.generalLocation, r.generalLocation)}</td>
                   <td className="py-3 px-4">{r.vehicleCategory}</td>
                   <td className="py-3 px-4">{r.accidentType}</td>
                   <td className="py-3 px-4 font-semibold text-[#EA8A15]">{r.injuredCount}</td>
                   <td className="py-3 px-4 font-semibold text-[#DC2626]">{r.fatalityCount}</td>
-                  <td className="py-3 px-4 text-right">
-                    <Link to={`/accidents/${r.publicId}`} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#eef3fa] text-[#2563EB] font-semibold hover:bg-[#2563EB] hover:text-white transition">
-                      <Eye className="w-3.5 h-3.5" />
-                      {t.recordsTable.viewBtn}
-                    </Link>
-                  </td>
                 </tr>
               ))}
             </tbody>
@@ -581,17 +571,15 @@ export default function HomePage() {
           {visibleRecords.map((r) => (
             <div key={r.publicId} className="bg-white rounded-xl border border-slate-200 p-4 space-y-2 shadow-xs">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono font-bold text-xs text-[#071B36]">{r.publicId}</span>
+                <p className="font-bold text-sm text-[#14213D]">{r.generalLocation}, Chennai</p>
                 <span className="text-xs text-[#64748B]">{r.accidentDate}</span>
               </div>
-              <p className="font-bold text-sm text-[#14213D]">{r.generalLocation}, Chennai</p>
               <p className="text-xs text-[#64748B]">{r.vehicleCategory} &bull; {r.accidentType}</p>
               <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
                 <span>
                   <strong className="text-[#DC2626]">{r.fatalityCount} Fatal</strong> &bull;{' '}
                   <strong className="text-[#EA8A15]">{r.injuredCount} Injured</strong>
                 </span>
-                <Link to={`/accidents/${r.publicId}`} className="font-semibold text-[#2563EB]">{t.recordsTable.viewBtn} &rarr;</Link>
               </div>
             </div>
           ))}
