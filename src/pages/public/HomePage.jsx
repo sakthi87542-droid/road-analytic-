@@ -22,7 +22,6 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { CHENNAI_GENERAL_AREAS, POLICE_STATIONS } from '../../data/tamilNaduHierarchy';
-import { SEVERITY_LEVELS, VEHICLE_CATEGORIES } from '../../data/demoDataset';
 import { useLanguage } from '../../context/LanguageContext';
 import { usePublicData } from '../../context/PublicDataContext';
 import AnimatedCounter from '../../components/common/AnimatedCounter';
@@ -37,16 +36,7 @@ export default function HomePage() {
   const [heroDropdownOpen, setHeroDropdownOpen] = useState(false);
 
   const [viewMode, setViewMode] = useState('cards'); // 'map' | 'cards' | 'list'
-  const [areaSearch, setAreaSearch] = useState('');
   const [areaSort, setAreaSort] = useState('highest_acc');
-  const [areaYear, setAreaYear] = useState('ALL');
-  const [areaMonth, setAreaMonth] = useState('ALL');
-
-  const [recSearch, setRecSearch] = useState('');
-  const [recArea, setRecArea] = useState('ALL');
-  const [recVehicle, setRecVehicle] = useState('ALL');
-  const [recSeverity, setRecSeverity] = useState('ALL');
-  const [recDate, setRecDate] = useState('');
   const [recPage, setRecPage] = useState(1);
 
   const chennaiStationsCount = useMemo(
@@ -65,20 +55,12 @@ export default function HomePage() {
     );
   }, [heroQuery, getLocalizedDistrictName]);
 
-  const exploreRecords = useMemo(() => {
-    return records.filter((r) => {
-      if (areaYear !== 'ALL' && !r.accidentDate.startsWith(areaYear)) return false;
-      if (areaMonth !== 'ALL' && r.accidentDate.slice(5, 7) !== areaMonth) return false;
-      return true;
-    });
-  }, [records, areaYear, areaMonth]);
-
   const areaStatsMap = useMemo(() => {
     const map = new Map();
     CHENNAI_GENERAL_AREAS.forEach((a) => {
       map.set(a.name, { accidents: 0, fatalities: 0, injuries: 0, recent2026: 0, prev2025: 0 });
     });
-    exploreRecords.forEach((r) => {
+    records.forEach((r) => {
       const key = r.generalLocation;
       if (!map.has(key)) {
         map.set(key, { accidents: 0, fatalities: 0, injuries: 0, recent2026: 0, prev2025: 0 });
@@ -91,7 +73,7 @@ export default function HomePage() {
       if (r.accidentDate.startsWith('2025')) entry.prev2025 += 1;
     });
     return map;
-  }, [exploreRecords]);
+  }, [records]);
 
   const chennaiKpis = useMemo(() => {
     const totalAcc = records.length;
@@ -118,14 +100,7 @@ export default function HomePage() {
   }, [records]);
 
   const sortedAreas = useMemo(() => {
-    const q = areaSearch.trim().toLowerCase();
-    const list = CHENNAI_GENERAL_AREAS.filter(
-      (a) =>
-        !q ||
-        a.name.toLowerCase().includes(q) ||
-        a.zone.toLowerCase().includes(q) ||
-        getLocalizedDistrictName(a.id, a.name).toLowerCase().includes(q)
-    ).map((a) => {
+    const list = CHENNAI_GENERAL_AREAS.map((a) => {
       const s = areaStatsMap.get(a.name) || { accidents: 0, fatalities: 0, injuries: 0, recent2026: 0, prev2025: 0 };
       const delta = s.prev2025 > 0 ? Number((((s.recent2026 - s.prev2025) / s.prev2025) * 100).toFixed(1)) : 0;
       return { ...a, ...s, delta };
@@ -135,22 +110,9 @@ export default function HomePage() {
     if (areaSort === 'lowest_acc') return list.sort((a, b) => a.accidents - b.accidents);
     if (areaSort === 'highest_fat') return list.sort((a, b) => b.fatalities - a.fatalities);
     return list.sort((a, b) => b.accidents - a.accidents);
-  }, [areaSearch, areaSort, areaStatsMap, getLocalizedDistrictName]);
+  }, [areaSort, areaStatsMap]);
 
-  const filteredPublicRecords = useMemo(() => {
-    const q = recSearch.trim().toLowerCase();
-    return records.filter((r) => {
-      if (recArea !== 'ALL' && r.generalLocation !== recArea) return false;
-      if (recVehicle !== 'ALL' && !(r.vehicleCategories || []).includes(recVehicle)) return false;
-      if (recSeverity !== 'ALL' && r.severity !== recSeverity) return false;
-      if (recDate && r.accidentDate !== recDate) return false;
-      if (q) {
-        const hay = `${r.generalLocation} ${r.accidentType} ${r.vehicleCategory}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-  }, [records, recSearch, recArea, recVehicle, recSeverity, recDate]);
+  const filteredPublicRecords = records;
 
   const pageSize = 8;
   const totalPages = Math.max(1, Math.ceil(filteredPublicRecords.length / pageSize));
@@ -356,65 +318,42 @@ export default function HomePage() {
             <p className="text-sm text-[#64748B] mt-1">{t.explore.subtitle}</p>
           </div>
 
-          <div className="inline-flex rounded-xl bg-white border border-slate-200 p-1 shadow-xs">
-            {[
-              { id: 'cards', label: t.explore.cardView, icon: LayoutGrid },
-              { id: 'list', label: t.explore.listView, icon: List },
-              { id: 'map', label: t.explore.mapView, icon: MapIcon },
-            ].map((mode) => {
-              const Icon = mode.icon;
-              return (
-                <button
-                  key={mode.id}
-                  type="button"
-                  onClick={() => setViewMode(mode.id)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                    viewMode === mode.id ? 'bg-[#071B36] text-white' : 'text-[#14213D] hover:bg-slate-100'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">{mode.label}</span>
-                </button>
-              );
-            })}
+          <div className="flex flex-wrap items-center gap-3">
+            <select
+              value={areaSort}
+              onChange={(e) => setAreaSort(e.target.value)}
+              aria-label="Sort Chennai areas"
+              className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold bg-white shadow-xs"
+            >
+              <option value="highest_acc">{t.explore.sortHighestAcc}</option>
+              <option value="lowest_acc">{t.explore.sortLowestAcc}</option>
+              <option value="highest_fat">{t.explore.sortHighestFat}</option>
+              <option value="alpha">{t.explore.sortAlpha}</option>
+            </select>
+
+            <div className="inline-flex rounded-xl bg-white border border-slate-200 p-1 shadow-xs">
+              {[
+                { id: 'cards', label: t.explore.cardView, icon: LayoutGrid },
+                { id: 'list', label: t.explore.listView, icon: List },
+                { id: 'map', label: t.explore.mapView, icon: MapIcon },
+              ].map((mode) => {
+                const Icon = mode.icon;
+                return (
+                  <button
+                    key={mode.id}
+                    type="button"
+                    onClick={() => setViewMode(mode.id)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                      viewMode === mode.id ? 'bg-[#071B36] text-white' : 'text-[#14213D] hover:bg-slate-100'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">{mode.label}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={areaSearch}
-              onChange={(e) => setAreaSearch(e.target.value)}
-              placeholder={t.explore.searchDistrict}
-              className="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm outline-none focus:border-[#2563EB]"
-            />
-          </div>
-
-          <select value={areaSort} onChange={(e) => setAreaSort(e.target.value)} aria-label="Sort Chennai areas" className="rounded-lg border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white">
-            <option value="highest_acc">{t.explore.sortHighestAcc}</option>
-            <option value="lowest_acc">{t.explore.sortLowestAcc}</option>
-            <option value="highest_fat">{t.explore.sortHighestFat}</option>
-            <option value="alpha">{t.explore.sortAlpha}</option>
-          </select>
-
-          <select value={areaYear} onChange={(e) => setAreaYear(e.target.value)} aria-label="Filter year" className="rounded-lg border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white">
-            <option value="ALL">{t.explore.allYears} (2023–2026)</option>
-            <option value="2026">2026</option>
-            <option value="2025">2025</option>
-            <option value="2024">2024</option>
-            <option value="2023">2023</option>
-          </select>
-
-          <select value={areaMonth} onChange={(e) => setAreaMonth(e.target.value)} aria-label="Filter month" className="rounded-lg border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white">
-            <option value="ALL">{t.explore.allMonths}</option>
-            {['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'].map((m) => (
-              <option key={m} value={m}>
-                {new Date(2026, Number(m) - 1, 1).toLocaleString('en-US', { month: 'long' })}
-              </option>
-            ))}
-          </select>
         </div>
 
         {viewMode === 'map' && (
@@ -508,36 +447,6 @@ export default function HomePage() {
           <Link to="/accidents" className="text-xs sm:text-sm font-semibold text-[#2563EB] hover:underline flex items-center gap-1">
             View All Published Chennai Records <ChevronRight className="w-4 h-4" />
           </Link>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          <input
-            type="text"
-            value={recSearch}
-            onChange={(e) => { setRecSearch(e.target.value); setRecPage(1); }}
-            placeholder="Search Chennai area, type, or vehicle..."
-            className="rounded-lg border border-slate-300 px-3 py-2 text-xs outline-none focus:border-[#2563EB]"
-          />
-          <input
-            type="date"
-            value={recDate}
-            onChange={(e) => { setRecDate(e.target.value); setRecPage(1); }}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-xs outline-none focus:border-[#2563EB]"
-          />
-          <select value={recArea} onChange={(e) => { setRecArea(e.target.value); setRecPage(1); }} className="rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white">
-            <option value="ALL">{t.filters.allDistricts}</option>
-            {CHENNAI_GENERAL_AREAS.map((a) => (
-              <option key={a.id} value={a.name}>{getLocalizedDistrictName(a.id, a.name)}</option>
-            ))}
-          </select>
-          <select value={recVehicle} onChange={(e) => { setRecVehicle(e.target.value); setRecPage(1); }} className="rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white">
-            <option value="ALL">All Vehicle Categories</option>
-            {VEHICLE_CATEGORIES.map((v) => <option key={v} value={v}>{v}</option>)}
-          </select>
-          <select value={recSeverity} onChange={(e) => { setRecSeverity(e.target.value); setRecPage(1); }} className="rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white">
-            <option value="ALL">All Severities</option>
-            {SEVERITY_LEVELS.map((s) => <option key={s} value={s}>{s}</option>)}
-          </select>
         </div>
 
         <div className="hidden md:block bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-xs">
