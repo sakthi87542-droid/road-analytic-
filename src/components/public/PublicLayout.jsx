@@ -35,7 +35,6 @@ export default function PublicLayout({ children }) {
 
   const navLinks = [
     { to: '/', label: t.nav.home, end: true },
-    { to: '/compare', label: t.nav.compare },
     { to: '/road-safety', label: t.nav.roadSafety },
     { to: '/reports', label: t.nav.reports },
     { to: '/about', label: t.nav.about },
@@ -205,9 +204,9 @@ export default function PublicLayout({ children }) {
             </h3>
             <ul className="space-y-2 text-xs text-slate-300">
               <li><Link to="/" className="hover:text-white">{t.nav.home}</Link></li>
-              <li><Link to="/compare" className="hover:text-white">{t.nav.compare}</Link></li>
               <li><Link to="/road-safety" className="hover:text-white">{t.nav.roadSafety}</Link></li>
               <li><Link to="/reports" className="hover:text-white">{t.nav.reports}</Link></li>
+              <li><Link to="/about" className="hover:text-white">{t.nav.about}</Link></li>
             </ul>
           </div>
 
@@ -217,7 +216,6 @@ export default function PublicLayout({ children }) {
             </h3>
             <ul className="space-y-2 text-xs text-slate-300">
               <li><Link to="/road-safety" className="hover:text-white">{t.nav.roadSafety}</Link></li>
-              <li><Link to="/compare" className="hover:text-white">{t.nav.compare}</Link></li>
               <li><Link to="/reports" className="hover:text-white">{t.nav.reports}</Link></li>
               <li><Link to="/privacy" className="hover:text-white">{t.footer.privacy}</Link></li>
             </ul>

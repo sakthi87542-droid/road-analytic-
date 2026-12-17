@@ -81,7 +81,6 @@ export default function App() {
                 {/* PUBLIC PORTAL ROUTES (No Login Required) */}
                 <Route element={<PublicShell />}>
                   <Route path="/" element={<HomePage />} />
-                  <Route path="/compare" element={<CompareDistrictsPage />} />
                   <Route path="/reports" element={<PublicReportsPage />} />
                   <Route path="/road-safety" element={<RoadSafetyPage />} />
                   <Route path="/about" element={<AboutPage />} />
@@ -106,6 +105,7 @@ export default function App() {
                     <Route path="/police/stations" element={<PoliceStationsPage />} />
                     <Route path="/police/areas" element={<DistrictsDirectoryPage />} />
                     <Route path="/police/areas/:slug" element={<DistrictDetailPage />} />
+                    <Route path="/police/compare" element={<CompareDistrictsPage />} />
                     <Route path="/police/roads" element={<PoliceRoadDatabasePage />} />
                     <Route path="/police/analytics" element={<PoliceAnalyticsPage />} />
                     <Route path="/police/reports" element={<PoliceReportsPage />} />
