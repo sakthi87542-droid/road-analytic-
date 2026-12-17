@@ -9,10 +9,8 @@ import DistrictsDirectoryPage from './pages/public/DistrictsDirectoryPage';
 import DistrictDetailPage from './pages/public/DistrictDetailPage';
 import CompareDistrictsPage from './pages/public/CompareDistrictsPage';
 import {
-  AboutPage,
   NotFoundPage,
   PrivacyPage,
-  PublicReportsPage,
   RoadSafetyPage,
   UnauthorizedPage,
 } from './pages/public/PublicExtraPages';
@@ -81,9 +79,7 @@ export default function App() {
                 {/* PUBLIC PORTAL ROUTES (No Login Required) */}
                 <Route element={<PublicShell />}>
                   <Route path="/" element={<HomePage />} />
-                  <Route path="/reports" element={<PublicReportsPage />} />
                   <Route path="/road-safety" element={<RoadSafetyPage />} />
-                  <Route path="/about" element={<AboutPage />} />
                   <Route path="/privacy" element={<PrivacyPage />} />
                   <Route path="/unauthorized" element={<UnauthorizedPage />} />
                 </Route>
