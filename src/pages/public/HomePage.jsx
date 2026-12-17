@@ -116,15 +116,8 @@ export default function HomePage() {
 
             <div className="flex flex-wrap gap-3 pt-1">
               <Link
-                to="/roads"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#0D9488] hover:bg-teal-700 text-white text-sm font-semibold shadow-md transition"
-              >
-                <MapPin className="w-4 h-4" />
-                {t.nav.roads}
-              </Link>
-              <Link
                 to="/analytics"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white text-sm font-semibold transition"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#0D9488] hover:bg-teal-700 text-white text-sm font-semibold shadow-md transition"
               >
                 {t.hero.analyticsBtn}
                 <ArrowRight className="w-4 h-4" />
