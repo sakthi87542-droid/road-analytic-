@@ -1,20 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   Activity,
-  ArrowRight,
-  CarFront,
-  CloudRain,
   HeartPulse,
   MapPin,
-  PhoneCall,
-  ShieldAlert,
   ShieldCheck,
   Skull,
-  Smartphone,
   TrendingDown,
   TrendingUp,
-  UserCheck,
 } from 'lucide-react';
 import { CHENNAI_GENERAL_AREAS, POLICE_STATIONS } from '../../data/tamilNaduHierarchy';
 import { useLanguage } from '../../context/LanguageContext';
@@ -113,16 +105,6 @@ export default function HomePage() {
             <p className="text-sm sm:text-base text-slate-200 max-w-xl leading-relaxed">
               {t.hero.subtitle}
             </p>
-
-            <div className="flex flex-wrap gap-3 pt-1">
-              <Link
-                to="/road-safety"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#0D9488] hover:bg-teal-700 text-white text-sm font-semibold shadow-md transition"
-              >
-                {t.nav.roadSafety}
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
           </div>
 
           <div className="lg:col-span-6">
@@ -267,41 +249,6 @@ export default function HomePage() {
             <span>Page {safePage} / {totalPages}</span>
             <button type="button" disabled={safePage >= totalPages} onClick={() => setRecPage((p) => Math.min(totalPages, p + 1))} className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white disabled:opacity-40">Next</button>
           </div>
-        </div>
-      </section>
-
-      {/* ROAD SAFETY AWARENESS */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-16">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-display font-bold text-[#071B36]">{t.safety.heading}</h2>
-            <p className="text-sm text-[#64748B] mt-1">{t.safety.subtitle}</p>
-          </div>
-          <Link to="/road-safety" className="text-xs sm:text-sm font-semibold text-[#2563EB] hover:underline">Full Road Safety Guide &rarr;</Link>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {[
-            { title: 'Helmet Awareness', desc: 'Always wear a certified ISI helmet properly strapped on every two-wheeler trip.', icon: ShieldCheck, color: 'text-[#2563EB] bg-blue-50' },
-            { title: 'Seat Belt Awareness', desc: 'Fasten front and rear seat belts to reduce severe impact injuries in collisions.', icon: UserCheck, color: 'text-[#0D9488] bg-teal-50' },
-            { title: 'Speed Management', desc: 'Follow posted urban and highway speed limits, especially near schools and junctions.', icon: Activity, color: 'text-[#EA8A15] bg-amber-50' },
-            { title: 'Zero Mobile Distraction', desc: 'Never read messages or take handheld calls while riding or driving.', icon: Smartphone, color: 'text-[#DC2626] bg-red-50' },
-            { title: 'Pedestrian Safety', desc: 'Use marked crosswalks and yield at pedestrian crossings and bus stops.', icon: CarFront, color: 'text-[#123B70] bg-indigo-50' },
-            { title: 'Responsible Driving', desc: 'Never drive under the influence of alcohol or fatigue; take breaks on long journeys.', icon: ShieldAlert, color: 'text-[#16A34A] bg-emerald-50' },
-            { title: 'Safe Driving During Rain', desc: 'Reduce speed on wet Chennai roads, keep headlights on low beam, and increase braking distance.', icon: CloudRain, color: 'text-[#0284C7] bg-sky-50' },
-            { title: 'Emergency Awareness', desc: 'Verified India Helplines: Dial 112 (Emergency ERSS), 108 (Ambulance), or 1033 (NHAI Highway).', icon: PhoneCall, color: 'text-[#DC2626] bg-red-50' },
-          ].map((item) => {
-            const Icon = item.icon;
-            return (
-              <div key={item.title} className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs hover:shadow-md transition">
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${item.color}`}>
-                  <Icon className="w-5 h-5" />
-                </div>
-                <h3 className="mt-3 font-display font-bold text-sm text-[#071B36]">{item.title}</h3>
-                <p className="mt-1.5 text-xs text-[#64748B] leading-relaxed">{item.desc}</p>
-              </div>
-            );
-          })}
         </div>
       </section>
     </div>

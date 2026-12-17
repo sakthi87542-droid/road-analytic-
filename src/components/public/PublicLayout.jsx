@@ -35,7 +35,6 @@ export default function PublicLayout({ children }) {
 
   const navLinks = [
     { to: '/', label: t.nav.home, end: true },
-    { to: '/road-safety', label: t.nav.roadSafety },
   ];
 
   return (
@@ -202,7 +201,6 @@ export default function PublicLayout({ children }) {
             </h3>
             <ul className="space-y-2 text-xs text-slate-300">
               <li><Link to="/" className="hover:text-white">{t.nav.home}</Link></li>
-              <li><Link to="/road-safety" className="hover:text-white">{t.nav.roadSafety}</Link></li>
               <li><Link to="/privacy" className="hover:text-white">{t.footer.privacy}</Link></li>
             </ul>
           </div>
@@ -212,7 +210,6 @@ export default function PublicLayout({ children }) {
               Public Safety Information
             </h3>
             <ul className="space-y-2 text-xs text-slate-300">
-              <li><Link to="/road-safety" className="hover:text-white">{t.nav.roadSafety}</Link></li>
               <li><Link to="/privacy" className="hover:text-white">{t.footer.privacy}</Link></li>
             </ul>
           </div>
@@ -223,7 +220,6 @@ export default function PublicLayout({ children }) {
             </h3>
             <ul className="space-y-2 text-xs text-slate-300">
               <li><Link to="/privacy" className="hover:text-white">{t.footer.privacy}</Link></li>
-              <li><Link to="/road-safety" className="hover:text-white">{t.nav.roadSafety}</Link></li>
               <li>
                 <Link to="/police/login" className="inline-flex items-center gap-1.5 text-teal-300 hover:text-white font-semibold">
                   <Lock className="w-3.5 h-3.5" />

@@ -11,7 +11,6 @@ import CompareDistrictsPage from './pages/public/CompareDistrictsPage';
 import {
   NotFoundPage,
   PrivacyPage,
-  RoadSafetyPage,
   UnauthorizedPage,
 } from './pages/public/PublicExtraPages';
 import PoliceLoginPage from './pages/police/PoliceLoginPage';
@@ -79,7 +78,6 @@ export default function App() {
                 {/* PUBLIC PORTAL ROUTES (No Login Required) */}
                 <Route element={<PublicShell />}>
                   <Route path="/" element={<HomePage />} />
-                  <Route path="/road-safety" element={<RoadSafetyPage />} />
                   <Route path="/privacy" element={<PrivacyPage />} />
                   <Route path="/unauthorized" element={<UnauthorizedPage />} />
                 </Route>
