@@ -80,7 +80,7 @@ export default function DistrictDetailPage() {
       <div className="max-w-4xl mx-auto px-4 py-16 text-center space-y-4">
         <h1 className="text-2xl font-display font-bold text-[#071B36]">Chennai Area Not Found</h1>
         <p className="text-sm text-[#64748B]">Only Chennai District and its 10 traffic areas are active in this portal.</p>
-        <Link to="/areas" className="inline-block px-4 py-2 rounded-lg bg-[#071B36] text-white text-sm font-semibold">
+        <Link to="/police/areas" className="inline-block px-4 py-2 rounded-lg bg-[#071B36] text-white text-sm font-semibold">
           Browse Chennai Areas
         </Link>
       </div>
@@ -121,9 +121,9 @@ export default function DistrictDetailPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
       <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-5">
         <nav className="text-xs text-[#64748B] flex flex-wrap items-center gap-1.5" aria-label="Breadcrumb">
-          <Link to="/" className="hover:text-[#2563EB] font-medium">Home</Link>
+          <Link to="/police/dashboard" className="hover:text-[#2563EB] font-medium">Police Dashboard</Link>
           <span>&gt;</span>
-          <Link to="/areas" className="hover:text-[#2563EB] font-medium">Chennai Areas</Link>
+          <Link to="/police/areas" className="hover:text-[#2563EB] font-medium">Chennai Areas</Link>
           <span>&gt;</span>
           <span className="font-semibold text-[#071B36]">{displayTitle}</span>
         </nav>
@@ -183,11 +183,11 @@ export default function DistrictDetailPage() {
             </button>
 
             <Link
-              to="/"
+              to="/police/areas"
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-[#14213D] hover:bg-slate-50"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              Chennai Overview
+              All Chennai Areas
             </Link>
           </div>
         </div>
@@ -201,7 +201,7 @@ export default function DistrictDetailPage() {
               value={activeArea ? activeArea.slug : 'chennai'}
               onChange={(e) => {
                 const v = e.target.value;
-                navigate(v === 'chennai' ? '/district/chennai' : `/area/${v}`);
+                navigate(v === 'chennai' ? '/police/areas/chennai' : `/police/areas/${v}`);
               }}
               className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white font-semibold text-[#071B36]"
             >

@@ -1,11 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { CircleMarker, GeoJSON, MapContainer, TileLayer, Tooltip } from 'react-leaflet';
 import { CHENNAI_GENERAL_AREAS } from '../../data/tamilNaduHierarchy';
 import { useLanguage } from '../../context/LanguageContext';
 
 export default function ChennaiHeroMap({ areaStatsMap, heightClass = 'h-[400px] sm:h-[450px]' }) {
-  const navigate = useNavigate();
   const { t, getLocalizedDistrictName } = useLanguage();
   const [chennaiGeo, setChennaiGeo] = useState(null);
   const [metric, setMetric] = useState('accidents'); // 'accidents' | 'fatalities' | 'injuries'
@@ -115,9 +113,6 @@ export default function ChennaiHeroMap({ areaStatsMap, heightClass = 'h-[400px] 
                   fillColor: color,
                   fillOpacity: 0.85,
                 }}
-                eventHandlers={{
-                  click: () => navigate(`/area/${area.slug}`),
-                }}
               >
                 <Tooltip direction="top" offset={[0, -8]} opacity={1}>
                   <div className="text-xs min-w-[165px] space-y-0.5 text-[#14213D]">
@@ -128,9 +123,6 @@ export default function ChennaiHeroMap({ areaStatsMap, heightClass = 'h-[400px] 
                     <p>Accidents: <strong>{st.accidents}</strong></p>
                     <p>Fatalities: <strong className="text-[#DC2626]">{st.fatalities}</strong></p>
                     <p>Injured: <strong className="text-[#EA8A15]">{st.injuries}</strong></p>
-                    <p className="text-[10px] text-[#2563EB] font-semibold pt-0.5">
-                      {t.hero.viewDetailsArrow}
-                    </p>
                   </div>
                 </Tooltip>
               </CircleMarker>
@@ -155,7 +147,7 @@ export default function ChennaiHeroMap({ areaStatsMap, heightClass = 'h-[400px] 
           </span>
           <span>{t.hero.mapLegendHigh}</span>
         </div>
-        <span className="text-slate-300">Click any Chennai area pin to inspect</span>
+        <span className="text-slate-300">Hover any Chennai area pin for summary</span>
       </div>
     </div>
   );

@@ -52,7 +52,7 @@ export default function DistrictsDirectoryPage() {
           </p>
         </div>
         <Link
-          to="/district/chennai"
+          to="/police/areas/chennai"
           className="px-4 py-2 rounded-xl bg-[#071B36] hover:bg-[#123B70] text-white text-xs sm:text-sm font-semibold"
         >
           Full Chennai Overview &rarr;
@@ -76,7 +76,7 @@ export default function DistrictsDirectoryPage() {
                 return (
                   <Link
                     key={area.id}
-                    to={`/area/${area.slug}`}
+                    to={`/police/areas/${area.slug}`}
                     className="px-3 py-1.5 rounded-lg bg-[#eef3fa] text-[#071B36] hover:bg-[#2563EB] hover:text-white text-xs font-semibold transition"
                   >
                     {getLocalizedDistrictName(area.id, area.name)}
@@ -102,7 +102,7 @@ export default function DistrictsDirectoryPage() {
                 return (
                   <Link
                     key={area.id}
-                    to={`/area/${area.slug}`}
+                    to={`/police/areas/${area.slug}`}
                     className="px-3 py-1.5 rounded-lg bg-slate-100 text-[#14213D] hover:bg-[#071B36] hover:text-white text-xs font-semibold transition"
                   >
                     {getLocalizedDistrictName(area.id, area.name)}
@@ -149,7 +149,7 @@ export default function DistrictsDirectoryPage() {
                     <Star className="w-4 h-4 fill-current" />
                   </button>
                 </div>
-                <Link to={`/area/${a.slug}`} className="block mt-1">
+                <Link to={`/police/areas/${a.slug}`} className="block mt-1">
                   <h2 className="font-display font-bold text-lg text-[#071B36] hover:text-[#2563EB]">
                     {getLocalizedDistrictName(a.id, a.name)}
                   </h2>
@@ -175,7 +175,7 @@ export default function DistrictsDirectoryPage() {
               </div>
 
               <Link
-                to={`/area/${a.slug}`}
+                to={`/police/areas/${a.slug}`}
                 className="mt-4 inline-flex items-center justify-center w-full py-2 rounded-lg bg-[#eef3fa] hover:bg-[#2563EB] text-[#2563EB] hover:text-white text-xs font-semibold transition"
               >
                 Open {a.name} View &rarr;

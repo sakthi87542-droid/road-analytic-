@@ -1,17 +1,13 @@
 import React, { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
   Activity,
   ArrowRight,
   CarFront,
   CloudRain,
   HeartPulse,
-  LayoutGrid,
-  List,
-  Map as MapIcon,
   MapPin,
   PhoneCall,
-  Search,
   ShieldAlert,
   ShieldCheck,
   Skull,
@@ -27,32 +23,15 @@ import AnimatedCounter from '../../components/common/AnimatedCounter';
 import ChennaiHeroMap from '../../components/maps/ChennaiHeroMap';
 
 export default function HomePage() {
-  const navigate = useNavigate();
   const { t, getLocalizedDistrictName } = useLanguage();
   const { records, loading } = usePublicData();
 
-  const [heroQuery, setHeroQuery] = useState('');
-  const [heroDropdownOpen, setHeroDropdownOpen] = useState(false);
-
-  const [viewMode, setViewMode] = useState('cards'); // 'map' | 'cards' | 'list'
-  const [areaSort, setAreaSort] = useState('highest_acc');
   const [recPage, setRecPage] = useState(1);
 
   const chennaiStationsCount = useMemo(
     () => POLICE_STATIONS.filter((s) => s.adminDistrictId === 'dist-chennai').length,
     []
   );
-
-  const heroMatches = useMemo(() => {
-    const q = heroQuery.trim().toLowerCase();
-    if (!q) return CHENNAI_GENERAL_AREAS;
-    return CHENNAI_GENERAL_AREAS.filter(
-      (a) =>
-        a.name.toLowerCase().includes(q) ||
-        a.zone.toLowerCase().includes(q) ||
-        getLocalizedDistrictName(a.id, a.name).toLowerCase().includes(q)
-    );
-  }, [heroQuery, getLocalizedDistrictName]);
 
   const areaStatsMap = useMemo(() => {
     const map = new Map();
@@ -98,30 +77,12 @@ export default function HomePage() {
     };
   }, [records]);
 
-  const sortedAreas = useMemo(() => {
-    const list = CHENNAI_GENERAL_AREAS.map((a) => {
-      const s = areaStatsMap.get(a.name) || { accidents: 0, fatalities: 0, injuries: 0, recent2026: 0, prev2025: 0 };
-      const delta = s.prev2025 > 0 ? Number((((s.recent2026 - s.prev2025) / s.prev2025) * 100).toFixed(1)) : 0;
-      return { ...a, ...s, delta };
-    });
-
-    if (areaSort === 'alpha') return list.sort((a, b) => a.name.localeCompare(b.name));
-    if (areaSort === 'lowest_acc') return list.sort((a, b) => a.accidents - b.accidents);
-    if (areaSort === 'highest_fat') return list.sort((a, b) => b.fatalities - a.fatalities);
-    return list.sort((a, b) => b.accidents - a.accidents);
-  }, [areaSort, areaStatsMap]);
-
   const filteredPublicRecords = records;
 
   const pageSize = 8;
   const totalPages = Math.max(1, Math.ceil(filteredPublicRecords.length / pageSize));
   const safePage = Math.min(recPage, totalPages);
   const visibleRecords = filteredPublicRecords.slice((safePage - 1) * pageSize, safePage * pageSize);
-
-  function handleExploreArea() {
-    const exact = heroMatches[0] || CHENNAI_GENERAL_AREAS[0];
-    if (exact) navigate(`/area/${exact.slug}`);
-  }
 
   return (
     <div>
@@ -153,69 +114,14 @@ export default function HomePage() {
               {t.hero.subtitle}
             </p>
 
-            {/* Chennai Area Autocomplete Search */}
-            <div className="relative max-w-xl">
-              <div className="flex items-center bg-white rounded-xl p-1.5 shadow-xl border border-white/20">
-                <Search className="w-5 h-5 text-slate-400 ml-3 shrink-0" />
-                <input
-                  type="text"
-                  value={heroQuery}
-                  onFocus={() => setHeroDropdownOpen(true)}
-                  onChange={(e) => {
-                    setHeroQuery(e.target.value);
-                    setHeroDropdownOpen(true);
-                  }}
-                  placeholder={t.hero.searchPlaceholder}
-                  aria-label="Search Chennai area"
-                  className="w-full px-3 py-2.5 text-sm text-[#14213D] placeholder-slate-400 bg-transparent outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={handleExploreArea}
-                  className="px-4 py-2.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold whitespace-nowrap transition"
-                >
-                  Go
-                </button>
-              </div>
-
-              {heroDropdownOpen && heroMatches.length > 0 && (
-                <div className="absolute z-30 mt-2 w-full bg-white rounded-xl shadow-2xl border border-slate-200 max-h-64 overflow-y-auto divide-y divide-slate-100 text-[#14213D]">
-                  {heroMatches.map((a) => {
-                    const st = areaStatsMap.get(a.name) || { accidents: 0 };
-                    return (
-                      <button
-                        key={a.id}
-                        type="button"
-                        onClick={() => {
-                          setHeroDropdownOpen(false);
-                          navigate(`/area/${a.slug}`);
-                        }}
-                        className="w-full px-4 py-2.5 text-left hover:bg-[#eef3fa] flex items-center justify-between text-xs sm:text-sm"
-                      >
-                        <span className="font-semibold flex items-center gap-2">
-                          <MapPin className="w-3.5 h-3.5 text-[#2563EB]" />
-                          {getLocalizedDistrictName(a.id, a.name)}
-                          <span className="text-[11px] font-normal text-[#64748B]">({a.zone})</span>
-                        </span>
-                        <span className="text-xs text-[#64748B]">
-                          {st.accidents.toLocaleString('en-IN')} {t.explore.accidentsLabel}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
             <div className="flex flex-wrap gap-3 pt-1">
-              <button
-                type="button"
-                onClick={handleExploreArea}
+              <Link
+                to="/roads"
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#0D9488] hover:bg-teal-700 text-white text-sm font-semibold shadow-md transition"
               >
                 <MapPin className="w-4 h-4" />
-                {t.hero.exploreBtn}
-              </button>
+                {t.nav.roads}
+              </Link>
               <Link
                 to="/analytics"
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white text-sm font-semibold transition"
@@ -305,133 +211,6 @@ export default function HomePage() {
                 </div>
               );
             })}
-          </div>
-        )}
-      </section>
-
-      {/* EXPLORE CHENNAI AREAS & ZONES */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-14 space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-display font-bold text-[#071B36]">{t.explore.heading}</h2>
-            <p className="text-sm text-[#64748B] mt-1">{t.explore.subtitle}</p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <select
-              value={areaSort}
-              onChange={(e) => setAreaSort(e.target.value)}
-              aria-label="Sort Chennai areas"
-              className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold bg-white shadow-xs"
-            >
-              <option value="highest_acc">{t.explore.sortHighestAcc}</option>
-              <option value="lowest_acc">{t.explore.sortLowestAcc}</option>
-              <option value="highest_fat">{t.explore.sortHighestFat}</option>
-              <option value="alpha">{t.explore.sortAlpha}</option>
-            </select>
-
-            <div className="inline-flex rounded-xl bg-white border border-slate-200 p-1 shadow-xs">
-              {[
-                { id: 'cards', label: t.explore.cardView, icon: LayoutGrid },
-                { id: 'list', label: t.explore.listView, icon: List },
-                { id: 'map', label: t.explore.mapView, icon: MapIcon },
-              ].map((mode) => {
-                const Icon = mode.icon;
-                return (
-                  <button
-                    key={mode.id}
-                    type="button"
-                    onClick={() => setViewMode(mode.id)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                      viewMode === mode.id ? 'bg-[#071B36] text-white' : 'text-[#14213D] hover:bg-slate-100'
-                    }`}
-                  >
-                    <Icon className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">{mode.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        {viewMode === 'map' && (
-          <div className="bg-[#071B36] rounded-2xl p-6">
-            <ChennaiHeroMap areaStatsMap={areaStatsMap} heightClass="h-[500px]" />
-          </div>
-        )}
-
-        {viewMode === 'cards' && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-            {sortedAreas.map((a) => (
-              <div
-                key={a.id}
-                className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="text-[10px] font-bold text-[#64748B] uppercase">{a.zone}</span>
-                    <MapPin className="w-4 h-4 text-[#0D9488]" />
-                  </div>
-                  <h3 className="mt-1 font-display font-bold text-base text-[#071B36]">
-                    {getLocalizedDistrictName(a.id, a.name)}
-                  </h3>
-                  <p className="text-[11px] text-[#64748B] truncate">{a.road}</p>
-
-                  <p className="mt-3 text-xl font-display font-extrabold text-[#123B70]">
-                    {a.accidents.toLocaleString('en-IN')}{' '}
-                    <span className="text-xs font-medium text-[#64748B]">{t.explore.accidentsLabel}</span>
-                  </p>
-
-                  <div className="mt-2 flex items-center justify-between text-xs">
-                    <span className="text-[#DC2626] font-semibold">
-                      {a.fatalities.toLocaleString('en-IN')} {t.explore.fatalitiesLabel}
-                    </span>
-                    <span className="text-[#EA8A15] font-semibold">
-                      {a.injuries.toLocaleString('en-IN')} {t.explore.injuriesLabel}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
-                  <span className={`font-semibold ${a.delta > 0 ? 'text-[#DC2626]' : 'text-[#16A34A]'}`}>
-                    {a.delta > 0 ? `+${a.delta}%` : `${a.delta}%`} YoY
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {viewMode === 'list' && (
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-xs">
-            <table className="w-full text-left text-xs sm:text-sm">
-              <thead className="bg-slate-50 border-b border-slate-200 text-[#64748B] uppercase text-xs">
-                <tr>
-                  <th className="py-3 px-4">#</th>
-                  <th className="py-3 px-4">Chennai Area</th>
-                  <th className="py-3 px-4">Zone</th>
-                  <th className="py-3 px-4">{t.explore.accidentsLabel}</th>
-                  <th className="py-3 px-4">{t.explore.fatalitiesLabel}</th>
-                  <th className="py-3 px-4">{t.explore.injuriesLabel}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {sortedAreas.map((a) => (
-                  <tr
-                    key={a.id}
-                    className="hover:bg-slate-50 transition"
-                  >
-                    <td className="py-2.5 px-4 text-[#64748B]">{a.number}</td>
-                    <td className="py-2.5 px-4 font-bold text-[#071B36]">{getLocalizedDistrictName(a.id, a.name)}</td>
-                    <td className="py-2.5 px-4 text-[#64748B]">{a.zone}</td>
-                    <td className="py-2.5 px-4 font-bold">{a.accidents.toLocaleString('en-IN')}</td>
-                    <td className="py-2.5 px-4 font-semibold text-[#DC2626]">{a.fatalities.toLocaleString('en-IN')}</td>
-                    <td className="py-2.5 px-4 font-semibold text-[#EA8A15]">{a.injuries.toLocaleString('en-IN')}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
           </div>
         )}
       </section>

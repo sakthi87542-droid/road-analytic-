@@ -35,7 +35,6 @@ export default function PublicLayout({ children }) {
 
   const navLinks = [
     { to: '/', label: t.nav.home, end: true },
-    { to: '/areas', label: t.nav.districts },
     { to: '/roads', label: t.nav.roads },
     { to: '/accidents', label: t.nav.records },
     { to: '/analytics', label: t.nav.analytics },
@@ -209,7 +208,7 @@ export default function PublicLayout({ children }) {
             </h3>
             <ul className="space-y-2 text-xs text-slate-300">
               <li><Link to="/" className="hover:text-white">{t.nav.home}</Link></li>
-              <li><Link to="/areas" className="hover:text-white">{t.nav.districts}</Link></li>
+              <li><Link to="/roads" className="hover:text-white">{t.nav.roads}</Link></li>
               <li><Link to="/analytics" className="hover:text-white">{t.nav.analytics}</Link></li>
               <li><Link to="/compare" className="hover:text-white">{t.nav.compare}</Link></li>
               <li><Link to="/reports" className="hover:text-white">{t.nav.reports}</Link></li>
@@ -218,14 +217,13 @@ export default function PublicLayout({ children }) {
 
           <div>
             <h3 className="font-display font-bold text-sm uppercase tracking-wider text-slate-200 mb-3">
-              Chennai Key Areas
+              Public Safety Information
             </h3>
             <ul className="space-y-2 text-xs text-slate-300">
-              <li><Link to="/area/anna-nagar" className="hover:text-white">Anna Nagar</Link></li>
-              <li><Link to="/area/t-nagar" className="hover:text-white">T Nagar</Link></li>
-              <li><Link to="/area/guindy" className="hover:text-white">Guindy</Link></li>
-              <li><Link to="/area/adyar" className="hover:text-white">Adyar</Link></li>
-              <li><Link to="/area/velachery" className="hover:text-white">Velachery</Link></li>
+              <li><Link to="/accidents" className="hover:text-white">{t.nav.records}</Link></li>
+              <li><Link to="/roads" className="hover:text-white">{t.nav.roads}</Link></li>
+              <li><Link to="/road-safety" className="hover:text-white">{t.nav.roadSafety}</Link></li>
+              <li><Link to="/analytics" className="hover:text-white">{t.nav.analytics}</Link></li>
             </ul>
           </div>
 

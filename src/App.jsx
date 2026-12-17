@@ -87,10 +87,6 @@ export default function App() {
                 {/* PUBLIC PORTAL ROUTES (No Login Required) */}
                 <Route element={<PublicShell />}>
                   <Route path="/" element={<HomePage />} />
-                  <Route path="/areas" element={<DistrictsDirectoryPage />} />
-                  <Route path="/area/:slug" element={<DistrictDetailPage />} />
-                  <Route path="/districts" element={<DistrictsDirectoryPage />} />
-                  <Route path="/district/:slug" element={<DistrictDetailPage />} />
                   <Route path="/roads" element={<RoadExplorerPage />} />
                   <Route path="/accidents" element={<PublicAccidentsListPage />} />
                   <Route path="/accidents/:publicId" element={<PublicAccidentDetailPage />} />
@@ -118,6 +114,8 @@ export default function App() {
                     <Route path="/police/submissions" element={<PoliceAccidentsListPage filterMode="submissions" title="Submitted & Returned Reports" />} />
                     <Route path="/police/approvals" element={<PoliceAccidentsListPage filterMode="approvals" title="Pending Approvals & Publication Queue" />} />
                     <Route path="/police/stations" element={<PoliceStationsPage />} />
+                    <Route path="/police/areas" element={<DistrictsDirectoryPage />} />
+                    <Route path="/police/areas/:slug" element={<DistrictDetailPage />} />
                     <Route path="/police/roads" element={<PoliceRoadDatabasePage />} />
                     <Route path="/police/analytics" element={<PoliceAnalyticsPage />} />
                     <Route path="/police/reports" element={<PoliceReportsPage />} />

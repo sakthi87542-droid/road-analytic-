@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Eye, Printer, ShieldCheck } from 'lucide-react';
-import { CHENNAI_GENERAL_AREAS, getChennaiAreaByName } from '../../data/tamilNaduHierarchy';
+import { CHENNAI_GENERAL_AREAS } from '../../data/tamilNaduHierarchy';
 import { SEVERITY_LEVELS, VEHICLE_CATEGORIES } from '../../data/demoDataset';
 import { usePublicData } from '../../context/PublicDataContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -130,14 +130,12 @@ export function PublicAccidentDetailPage() {
     );
   }
 
-  const area = getChennaiAreaByName(record.generalLocation);
-
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-6">
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
-        <Link to={area ? `/area/${area.slug}` : '/accidents'} className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] hover:underline">
+        <Link to="/accidents" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] hover:underline">
           <ArrowLeft className="w-4 h-4" />
-          Back to {area ? `${area.name}, Chennai` : 'Published Records'}
+          Back to Published Records
         </Link>
 
         <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold">
