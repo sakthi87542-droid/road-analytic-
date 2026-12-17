@@ -4,7 +4,6 @@ import {
   Activity,
   ArrowRight,
   CarFront,
-  ChevronRight,
   CloudRain,
   HeartPulse,
   LayoutGrid,
@@ -439,14 +438,9 @@ export default function HomePage() {
 
       {/* RECENTLY PUBLISHED CHENNAI ACCIDENT INFORMATION */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-16 space-y-5">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-display font-bold text-[#071B36]">{t.recordsTable.heading}</h2>
-            <p className="text-sm text-[#64748B] mt-1">{t.recordsTable.subtitle}</p>
-          </div>
-          <Link to="/accidents" className="text-xs sm:text-sm font-semibold text-[#2563EB] hover:underline flex items-center gap-1">
-            View All Published Chennai Records <ChevronRight className="w-4 h-4" />
-          </Link>
+        <div>
+          <h2 className="text-2xl sm:text-3xl font-display font-bold text-[#071B36]">{t.recordsTable.heading}</h2>
+          <p className="text-sm text-[#64748B] mt-1">{t.recordsTable.subtitle}</p>
         </div>
 
         <div className="hidden md:block bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-xs">
