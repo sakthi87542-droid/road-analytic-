@@ -9,7 +9,6 @@ import DistrictsDirectoryPage from './pages/public/DistrictsDirectoryPage';
 import DistrictDetailPage from './pages/public/DistrictDetailPage';
 import CompareDistrictsPage from './pages/public/CompareDistrictsPage';
 import PublicAnalyticsPage from './pages/public/PublicAnalyticsPage';
-import RoadExplorerPage from './pages/public/RoadExplorerPage';
 import {
   PublicAccidentDetailPage,
   PublicAccidentsListPage,
@@ -87,7 +86,6 @@ export default function App() {
                 {/* PUBLIC PORTAL ROUTES (No Login Required) */}
                 <Route element={<PublicShell />}>
                   <Route path="/" element={<HomePage />} />
-                  <Route path="/roads" element={<RoadExplorerPage />} />
                   <Route path="/accidents" element={<PublicAccidentsListPage />} />
                   <Route path="/accidents/:publicId" element={<PublicAccidentDetailPage />} />
                   <Route path="/analytics" element={<PublicAnalyticsPage />} />
