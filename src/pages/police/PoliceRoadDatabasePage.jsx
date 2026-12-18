@@ -1,17 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  BarElement,
-  CategoryScale,
-  Chart as ChartJS,
-  ArcElement,
-  Legend,
-  LinearScale,
-  Tooltip as ChartTooltip,
-} from 'chart.js';
-import { Bar, Doughnut } from 'react-chartjs-2';
-import {
   AlertTriangle,
-  BarChart3,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -27,6 +16,7 @@ import {
   Save,
   Search,
   ShieldAlert,
+  Table,
   Trash2,
   Upload,
 } from 'lucide-react';
@@ -45,8 +35,6 @@ import {
   parseKmlDataset,
   parseRoadCsvDataset,
 } from '../../utils/gccImportParsers';
-
-ChartJS.register(CategoryScale, LinearScale, BarElement, ArcElement, ChartTooltip, Legend);
 
 const PAGE_SIZE = 20;
 
@@ -159,42 +147,6 @@ export default function PoliceRoadDatabasePage() {
       .filter((r) => (r.accidentCount || 0) > 0)
       .sort((a, b) => (b.accidentCount || 0) - (a.accidentCount || 0) || (b.fatalityCount || 0) - (a.fatalityCount || 0))
       .slice(0, 15);
-  }, [data]);
-
-  const zoneChartData = useMemo(() => {
-    if (!data?.zones) return null;
-    return {
-      labels: data.zones.map((z) => `Z${z.zone_number} ${z.zone_name}`),
-      datasets: [
-        {
-          label: 'Verified Roads',
-          data: data.zones.map((z) => z.verifiedCount),
-          backgroundColor: '#123B70',
-          borderRadius: 4,
-        },
-        {
-          label: 'Pending Verification',
-          data: data.zones.map((z) => z.pendingCount),
-          backgroundColor: '#EA8A15',
-          borderRadius: 4,
-        },
-      ],
-    };
-  }, [data]);
-
-  const categoryChartData = useMemo(() => {
-    if (!data?.categoryStats) return null;
-    const activeCats = data.categoryStats.filter((c) => c.count > 0);
-    return {
-      labels: activeCats.map((c) => c.category),
-      datasets: [
-        {
-          data: activeCats.map((c) => c.count),
-          backgroundColor: activeCats.map((c) => CATEGORY_COLORS[c.category] || '#2563EB'),
-          borderWidth: 1,
-        },
-      ],
-    };
   }, [data]);
 
   async function handleSaveEdit(e) {
@@ -430,7 +382,7 @@ export default function PoliceRoadDatabasePage() {
       {/* Navigation Tabs */}
       <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-2">
         {[
-          { id: 'overview', label: 'Zone, Ward & Category Analytics', icon: BarChart3 },
+          { id: 'overview', label: 'Zone, Ward & Category Summary', icon: Table },
           { id: 'map-manage', label: 'Interactive Map & Road Verification Panel', icon: MapIcon },
           { id: 'import', label: 'CSV / KML Data Import & Sources', icon: Upload },
         ].map((tab) => {
@@ -453,54 +405,30 @@ export default function PoliceRoadDatabasePage() {
         })}
       </div>
 
-      {/* TAB 1: ANALYTICS & ACCIDENT-PRONE ROADS */}
+      {/* TAB 1: ZONE, CATEGORY & ACCIDENT-PRONE ROADS SUMMARY */}
       {activeTab === 'overview' && (
         <div className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
-              <h2 className="font-display font-bold text-base text-[#071B36] mb-1">
-                Roads by Greater Chennai Corporation Zone (Zones 1–15)
-              </h2>
-              <p className="text-xs text-[#64748B] mb-4">
-                Comparison of ward-verified vs. pending-verification real road segments per zone.
-              </p>
-              <div className="h-[300px]">
-                {zoneChartData && (
-                  <Bar
-                    data={zoneChartData}
-                    options={{
-                      responsive: true,
-                      maintainAspectRatio: false,
-                      scales: {
-                        x: { stacked: true, ticks: { font: { size: 10 } } },
-                        y: { stacked: true, beginAtZero: true },
-                      },
-                      plugins: { legend: { position: 'bottom' } },
-                    }}
-                  />
-                )}
-              </div>
-            </div>
-
-            <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
-              <h2 className="font-display font-bold text-base text-[#071B36] mb-1">
-                Road Category Distribution (9 Classifications)
-              </h2>
-              <p className="text-xs text-[#64748B] mb-4">
-                Normalized from real OSM highway classifications.
-              </p>
-              <div className="h-[300px]">
-                {categoryChartData && (
-                  <Doughnut
-                    data={categoryChartData}
-                    options={{
-                      responsive: true,
-                      maintainAspectRatio: false,
-                      plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } } },
-                    }}
-                  />
-                )}
-              </div>
+          {/* Road Category Breakdown Summary */}
+          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+            <h2 className="font-display font-bold text-base text-[#071B36]">
+              Road Category Summary (9 Classifications)
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              {data.categoryStats.filter((c) => c.count > 0).map((cat) => (
+                <div key={cat.category} className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs">
+                  <div className="flex items-center gap-1.5">
+                    <span
+                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      style={{ backgroundColor: CATEGORY_COLORS[cat.category] || '#2563EB' }}
+                    />
+                    <span className="font-semibold text-[#071B36] truncate">{cat.category}</span>
+                  </div>
+                  <p className="font-display font-extrabold text-lg text-[#123B70] mt-1">
+                    {cat.count.toLocaleString()}
+                  </p>
+                  <p className="text-[11px] text-[#64748B]">{cat.lengthKm} km &bull; {cat.accidents} acc.</p>
+                </div>
+              ))}
             </div>
           </div>
 

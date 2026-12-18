@@ -15,7 +15,6 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { usePoliceData } from '../../components/police/PoliceLayout';
-import { StateAnalyticsPreviewGrid } from '../../components/public/PublicCharts';
 import { POLICE_STATIONS, getDistrictName, getStationById } from '../../data/tamilNaduHierarchy';
 import { transitionWorkflowStatus } from '../../services/dataService';
 
@@ -315,9 +314,6 @@ export default function PoliceDashboardPage() {
           </div>
         </div>
       </div>
-
-      {/* Interactive Analytics Preview */}
-      <StateAnalyticsPreviewGrid records={records} />
     </div>
   );
 }

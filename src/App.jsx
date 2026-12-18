@@ -20,7 +20,6 @@ import PoliceMultiStepFormPage from './pages/police/PoliceMultiStepFormPage';
 import PoliceRoadDatabasePage from './pages/police/PoliceRoadDatabasePage';
 import {
   PoliceAccidentsListPage,
-  PoliceAnalyticsPage,
   PoliceAuditPage,
   PoliceRecordDetailPage,
   PoliceReportsPage,
@@ -99,7 +98,6 @@ export default function App() {
                     <Route path="/police/areas/:slug" element={<DistrictDetailPage />} />
                     <Route path="/police/compare" element={<CompareDistrictsPage />} />
                     <Route path="/police/roads" element={<PoliceRoadDatabasePage />} />
-                    <Route path="/police/analytics" element={<PoliceAnalyticsPage />} />
                     <Route path="/police/reports" element={<PoliceReportsPage />} />
                     <Route path="/police/audit" element={<PoliceAuditPage />} />
                     <Route path="/police/settings" element={<PoliceSettingsPage />} />

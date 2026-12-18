@@ -33,7 +33,6 @@ import {
 } from '../../data/demoDataset';
 import { useAuth } from '../../context/AuthContext';
 import { usePoliceData } from '../../components/police/PoliceLayout';
-import { StateAnalyticsPreviewGrid } from '../../components/public/PublicCharts';
 import {
   createLocalDemoAccount,
   fetchAuthorizedUsers,
@@ -520,19 +519,6 @@ export function PoliceStationsPage() {
           </tbody>
         </table>
       </div>
-    </div>
-  );
-}
-
-export function PoliceAnalyticsPage() {
-  const { records } = usePoliceData();
-  return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-xl font-display font-bold text-[#071B36]">Authorized Police Analytics</h2>
-        <p className="text-xs text-[#64748B]">Includes all authorized draft, submitted, approved, and published records in your jurisdiction.</p>
-      </div>
-      <StateAnalyticsPreviewGrid records={records} />
     </div>
   );
 }

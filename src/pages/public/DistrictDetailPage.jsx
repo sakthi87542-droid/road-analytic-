@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Bar, Doughnut, Line } from 'react-chartjs-2';
 import {
   Activity,
   ArrowLeft,
@@ -25,15 +24,7 @@ import { SEVERITY_LEVELS } from '../../data/demoDataset';
 import { usePublicData } from '../../context/PublicDataContext';
 import { useLanguage } from '../../context/LanguageContext';
 import DistrictLeafletMap from '../../components/maps/DistrictLeafletMap';
-import { ChartPanelCard, useAccidentAnalytics } from '../../components/public/PublicCharts';
 import { exportRecordsToPDF } from '../../utils/exportUtils';
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const chartOpts = {
-  responsive: true,
-  maintainAspectRatio: false,
-  plugins: { legend: { position: 'bottom', labels: { boxWidth: 11, font: { size: 11 } } } },
-};
 
 export default function DistrictDetailPage() {
   const { slug } = useParams();
@@ -72,8 +63,6 @@ export default function DistrictDetailPage() {
       return true;
     });
   }, [records, isValid, activeArea, year, month, dateFrom, dateTo, severity]);
-
-  const analytics = useAccidentAnalytics(scopedRecords);
 
   if (!isValid) {
     return (
@@ -282,46 +271,6 @@ export default function DistrictDetailPage() {
 
       {/* INTERACTIVE LEAFLET MAP */}
       <DistrictLeafletMap district={mapCenterTarget} records={scopedRecords} />
-
-      {/* 10 INTERACTIVE CHARTS */}
-      <div className="space-y-4">
-        <h2 className="text-xl font-display font-bold text-[#071B36]">
-          {displayTitle} — Analytics (10 Interactive Charts)
-        </h2>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <ChartPanelCard title="1. Monthly Accident Trends">
-            <Line options={chartOpts} data={{ labels: MONTHS, datasets: [{ label: 'Accidents', data: analytics.monthlyAcc, borderColor: '#071B36', backgroundColor: 'rgba(37,99,235,0.12)', fill: true, tension: 0.35 }] }} />
-          </ChartPanelCard>
-          <ChartPanelCard title="2. Accident Type Distribution">
-            <Bar options={{ ...chartOpts, indexAxis: 'y' }} data={{ labels: analytics.typeEntries.map(([k]) => k), datasets: [{ label: 'Cases', data: analytics.typeEntries.map(([, v]) => v), backgroundColor: '#123B70', borderRadius: 4 }] }} />
-          </ChartPanelCard>
-          <ChartPanelCard title="3. Vehicle Category Distribution">
-            <Doughnut options={chartOpts} data={{ labels: analytics.vehicleEntries.map(([k]) => k), datasets: [{ data: analytics.vehicleEntries.map(([, v]) => v), backgroundColor: ['#071B36', '#2563EB', '#0D9488', '#EA8A15', '#DC2626', '#6366F1', '#16A34A', '#64748B'] }] }} />
-          </ChartPanelCard>
-          <ChartPanelCard title="4. Fatalities vs Injuries Comparison">
-            <Bar options={chartOpts} data={{ labels: MONTHS, datasets: [{ label: 'Injured', data: analytics.monthlyInj, backgroundColor: '#EA8A15', borderRadius: 4 }, { label: 'Fatalities', data: analytics.monthlyFat, backgroundColor: '#DC2626', borderRadius: 4 }] }} />
-          </ChartPanelCard>
-          <ChartPanelCard title="5. Day-Wise Accident Distribution">
-            <Bar options={chartOpts} data={{ labels: Array.from(analytics.dayMap.keys()), datasets: [{ label: 'Accidents', data: Array.from(analytics.dayMap.values()), backgroundColor: '#2563EB', borderRadius: 4 }] }} />
-          </ChartPanelCard>
-          <ChartPanelCard title="6. Time-of-Day Analysis">
-            <Bar options={chartOpts} data={{ labels: Array.from(analytics.periodMap.keys()), datasets: [{ label: 'Accidents', data: Array.from(analytics.periodMap.values()), backgroundColor: ['#2563EB', '#0D9488', '#EA8A15', '#071B36'], borderRadius: 6 }] }} />
-          </ChartPanelCard>
-          <ChartPanelCard title="7. Road Condition Analysis">
-            <Bar options={chartOpts} data={{ labels: Array.from(analytics.roadMap.keys()), datasets: [{ label: 'Accidents', data: Array.from(analytics.roadMap.values()), backgroundColor: '#0D9488', borderRadius: 4 }] }} />
-          </ChartPanelCard>
-          <ChartPanelCard title="8. Weather Condition Analysis">
-            <Doughnut options={chartOpts} data={{ labels: Array.from(analytics.weatherMap.keys()), datasets: [{ data: Array.from(analytics.weatherMap.values()), backgroundColor: ['#2563EB', '#0D9488', '#64748B', '#EA8A15', '#071B36'] }] }} />
-          </ChartPanelCard>
-          <ChartPanelCard title="9. Area-Wise Accident Counts">
-            <Bar options={{ ...chartOpts, indexAxis: 'y' }} data={{ labels: analytics.locEntries.map(([k]) => k), datasets: [{ label: 'Accidents', data: analytics.locEntries.map(([, v]) => v), backgroundColor: '#071B36', borderRadius: 4 }] }} />
-          </ChartPanelCard>
-          <ChartPanelCard title="10. Year-Wise Comparison">
-            <Bar options={chartOpts} data={{ labels: analytics.sortedYears, datasets: [{ label: 'Accidents', data: analytics.sortedYears.map((y) => analytics.yearMap.get(y)?.accidents || 0), backgroundColor: '#123B70', borderRadius: 4 }, { label: 'Injured', data: analytics.sortedYears.map((y) => analytics.yearMap.get(y)?.injured || 0), backgroundColor: '#EA8A15', borderRadius: 4 }, { label: 'Fatalities', data: analytics.sortedYears.map((y) => analytics.yearMap.get(y)?.fatalities || 0), backgroundColor: '#DC2626', borderRadius: 4 }] }} />
-          </ChartPanelCard>
-        </div>
-      </div>
 
       {/* PUBLISHED RECORDS */}
       <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">

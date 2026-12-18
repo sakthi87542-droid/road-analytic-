@@ -1,7 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
-  BarChart3,
   Bell,
   Building2,
   CheckCircle2,
@@ -121,7 +120,6 @@ export default function PoliceLayout() {
       { to: '/police/areas', label: 'Chennai Areas', icon: MapPin, show: true },
       { to: '/police/compare', label: 'Compare Areas', icon: Scale, show: true },
       { to: '/police/roads', label: 'GCC Road Database', icon: Route, show: true },
-      { to: '/police/analytics', label: 'Analytics', icon: BarChart3, show: true },
       { to: '/police/reports', label: 'Reports', icon: FileText, show: true },
       { to: '/police/audit', label: 'Audit History', icon: History, show: true },
       { to: '/police/users', label: 'User Management', icon: Users, show: r === 'state_admin' },

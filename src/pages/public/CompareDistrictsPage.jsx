@@ -1,12 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { Bar, Line } from 'react-chartjs-2';
 import { Info, Scale } from 'lucide-react';
 import { CHENNAI_GENERAL_AREAS } from '../../data/tamilNaduHierarchy';
 import { usePublicData } from '../../context/PublicDataContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { ChartPanelCard } from '../../components/public/PublicCharts';
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const COLORS = ['#071B36', '#2563EB', '#0D9488'];
 
 export default function CompareDistrictsPage() {
@@ -63,12 +60,6 @@ export default function CompareDistrictsPage() {
         };
       });
   }, [selectedAreas, records, getLocalizedDistrictName]);
-
-  const chartOpts = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
-  };
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
@@ -139,38 +130,6 @@ export default function CompareDistrictsPage() {
             </div>
           </div>
         ))}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <ChartPanelCard title="Grouped Metric Comparison" subtitle="Accidents, fatalities & injuries across Chennai areas">
-          <Bar
-            options={chartOpts}
-            data={{
-              labels: summaries.map((s) => s.name),
-              datasets: [
-                { label: 'Accidents', data: summaries.map((s) => s.total), backgroundColor: '#123B70', borderRadius: 4 },
-                { label: 'Injuries', data: summaries.map((s) => s.injured), backgroundColor: '#EA8A15', borderRadius: 4 },
-                { label: 'Fatalities', data: summaries.map((s) => s.fatalities), backgroundColor: '#DC2626', borderRadius: 4 },
-              ],
-            }}
-          />
-        </ChartPanelCard>
-
-        <ChartPanelCard title="Monthly Trend Comparison" subtitle="Month-by-month incident volume across selected areas">
-          <Line
-            options={chartOpts}
-            data={{
-              labels: MONTHS,
-              datasets: summaries.map((s) => ({
-                label: s.name,
-                data: s.monthly,
-                borderColor: s.color,
-                backgroundColor: s.color,
-                tension: 0.35,
-              })),
-            }}
-          />
-        </ChartPanelCard>
       </div>
 
       <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-xs">
