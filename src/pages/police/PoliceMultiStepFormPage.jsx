@@ -565,7 +565,7 @@ export default function PoliceMultiStepFormPage() {
                   <ChevronLeft className="w-4 h-4" /> Previous
                 </button>
               )}
-              <button type="button" onClick={() => navigate('/police/accidents')} className="px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-[#64748B]">
+              <button type="button" onClick={() => navigate('/police/dashboard')} className="px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-[#64748B]">
                 Cancel
               </button>
             </div>

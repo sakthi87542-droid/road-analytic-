@@ -5,7 +5,6 @@ import {
   Bell,
   Building2,
   CheckCircle2,
-  ClipboardList,
   FileCheck2,
   FileClock,
   FilePlus2,
@@ -20,7 +19,6 @@ import {
   Route,
   Scale,
   Search,
-  Send,
   Settings,
   Users,
   X,
@@ -106,7 +104,6 @@ export default function PoliceLayout() {
     const r = user.role;
     return [
       { to: '/police/dashboard', label: 'Dashboard', icon: LayoutDashboard, show: true },
-      { to: '/police/accidents', label: 'Accident Records', icon: ClipboardList, show: true },
       {
         to: '/police/accidents/new',
         label: 'Add Accident',
@@ -114,7 +111,6 @@ export default function PoliceLayout() {
         show: r === 'station_officer' || Boolean(user.permissions?.canCreate),
       },
       { to: '/police/drafts', label: 'Draft Reports', icon: FileClock, show: r === 'station_officer' || r === 'zone_officer' },
-      { to: '/police/submissions', label: 'Submitted Reports', icon: Send, show: true },
       {
         to: '/police/approvals',
         label: 'Pending Approvals',
@@ -178,7 +174,6 @@ export default function PoliceLayout() {
             <NavLink
               key={item.to}
               to={item.to}
-              end={item.to === '/police/accidents'}
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition ${
                   isActive
@@ -271,7 +266,7 @@ export default function PoliceLayout() {
                   onChange={(e) => {
                     setGlobalSearch(e.target.value);
                     if (e.target.value.trim() && location.pathname === '/police/dashboard') {
-                      navigate('/police/accidents');
+                      navigate('/police/approvals');
                     }
                   }}
                   placeholder="Search Accident ID or road..."

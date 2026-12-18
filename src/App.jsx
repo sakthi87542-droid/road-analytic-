@@ -89,12 +89,10 @@ export default function App() {
                 <Route element={<ProtectedPoliceRoute />}>
                   <Route element={<PoliceLayout />}>
                     <Route path="/police/dashboard" element={<PoliceDashboardPage />} />
-                    <Route path="/police/accidents" element={<PoliceAccidentsListPage filterMode="all" title="All Authorized Accident Records" />} />
                     <Route path="/police/accidents/new" element={<PoliceMultiStepFormPage />} />
                     <Route path="/police/accidents/:id" element={<PoliceRecordDetailPage />} />
                     <Route path="/police/accidents/:id/edit" element={<PoliceMultiStepFormPage />} />
                     <Route path="/police/drafts" element={<PoliceAccidentsListPage filterMode="drafts" title="Draft Accident Reports" />} />
-                    <Route path="/police/submissions" element={<PoliceAccidentsListPage filterMode="submissions" title="Submitted & Returned Reports" />} />
                     <Route path="/police/approvals" element={<PoliceAccidentsListPage filterMode="approvals" title="Pending Approvals & Publication Queue" />} />
                     <Route path="/police/stations" element={<PoliceStationsPage />} />
                     <Route path="/police/areas" element={<DistrictsDirectoryPage />} />

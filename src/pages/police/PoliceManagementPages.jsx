@@ -254,8 +254,8 @@ export function PoliceRecordDetailPage() {
     return (
       <div className="bg-white rounded-2xl border p-8 text-center space-y-3">
         <h2 className="text-xl font-bold text-[#071B36]">Record Not Found or Outside Jurisdiction</h2>
-        <Link to="/police/accidents" className="inline-block px-4 py-2 rounded-lg bg-[#071B36] text-white text-xs font-semibold">
-          Back to Accident Records
+        <Link to="/police/dashboard" className="inline-block px-4 py-2 rounded-lg bg-[#071B36] text-white text-xs font-semibold">
+          Back to Dashboard
         </Link>
       </div>
     );
