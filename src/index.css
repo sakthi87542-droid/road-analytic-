@@ -84,3 +84,23 @@ html.a11y-high-contrast .text-muted {
   font-family: 'Inter', 'Noto Sans Tamil', sans-serif;
   z-index: 1;
 }
+
+/* Continuous running emergency & road safety ticker */
+@keyframes marqueeScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-safety-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 36s linear infinite;
+}
+
+.animate-safety-marquee:hover {
+  animation-play-state: paused;
+}

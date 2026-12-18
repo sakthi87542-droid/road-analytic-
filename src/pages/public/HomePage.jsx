@@ -1,12 +1,20 @@
 import React, { useMemo, useState } from 'react';
 import {
   Activity,
+  Ambulance,
+  CarFront,
+  CloudRain,
   HeartPulse,
   MapPin,
+  PhoneCall,
+  ShieldAlert,
   ShieldCheck,
+  Siren,
   Skull,
+  Smartphone,
   TrendingDown,
   TrendingUp,
+  UserCheck,
 } from 'lucide-react';
 import { CHENNAI_GENERAL_AREAS, POLICE_STATIONS } from '../../data/tamilNaduHierarchy';
 import { useLanguage } from '../../context/LanguageContext';
@@ -190,6 +198,77 @@ export default function HomePage() {
         )}
       </section>
 
+      {/* RUNNING EMERGENCY AMBULANCE & ROAD SAFETY TICKER */}
+      <section
+        aria-label="Emergency ambulance and road safety helpline ticker"
+        className="max-w-7xl mx-auto px-4 sm:px-6 pt-6"
+      >
+        <div className="bg-[#071B36] text-white rounded-2xl border border-[#123B70] shadow-sm overflow-hidden flex items-stretch">
+          <div className="bg-[#DC2626] px-3.5 sm:px-4 py-2.5 flex items-center gap-2 shrink-0 z-10 font-display font-bold text-[11px] sm:text-xs uppercase tracking-wider">
+            <Siren className="w-4 h-4 animate-pulse shrink-0" />
+            <span className="whitespace-nowrap">Emergency &amp; Road Safety</span>
+          </div>
+
+          <div className="flex-1 overflow-hidden relative flex items-center py-2.5">
+            <div className="animate-safety-marquee items-center">
+              {[0, 1].map((dupIdx) => (
+                <div key={dupIdx} className="flex items-center gap-6 px-3 whitespace-nowrap text-xs sm:text-sm">
+                  <a
+                    href="tel:108"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#DC2626]/20 border border-red-400/40 text-red-200 hover:bg-[#DC2626] hover:text-white font-semibold transition"
+                  >
+                    <Ambulance className="w-3.5 h-3.5" />
+                    <span>108 — 24×7 Emergency Ambulance</span>
+                  </a>
+                  <a
+                    href="tel:112"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/20 border border-blue-300/40 text-blue-100 hover:bg-[#2563EB] font-semibold transition"
+                  >
+                    <PhoneCall className="w-3.5 h-3.5" />
+                    <span>112 — Unified Emergency (Police / Fire / Medical)</span>
+                  </a>
+                  <a
+                    href="tel:103"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-teal-500/20 border border-teal-300/40 text-teal-100 hover:bg-[#0D9488] font-semibold transition"
+                  >
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    <span>103 — Greater Chennai Traffic Police</span>
+                  </a>
+                  <a
+                    href="tel:1033"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-300/40 text-amber-100 hover:bg-amber-600 font-semibold transition"
+                  >
+                    <PhoneCall className="w-3.5 h-3.5" />
+                    <span>1033 — NHAI Highway Accident Helpline</span>
+                  </a>
+                  <a
+                    href="tel:100"
+                    className="inline-flex items-center gap-1.5 text-slate-200 hover:text-white font-medium"
+                  >
+                    <span>100 — Police Control Room</span>
+                  </a>
+                  <a
+                    href="tel:101"
+                    className="inline-flex items-center gap-1.5 text-slate-200 hover:text-white font-medium"
+                  >
+                    <span>101 — Fire &amp; Rescue</span>
+                  </a>
+                  <span className="text-teal-300 font-medium">
+                    • Wear BIS/ISI Helmet with Chin Strap Fastened
+                  </span>
+                  <span className="text-sky-200 font-medium">
+                    • Fasten Front &amp; Rear Seat Belts on Every Trip
+                  </span>
+                  <span className="text-amber-200 font-medium">
+                    • Zero Mobile Phone Distraction &bull; Slow Down in Rain
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* RECENTLY PUBLISHED CHENNAI ACCIDENT INFORMATION */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-16 space-y-5">
         <div>
@@ -249,6 +328,139 @@ export default function HomePage() {
             <span>Page {safePage} / {totalPages}</span>
             <button type="button" disabled={safePage >= totalPages} onClick={() => setRecPage((p) => Math.min(totalPages, p + 1))} className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white disabled:opacity-40">Next</button>
           </div>
+        </div>
+      </section>
+
+      {/* VERIFIED EMERGENCY HELPLINES & ROAD SAFETY AWARENESS */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-16 space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-display font-bold text-[#071B36]">
+              {t.safety.heading}
+            </h2>
+            <p className="text-sm text-[#64748B] mt-1">{t.safety.subtitle}</p>
+          </div>
+        </div>
+
+        {/* Highlighted Click-to-Call Emergency & Ambulance Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            {
+              number: '108',
+              title: 'Emergency Ambulance',
+              desc: 'Free 24×7 medical & road accident ambulance response across Chennai & Tamil Nadu.',
+              accent: 'border-red-200 bg-red-50/70',
+              badge: 'bg-[#DC2626] text-white',
+              icon: Ambulance,
+            },
+            {
+              number: '112',
+              title: 'Unified Emergency (ERSS)',
+              desc: 'Single national helpline connecting Police, Fire & Ambulance dispatch.',
+              accent: 'border-blue-200 bg-blue-50/70',
+              badge: 'bg-[#2563EB] text-white',
+              icon: Siren,
+            },
+            {
+              number: '103',
+              title: 'Chennai Traffic Police',
+              desc: 'Greater Chennai Traffic Police helpline for road incidents and traffic obstructions.',
+              accent: 'border-teal-200 bg-teal-50/70',
+              badge: 'bg-[#0D9488] text-white',
+              icon: ShieldCheck,
+            },
+            {
+              number: '1033',
+              title: 'NHAI Highway Helpline',
+              desc: '24×7 National Highway road accident medical & patrol assistance.',
+              accent: 'border-amber-200 bg-amber-50/70',
+              badge: 'bg-[#EA8A15] text-white',
+              icon: PhoneCall,
+            },
+          ].map((em) => {
+            const Icon = em.icon;
+            return (
+              <a
+                key={em.number}
+                href={`tel:${em.number}`}
+                className={`rounded-2xl border p-4 shadow-xs hover:shadow-md transition flex items-start gap-3 ${em.accent}`}
+              >
+                <div className={`px-3 py-2 rounded-xl font-display font-extrabold text-lg shrink-0 flex items-center gap-1.5 ${em.badge}`}>
+                  <Icon className="w-4 h-4" />
+                  {em.number}
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-display font-bold text-sm text-[#071B36]">{em.title}</h3>
+                  <p className="text-xs text-[#64748B] mt-1 leading-relaxed">{em.desc}</p>
+                </div>
+              </a>
+            );
+          })}
+        </div>
+
+        {/* Road Safety Guidelines Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            {
+              title: 'Helmet Awareness',
+              desc: 'Always wear a certified BIS/ISI helmet properly strapped on every two-wheeler trip.',
+              icon: ShieldCheck,
+              color: 'text-[#2563EB] bg-blue-50',
+            },
+            {
+              title: 'Seat Belt Awareness',
+              desc: 'Fasten front and rear seat belts to reduce severe impact injuries in collisions.',
+              icon: UserCheck,
+              color: 'text-[#0D9488] bg-teal-50',
+            },
+            {
+              title: 'Speed Management',
+              desc: 'Follow posted urban and highway speed limits, especially near schools and junctions.',
+              icon: Activity,
+              color: 'text-[#EA8A15] bg-amber-50',
+            },
+            {
+              title: 'Zero Mobile Distraction',
+              desc: 'Never read messages or take handheld calls while riding or driving.',
+              icon: Smartphone,
+              color: 'text-[#DC2626] bg-red-50',
+            },
+            {
+              title: 'Pedestrian Safety',
+              desc: 'Use marked crosswalks and yield at pedestrian crossings and bus stops.',
+              icon: CarFront,
+              color: 'text-[#123B70] bg-indigo-50',
+            },
+            {
+              title: 'Responsible Driving',
+              desc: 'Never drive under the influence of alcohol or fatigue; take breaks on long journeys.',
+              icon: ShieldAlert,
+              color: 'text-[#16A34A] bg-emerald-50',
+            },
+            {
+              title: 'Safe Driving During Rain',
+              desc: 'Reduce speed on wet Chennai roads, keep headlights on low beam, and increase braking distance.',
+              icon: CloudRain,
+              color: 'text-[#0284C7] bg-sky-50',
+            },
+            {
+              title: 'Golden Hour Response',
+              desc: 'Dial 108 or 112 immediately in an emergency, share the exact landmark, and keep lanes clear for ambulances.',
+              icon: PhoneCall,
+              color: 'text-[#DC2626] bg-red-50',
+            },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <div key={item.title} className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs hover:shadow-md transition">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${item.color}`}>
+                  <Icon className="w-5 h-5" />
+                </div>
+                <h3 className="mt-3 font-display font-bold text-sm text-[#071B36]">{item.title}</h3>
+                <p className="mt-1.5 text-xs text-[#64748B] leading-relaxed">{item.desc}</p>
+              </div>
+            );
+          })}
         </div>
       </section>
     </div>
