@@ -26,6 +26,8 @@ import { useLanguage } from '../../context/LanguageContext';
 import DistrictLeafletMap from '../../components/maps/DistrictLeafletMap';
 import { exportRecordsToPDF } from '../../utils/exportUtils';
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
 export default function DistrictDetailPage() {
   const { slug } = useParams();
   const navigate = useNavigate();
