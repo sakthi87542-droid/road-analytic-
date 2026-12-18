@@ -10,12 +10,14 @@ import {
   FileClock,
   FilePlus2,
   HeartPulse,
+  MapPin,
   Send,
   Skull,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { usePoliceData } from '../../components/police/PoliceLayout';
-import { POLICE_STATIONS, getDistrictName, getStationById } from '../../data/tamilNaduHierarchy';
+import DistrictLeafletMap from '../../components/maps/DistrictLeafletMap';
+import { POLICE_STATIONS, getDistrictById, getDistrictName, getStationById } from '../../data/tamilNaduHierarchy';
 import { transitionWorkflowStatus } from '../../services/dataService';
 
 export default function PoliceDashboardPage() {
@@ -144,6 +146,13 @@ export default function PoliceDashboardPage() {
               Review Pending Approvals
             </Link>
           )}
+          <Link
+            to="/police/areas"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-semibold"
+          >
+            <MapPin className="w-4 h-4" />
+            Chennai Area View
+          </Link>
           <Link
             to="/police/reports"
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-semibold"
@@ -314,6 +323,13 @@ export default function PoliceDashboardPage() {
           </div>
         </div>
       </div>
+
+      {/* Interactive Chennai High-Traffic & Area View Map */}
+      <DistrictLeafletMap
+        district={getDistrictById('dist-chennai')}
+        records={records}
+        showHighTrafficDefault={false}
+      />
     </div>
   );
 }

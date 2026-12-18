@@ -117,7 +117,7 @@ export default function PoliceLayout() {
         show: r === 'district_admin' || r === 'state_admin' || r === 'zone_officer',
       },
       { to: '/police/stations', label: 'Police Stations', icon: Building2, show: r !== 'station_officer' },
-      { to: '/police/areas', label: 'Chennai Areas', icon: MapPin, show: true },
+      { to: '/police/areas', label: 'Chennai Area View', icon: MapPin, show: true },
       { to: '/police/compare', label: 'Compare Areas', icon: Scale, show: true },
       { to: '/police/roads', label: 'GCC Road Database', icon: Route, show: true },
       { to: '/police/reports', label: 'Reports', icon: FileText, show: true },

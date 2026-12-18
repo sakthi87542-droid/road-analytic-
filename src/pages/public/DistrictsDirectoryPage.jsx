@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Clock, MapPin, Search, Star } from 'lucide-react';
-import { CHENNAI_GENERAL_AREAS, getChennaiAreaBySlug } from '../../data/tamilNaduHierarchy';
+import { CHENNAI_GENERAL_AREAS, getChennaiAreaBySlug, getDistrictById } from '../../data/tamilNaduHierarchy';
 import { usePublicData } from '../../context/PublicDataContext';
 import { useLanguage } from '../../context/LanguageContext';
+import DistrictLeafletMap from '../../components/maps/DistrictLeafletMap';
 
 export default function DistrictsDirectoryPage() {
   const { records, recentDistricts, favDistricts, toggleFavouriteDistrict } = usePublicData();
@@ -58,6 +59,13 @@ export default function DistrictsDirectoryPage() {
           Full Chennai Overview &rarr;
         </Link>
       </div>
+
+      {/* High-Traffic Corridors & Area Map */}
+      <DistrictLeafletMap
+        district={getDistrictById('dist-chennai')}
+        records={records}
+        showHighTrafficDefault={false}
+      />
 
       {/* Saved Favourites & Recently Viewed */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
