@@ -53,6 +53,7 @@ const WORKFLOW_BADGE = {
   'Returned for Correction': 'bg-red-50 text-[#DC2626] border-red-200',
   Approved: 'bg-teal-50 text-[#0D9488] border-teal-200',
   Published: 'bg-emerald-50 text-[#16A34A] border-emerald-200',
+  Rejected: 'bg-rose-100 text-[#991B1B] border-rose-300',
 };
 
 export function PoliceAccidentsListPage({ filterMode = 'all', title = 'Authorized Accident Records' }) {
@@ -67,6 +68,8 @@ export function PoliceAccidentsListPage({ filterMode = 'all', title = 'Authorize
   const [page, setPage] = useState(1);
   const [busyId, setBusyId] = useState(null);
   const [msg, setMsg] = useState('');
+  const [rejectTarget, setRejectTarget] = useState(null);
+  const [rejectReason, setRejectReason] = useState('');
 
   const scopedStations =
     user.role === 'station_officer'
@@ -102,11 +105,17 @@ export function PoliceAccidentsListPage({ filterMode = 'all', title = 'Authorize
   const canEdit = user.role === 'station_officer' || Boolean(user.permissions?.canEdit);
   const canReview = user.role === 'district_admin' || user.role === 'state_admin' || user.role === 'zone_officer';
 
-  async function handleTransition(rec, nextStatus) {
+  async function handleTransition(rec, nextStatus, customNote) {
     setBusyId(rec.id);
     setMsg('');
     try {
-      await transitionWorkflowStatus(rec.id, nextStatus, `Status updated to ${nextStatus}`, user, authMode);
+      await transitionWorkflowStatus(
+        rec.id,
+        nextStatus,
+        customNote || `Status updated to ${nextStatus}`,
+        user,
+        authMode
+      );
       await syncAllData();
       setMsg(`Record ${rec.accidentId} moved to "${nextStatus}".`);
     } catch (err) {
@@ -114,6 +123,16 @@ export function PoliceAccidentsListPage({ filterMode = 'all', title = 'Authorize
     } finally {
       setBusyId(null);
     }
+  }
+
+  async function confirmReject(e) {
+    e.preventDefault();
+    if (!rejectTarget) return;
+    const target = rejectTarget;
+    const note = rejectReason.trim() || 'Rejected during approval review';
+    setRejectTarget(null);
+    setRejectReason('');
+    await handleTransition(target, 'Rejected', note);
   }
 
   return (
@@ -136,6 +155,43 @@ export function PoliceAccidentsListPage({ filterMode = 'all', title = 'Authorize
         <div className="rounded-xl bg-blue-50 border border-blue-200 px-4 py-2.5 text-xs font-semibold text-[#071B36]">
           {msg}
         </div>
+      )}
+
+      {rejectTarget && (
+        <form
+          onSubmit={confirmReject}
+          className="rounded-2xl bg-red-50 border border-red-200 p-4 space-y-3 shadow-xs"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-bold text-[#991B1B] flex items-center gap-1.5">
+              <XCircle className="w-4 h-4 text-[#DC2626]" />
+              Reject Pending Report: <span className="font-mono">{rejectTarget.accidentId}</span>
+            </p>
+            <button
+              type="button"
+              onClick={() => { setRejectTarget(null); setRejectReason(''); }}
+              className="text-xs font-semibold text-[#64748B] hover:text-[#071B36]"
+            >
+              Cancel
+            </button>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <input
+              type="text"
+              value={rejectReason}
+              onChange={(e) => setRejectReason(e.target.value)}
+              placeholder="Enter reason for rejection (recorded in audit history)..."
+              className="flex-1 rounded-xl border border-red-200 bg-white px-3 py-2 text-xs outline-none focus:border-[#DC2626]"
+            />
+            <button
+              type="submit"
+              disabled={busyId === rejectTarget.id}
+              className="px-4 py-2 rounded-xl bg-[#DC2626] hover:bg-red-700 text-white text-xs font-semibold whitespace-nowrap disabled:opacity-50"
+            >
+              Confirm Reject
+            </button>
+          </div>
+        </form>
       )}
 
       <div className="bg-white rounded-2xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 shadow-xs">
@@ -220,6 +276,16 @@ export function PoliceAccidentsListPage({ filterMode = 'all', title = 'Authorize
                     {(user.role === 'district_admin' || user.role === 'state_admin') && ['Submitted', 'Under Review', 'Approved'].includes(r.workflowStatus) && (
                       <button type="button" disabled={busyId === r.id} onClick={() => handleTransition(r, 'Published')} className="px-2 py-1 rounded bg-[#16A34A] text-white text-[10px] font-semibold">
                         Publish
+                      </button>
+                    )}
+                    {canReview && ['Submitted', 'Under Review', 'Approved'].includes(r.workflowStatus) && (
+                      <button
+                        type="button"
+                        disabled={busyId === r.id}
+                        onClick={() => { setRejectTarget(r); setRejectReason(''); }}
+                        className="px-2 py-1 rounded bg-red-50 border border-red-200 text-[#DC2626] hover:bg-[#DC2626] hover:text-white text-[10px] font-semibold transition"
+                      >
+                        Reject
                       </button>
                     )}
                   </div>
@@ -368,14 +434,19 @@ export function PoliceRecordDetailPage() {
                     <button type="button" onClick={() => doTransition('Approved')} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0D9488] text-white text-xs font-semibold">
                       <CheckCircle2 className="w-3.5 h-3.5" /> Approve Report
                     </button>
-                    <button type="button" onClick={() => doTransition('Returned for Correction')} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-red-300 text-[#DC2626] text-xs font-semibold">
-                      <XCircle className="w-3.5 h-3.5" /> Return for Correction
+                    <button type="button" onClick={() => doTransition('Returned for Correction')} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-amber-300 text-amber-800 text-xs font-semibold">
+                      <RefreshCw className="w-3.5 h-3.5" /> Return for Correction
                     </button>
                   </>
                 )}
                 {(user.role === 'district_admin' || user.role === 'state_admin') && ['Submitted', 'Under Review', 'Approved'].includes(rec.workflowStatus) && (
                   <button type="button" onClick={() => doTransition('Published')} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#16A34A] text-white text-xs font-semibold">
                     <ShieldCheck className="w-3.5 h-3.5" /> Approve &amp; Publish to Public Website
+                  </button>
+                )}
+                {canReview && ['Submitted', 'Under Review', 'Approved'].includes(rec.workflowStatus) && (
+                  <button type="button" onClick={() => doTransition('Rejected')} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-50 border border-red-300 text-[#DC2626] hover:bg-[#DC2626] hover:text-white text-xs font-semibold transition">
+                    <XCircle className="w-3.5 h-3.5" /> Reject Report
                   </button>
                 )}
               </div>

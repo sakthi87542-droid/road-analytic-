@@ -58,6 +58,7 @@ export const WORKFLOW_STATUSES = [
   'Returned for Correction',
   'Approved',
   'Published',
+  'Rejected',
 ];
 
 export const TIME_PERIODS = ['Morning', 'Afternoon', 'Evening', 'Night'];

@@ -808,8 +808,24 @@ export async function transitionWorkflowStatus(recordId, nextStatus, reviewNote,
     if (fetchErr || !existing) throw new Error('Record not found or access denied.');
 
     const isPublishing = nextStatus === 'Published';
+    const isReviewerAction = ['Approved', 'Published', 'Rejected', 'Returned for Correction'].includes(nextStatus);
+    if (isReviewerAction && user.role === 'station_officer') {
+      throw new Error('Only Zone Officers, District Admins, or State Admins can review, approve, reject, or publish reports.');
+    }
     if (isPublishing && user.role !== 'district_admin' && user.role !== 'state_admin') {
       throw new Error('Only District or State Administrators can publish approved information.');
+    }
+
+    if (nextStatus === 'Rejected') {
+      await supabase
+        .from('accident_revisions')
+        .update({
+          revision_status: 'Rejected',
+          reviewed_by: user.id,
+          reviewed_at: new Date().toISOString(),
+        })
+        .eq('accident_record_id', recordId)
+        .eq('revision_status', 'Pending Review');
     }
 
     const { data: updated, error: updErr } = await supabase
@@ -867,8 +883,8 @@ export async function transitionWorkflowStatus(recordId, nextStatus, reviewNote,
   if (user.role === 'station_officer' && existing.policeStationId !== user.policeStationId) {
     throw new Error('Access Denied: Cannot modify another station record.');
   }
-  if ((nextStatus === 'Approved' || nextStatus === 'Published') && user.role === 'station_officer') {
-    throw new Error('Access Denied: Station Officers cannot approve or publish records.');
+  if (['Approved', 'Published', 'Rejected', 'Returned for Correction'].includes(nextStatus) && user.role === 'station_officer') {
+    throw new Error('Access Denied: Station Officers cannot approve, reject, or publish records.');
   }
 
   const deltas = loadDeltas();
@@ -884,6 +900,10 @@ export async function transitionWorkflowStatus(recordId, nextStatus, reviewNote,
     appliedFields = { ...pendingRev.proposedData, version: pendingRev.versionNumber };
     updatedRevs = updatedRevs.map((rv) =>
       rv.id === pendingRev.id ? { ...rv, revisionStatus: 'Approved', reviewedAt: now } : rv
+    );
+  } else if (nextStatus === 'Rejected' && pendingRev) {
+    updatedRevs = updatedRevs.map((rv) =>
+      rv.id === pendingRev.id ? { ...rv, revisionStatus: 'Rejected', reviewedAt: now } : rv
     );
   }
 
@@ -906,6 +926,7 @@ export async function transitionWorkflowStatus(recordId, nextStatus, reviewNote,
     'Returned for Correction': 'RETURN',
     Approved: 'APPROVE',
     Published: 'PUBLISH',
+    Rejected: 'REJECT',
   };
 
   deltas.addedAudits.unshift({

@@ -252,9 +252,17 @@ export default function PoliceDashboardPage() {
                         type="button"
                         disabled={actionBusy === r.id}
                         onClick={() => handleQuickTransition(r, 'Returned for Correction')}
-                        className="px-2.5 py-1 rounded-lg border border-red-200 text-[#DC2626] text-[11px] font-semibold"
+                        className="px-2.5 py-1 rounded-lg border border-amber-300 text-amber-800 text-[11px] font-semibold"
                       >
                         Return
+                      </button>
+                      <button
+                        type="button"
+                        disabled={actionBusy === r.id}
+                        onClick={() => handleQuickTransition(r, 'Rejected')}
+                        className="px-2.5 py-1 rounded-lg border border-red-200 bg-red-50 text-[#DC2626] hover:bg-[#DC2626] hover:text-white text-[11px] font-semibold transition"
+                      >
+                        Reject
                       </button>
                     </div>
                   )}
