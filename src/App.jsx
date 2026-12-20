@@ -1,4 +1,3 @@
-import { MotionConfig } from 'framer-motion';
 import React from 'react';
 import { BrowserRouter, Outlet, Route, Routes } from 'react-router-dom';
 import { LanguageProvider } from './context/LanguageContext';
@@ -8,14 +7,12 @@ import PublicLayout from './components/public/PublicLayout';
 import HomePage from './pages/public/HomePage';
 import PublicAccidentFlashcardsPage from './pages/public/PublicAccidentFlashcardsPage';
 import PublicPoliceStationsPage from './pages/public/PublicPoliceStationsPage';
-import PublicAnalyticsPage from './pages/public/PublicAnalyticsPage';
 import DistrictsDirectoryPage from './pages/public/DistrictsDirectoryPage';
 import DistrictDetailPage from './pages/public/DistrictDetailPage';
 import CompareDistrictsPage from './pages/public/CompareDistrictsPage';
 import {
   NotFoundPage,
   PrivacyPage,
-  PublicReportsPage,
   UnauthorizedPage,
 } from './pages/public/PublicExtraPages';
 import PoliceLoginPage from './pages/police/PoliceLoginPage';
@@ -74,22 +71,19 @@ function PublicShell() {
 export default function App() {
   return (
     <AppErrorBoundary>
-      <MotionConfig reducedMotion="user">
-        <LanguageProvider>
-          <AuthProvider>
-            <PublicDataProvider>
-              <BrowserRouter>
-                <Routes>
-                  {/* PUBLIC PORTAL ROUTES (No Login Required) */}
-                  <Route element={<PublicShell />}>
-                    <Route path="/" element={<HomePage />} />
-                    <Route path="/accidents" element={<PublicAccidentFlashcardsPage />} />
-                    <Route path="/police-stations" element={<PublicPoliceStationsPage />} />
-                    <Route path="/analytics" element={<PublicAnalyticsPage />} />
-                    <Route path="/reports" element={<PublicReportsPage />} />
-                    <Route path="/privacy" element={<PrivacyPage />} />
-                    <Route path="/unauthorized" element={<UnauthorizedPage />} />
-                  </Route>
+      <LanguageProvider>
+        <AuthProvider>
+          <PublicDataProvider>
+            <BrowserRouter>
+              <Routes>
+                {/* PUBLIC PORTAL ROUTES (No Login Required) */}
+                <Route element={<PublicShell />}>
+                  <Route path="/" element={<HomePage />} />
+                  <Route path="/accidents" element={<PublicAccidentFlashcardsPage />} />
+                  <Route path="/police-stations" element={<PublicPoliceStationsPage />} />
+                  <Route path="/privacy" element={<PrivacyPage />} />
+                  <Route path="/unauthorized" element={<UnauthorizedPage />} />
+                </Route>
 
                 {/* SEPARATE POLICE LOGIN */}
                 <Route path="/police/login" element={<PoliceLoginPage />} />
@@ -132,7 +126,6 @@ export default function App() {
           </PublicDataProvider>
         </AuthProvider>
       </LanguageProvider>
-    </MotionConfig>
-  </AppErrorBoundary>
+    </AppErrorBoundary>
   );
 }

@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import {
   Download,
   FileSpreadsheet,
@@ -21,7 +20,7 @@ import {
 } from '../../utils/exportUtils';
 
 export function PublicReportsPage() {
-  const { records, loading } = usePublicData();
+  const { records } = usePublicData();
   const [areaName, setAreaName] = useState('ALL');
   const [year, setYear] = useState('ALL');
   const [reportPreset, setReportPreset] = useState('chennai_summary');
@@ -47,12 +46,7 @@ export function PublicReportsPage() {
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
-      className="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-6"
-    >
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-6">
       <div>
         <h1 className="text-2xl sm:text-3xl font-display font-bold text-[#071B36] flex items-center gap-2">
           <FileText className="w-6 h-6 text-[#2563EB]" />
@@ -93,15 +87,9 @@ export function PublicReportsPage() {
         </div>
 
         <div className="bg-[#F4F7FB] rounded-xl p-4 border border-slate-200 text-xs sm:text-sm flex flex-wrap justify-between gap-4">
-          {loading ? (
-            <span className="text-[#64748B]">Loading Chennai published statistics...</span>
-          ) : (
-            <>
-              <span><strong>Filtered Published Records:</strong> {filtered.length.toLocaleString('en-IN')}</span>
-              <span><strong>Fatalities:</strong> {filtered.reduce((s, r) => s + r.fatalityCount, 0).toLocaleString('en-IN')}</span>
-              <span><strong>Injuries:</strong> {filtered.reduce((s, r) => s + r.injuredCount, 0).toLocaleString('en-IN')}</span>
-            </>
-          )}
+          <span><strong>Filtered Published Records:</strong> {filtered.length.toLocaleString('en-IN')}</span>
+          <span><strong>Fatalities:</strong> {filtered.reduce((s, r) => s + r.fatalityCount, 0).toLocaleString('en-IN')}</span>
+          <span><strong>Injuries:</strong> {filtered.reduce((s, r) => s + r.injuredCount, 0).toLocaleString('en-IN')}</span>
         </div>
 
         <div className="flex flex-wrap gap-3">
@@ -119,7 +107,7 @@ export function PublicReportsPage() {
           </button>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
 

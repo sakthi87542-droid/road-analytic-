@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
 import { Bar, Doughnut, Line } from 'react-chartjs-2';
 import { BarChart3, Lightbulb, RotateCcw } from 'lucide-react';
 import { CHENNAI_GENERAL_AREAS } from '../../data/tamilNaduHierarchy';
@@ -35,7 +34,7 @@ const INIT = {
 };
 
 export default function PublicAnalyticsPage() {
-  const { records, loading } = usePublicData();
+  const { records } = usePublicData();
   const { t, getLocalizedDistrictName } = useLanguage();
   const [f, setF] = useState(INIT);
 
@@ -101,12 +100,7 @@ export default function PublicAnalyticsPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-        className="flex flex-wrap items-end justify-between gap-4"
-      >
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-display font-bold text-[#071B36] flex items-center gap-2">
             <BarChart3 className="w-6 h-6 text-[#2563EB]" />
@@ -120,7 +114,7 @@ export default function PublicAnalyticsPage() {
           <RotateCcw className="w-3.5 h-3.5" />
           {t.filters.clearAll}
         </button>
-      </motion.div>
+      </div>
 
       <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <select value={f.areaName} onChange={(e) => setF({ ...f, areaName: e.target.value })} className="rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white">
@@ -179,13 +173,6 @@ export default function PublicAnalyticsPage() {
         </ul>
       </div>
 
-      {loading ? (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-72 rounded-2xl bg-white border border-slate-200 animate-pulse" />
-          ))}
-        </div>
-      ) : (
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <ChartPanelCard title="1. Monthly Accident Trend">
           <Line options={opts} data={{ labels: MONTHS, datasets: [{ label: 'Accidents', data: a.monthlyAcc, borderColor: '#071B36', backgroundColor: 'rgba(37,99,235,0.12)', fill: true, tension: 0.35 }] }} />
@@ -218,7 +205,6 @@ export default function PublicAnalyticsPage() {
           <Bar options={opts} data={{ labels: Array.from(a.roadMap.keys()), datasets: [{ label: 'Accidents', data: Array.from(a.roadMap.values()), backgroundColor: '#0D9488', borderRadius: 4 }] }} />
         </ChartPanelCard>
       </div>
-      )}
     </div>
   );
 }

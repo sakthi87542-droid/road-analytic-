@@ -1,5 +1,4 @@
 import React, { useMemo } from 'react';
-import { motion } from 'framer-motion';
 import {
   ArcElement,
   BarElement,
@@ -34,24 +33,18 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 
 export function ChartPanelCard({ title, subtitle, badge = 'Fictional Data', children }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.35 }}
-      className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs hover:shadow-md transition-shadow flex flex-col"
-    >
+    <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col">
       <div className="flex items-start justify-between gap-2 mb-4">
         <div>
           <h3 className="font-display font-bold text-sm sm:text-base text-[#071B36]">{title}</h3>
           {subtitle && <p className="text-xs text-[#64748B] mt-0.5">{subtitle}</p>}
         </div>
-        <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-[#64748B] text-[10px] font-semibold shrink-0 border border-slate-200/70">
+        <span className="px-2 py-0.5 rounded bg-slate-100 text-[#64748B] text-[10px] font-semibold shrink-0">
           {badge}
         </span>
       </div>
       <div className="relative h-64 w-full">{children}</div>
-    </motion.div>
+    </div>
   );
 }
 
