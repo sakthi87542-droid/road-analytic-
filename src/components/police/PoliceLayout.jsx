@@ -186,14 +186,7 @@ export default function PoliceLayout() {
         })}
       </nav>
 
-      <div className="p-3 border-t border-[#263D34] space-y-1.5">
-        <Link
-          to="/"
-          className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-[#A5B5AE] hover:bg-[#101C18] hover:text-[#A6FFE0] transition"
-        >
-          <MapPin className="w-4 h-4 shrink-0" />
-          {(isMobile || !collapsed) && <span>Public Website</span>}
-        </Link>
+      <div className="p-3 border-t border-[#263D34]">
         <button
           type="button"
           onClick={async () => {
