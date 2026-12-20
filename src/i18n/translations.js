@@ -112,7 +112,7 @@ export const TRANSLATIONS = {
     },
     safety: {
       heading: 'Chennai Road Safety Awareness',
-      subtitle: 'Essential guidance and verified Indian emergency helpline numbers (112, 108, 1033).',
+      subtitle: 'Essential road safety guidance for motorists, cyclists, and pedestrians across Chennai.',
     },
     filters: {
       district: 'Chennai Area',
@@ -232,7 +232,7 @@ export const TRANSLATIONS = {
     },
     safety: {
       heading: 'சென்னை சாலை பாதுகாப்பு விழிப்புணர்வு',
-      subtitle: 'அத்தியாவசிய பாதுகாப்பு வழிகாட்டுதல்கள் & அவசர உதவி எண்கள் (112, 108, 1033).',
+      subtitle: 'சென்னை வாகன ஓட்டிகள் மற்றும் பாதசாரிகளுக்கான அத்தியாவசிய சாலை பாதுகாப்பு வழிகாட்டுதல்கள்.',
     },
     filters: {
       district: 'சென்னை பகுதி',

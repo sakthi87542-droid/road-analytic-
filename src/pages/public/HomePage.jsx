@@ -313,62 +313,6 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Highlighted Click-to-Call Emergency & Ambulance Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {[
-            {
-              number: '108',
-              title: 'Emergency Ambulance',
-              desc: 'Free 24×7 medical & road accident ambulance response across Chennai & Tamil Nadu.',
-              accent: 'border-red-500/35 bg-[#101C18] hover:border-red-400',
-              badge: 'bg-[#DC2626] text-white',
-              icon: Ambulance,
-            },
-            {
-              number: '112',
-              title: 'Unified Emergency (ERSS)',
-              desc: 'Single national helpline connecting Police, Fire & Ambulance dispatch.',
-              accent: 'border-[#263D34] bg-[#101C18] hover:border-[#00C99A]',
-              badge: 'bg-[#00C99A] text-[#050B09]',
-              icon: Siren,
-            },
-            {
-              number: '103',
-              title: 'Chennai Traffic Police',
-              desc: 'Greater Chennai Traffic Police helpline for road incidents and traffic obstructions.',
-              accent: 'border-[#263D34] bg-[#101C18] hover:border-[#A6FFE0]',
-              badge: 'bg-[#A6FFE0] text-[#050B09]',
-              icon: ShieldCheck,
-            },
-            {
-              number: '1033',
-              title: 'NHAI Highway Helpline',
-              desc: '24×7 National Highway road accident medical & patrol assistance.',
-              accent: 'border-amber-500/35 bg-[#101C18] hover:border-amber-400',
-              badge: 'bg-amber-400 text-[#050B09]',
-              icon: PhoneCall,
-            },
-          ].map((em) => {
-            const Icon = em.icon;
-            return (
-              <a
-                key={em.number}
-                href={`tel:${em.number}`}
-                className={`rounded-2xl border p-4 shadow-lg transition flex items-start gap-3 ${em.accent}`}
-              >
-                <div className={`px-3 py-2 rounded-xl font-display font-extrabold text-lg shrink-0 flex items-center gap-1.5 ${em.badge}`}>
-                  <Icon className="w-4 h-4" />
-                  {em.number}
-                </div>
-                <div className="min-w-0">
-                  <h3 className="font-display font-bold text-sm text-[#F5F7F6]">{em.title}</h3>
-                  <p className="text-xs text-[#A5B5AE] mt-1 leading-relaxed">{em.desc}</p>
-                </div>
-              </a>
-            );
-          })}
-        </div>
-
         {/* Road Safety Guidelines Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
