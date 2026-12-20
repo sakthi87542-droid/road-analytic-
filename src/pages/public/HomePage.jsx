@@ -239,53 +239,53 @@ export default function HomePage() {
         aria-label="Emergency ambulance and road safety helpline ticker"
         className="max-w-7xl mx-auto px-4 sm:px-6 pt-6"
       >
-        <div className="bg-[#0B1713] text-[#F5F7F6] rounded-2xl border border-[#263D34] shadow-lg overflow-hidden flex items-stretch">
-          <div className="bg-[#DC2626] px-3.5 sm:px-4 py-2.5 flex items-center gap-2 shrink-0 z-10 font-display font-bold text-[11px] sm:text-xs uppercase tracking-wider text-white">
-            <Siren className="w-4 h-4 animate-pulse shrink-0" />
+        <div className="bg-transparent text-[#F5F7F6] overflow-hidden flex items-center gap-3 sm:gap-5">
+          <div className="bg-transparent py-2 flex items-center gap-2 shrink-0 z-10 font-display font-bold text-[11px] sm:text-xs uppercase tracking-wider text-[#F87171]">
+            <Siren className="w-4 h-4 animate-pulse shrink-0 text-[#F87171]" />
             <span className="whitespace-nowrap">Emergency &amp; Road Safety</span>
           </div>
 
-          <div className="flex-1 overflow-hidden relative flex items-center py-2.5">
+          <div className="flex-1 overflow-hidden relative flex items-center py-2">
             <div className="animate-safety-marquee items-center">
               {[0, 1].map((dupIdx) => (
                 <div key={dupIdx} className="flex items-center gap-6 px-3 whitespace-nowrap text-xs sm:text-sm">
                   <a
                     href="tel:108"
-                    className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-500/15 border border-red-400/40 text-red-200 hover:bg-[#DC2626] hover:text-white font-semibold transition"
+                    className="inline-flex items-center gap-1.5 text-red-300 hover:text-red-200 font-semibold transition"
                   >
-                    <Ambulance className="w-3.5 h-3.5" />
+                    <Ambulance className="w-3.5 h-3.5 text-[#F87171]" />
                     <span>108 — 24×7 Emergency Ambulance</span>
                   </a>
                   <a
                     href="tel:112"
-                    className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#101C18] border border-[#263D34] text-[#A6FFE0] hover:bg-[#00C99A] hover:text-[#050B09] font-semibold transition"
+                    className="inline-flex items-center gap-1.5 text-[#A6FFE0] hover:text-white font-semibold transition"
                   >
-                    <PhoneCall className="w-3.5 h-3.5" />
+                    <PhoneCall className="w-3.5 h-3.5 text-[#00C99A]" />
                     <span>112 — Unified Emergency (Police / Fire / Medical)</span>
                   </a>
                   <a
                     href="tel:103"
-                    className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#00C99A]/15 border border-[#00C99A]/40 text-[#A6FFE0] hover:bg-[#00C99A] hover:text-[#050B09] font-semibold transition"
+                    className="inline-flex items-center gap-1.5 text-[#00C99A] hover:text-[#A6FFE0] font-semibold transition"
                   >
-                    <ShieldCheck className="w-3.5 h-3.5" />
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#00C99A]" />
                     <span>103 — Greater Chennai Traffic Police</span>
                   </a>
                   <a
                     href="tel:1033"
-                    className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 hover:bg-amber-500 hover:text-[#050B09] font-semibold transition"
+                    className="inline-flex items-center gap-1.5 text-amber-300 hover:text-amber-200 font-semibold transition"
                   >
-                    <PhoneCall className="w-3.5 h-3.5" />
+                    <PhoneCall className="w-3.5 h-3.5 text-[#FBBF24]" />
                     <span>1033 — NHAI Highway Accident Helpline</span>
                   </a>
                   <a
                     href="tel:100"
-                    className="inline-flex items-center gap-1.5 text-[#A5B5AE] hover:text-[#A6FFE0] font-medium"
+                    className="inline-flex items-center gap-1.5 text-[#F5F7F6]/90 hover:text-[#A6FFE0] font-medium transition"
                   >
                     <span>100 — Police Control Room</span>
                   </a>
                   <a
                     href="tel:101"
-                    className="inline-flex items-center gap-1.5 text-[#A5B5AE] hover:text-[#A6FFE0] font-medium"
+                    className="inline-flex items-center gap-1.5 text-[#F5F7F6]/90 hover:text-[#A6FFE0] font-medium transition"
                   >
                     <span>101 — Fire &amp; Rescue</span>
                   </a>
