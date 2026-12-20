@@ -69,9 +69,9 @@ export default function DistrictDetailPage() {
   if (!isValid) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-16 text-center space-y-4">
-        <h1 className="text-2xl font-display font-bold text-[#071B36]">Chennai Area Not Found</h1>
-        <p className="text-sm text-[#64748B]">Only Chennai District and its 10 traffic areas are active in this portal.</p>
-        <Link to="/police/areas" className="inline-block px-4 py-2 rounded-lg bg-[#071B36] text-white text-sm font-semibold">
+        <h1 className="text-2xl font-display font-bold text-[#F5F7F6]">Chennai Area Not Found</h1>
+        <p className="text-sm text-[#A5B5AE]">Only Chennai District and its 10 traffic areas are active in this portal.</p>
+        <Link to="/police/areas" className="inline-block px-4 py-2 rounded-lg bg-[#00C99A] text-[#050B09] text-sm font-bold">
           Browse Chennai Areas
         </Link>
       </div>
@@ -110,29 +110,29 @@ export default function DistrictDetailPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-5">
-        <nav className="text-xs text-[#64748B] flex flex-wrap items-center gap-1.5" aria-label="Breadcrumb">
-          <Link to="/police/dashboard" className="hover:text-[#2563EB] font-medium">Police Dashboard</Link>
+      <div className="bg-[#101C18] rounded-2xl border border-[#263D34] p-6 shadow-lg space-y-5">
+        <nav className="text-xs text-[#A5B5AE] flex flex-wrap items-center gap-1.5" aria-label="Breadcrumb">
+          <Link to="/police/dashboard" className="hover:text-[#A6FFE0] font-medium">Police Dashboard</Link>
           <span>&gt;</span>
-          <Link to="/police/areas" className="hover:text-[#2563EB] font-medium">Chennai Areas</Link>
+          <Link to="/police/areas" className="hover:text-[#A6FFE0] font-medium">Chennai Areas</Link>
           <span>&gt;</span>
-          <span className="font-semibold text-[#071B36]">{displayTitle}</span>
+          <span className="font-semibold text-[#F5F7F6]">{displayTitle}</span>
         </nav>
 
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold">
+              <span className="px-2.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-400/30 text-[11px] font-bold">
                 Academic Demonstration Project — Fictional Data
               </span>
-              <span className="px-2.5 py-0.5 rounded bg-[#eef3fa] text-[#123B70] text-[11px] font-semibold">
+              <span className="px-2.5 py-0.5 rounded bg-[#0B1713] border border-[#263D34] text-[#A6FFE0] text-[11px] font-semibold">
                 {activeArea ? `${activeArea.zone} • ${activeArea.road}` : 'Chennai Metropolitan Area'}
               </span>
             </div>
-            <h1 className="mt-2 text-2xl sm:text-3xl font-display font-extrabold text-[#071B36]">
+            <h1 className="mt-2 text-2xl sm:text-3xl font-display font-extrabold text-[#F5F7F6]">
               {displayTitle}
             </h1>
-            <p className="text-sm text-[#64748B] mt-0.5">
+            <p className="text-sm text-[#A5B5AE] mt-0.5">
               Road Accident Statistics &amp; Safety Overview
             </p>
           </div>
@@ -142,7 +142,7 @@ export default function DistrictDetailPage() {
               type="button"
               onClick={() => toggleFavouriteDistrict(targetId)}
               className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-semibold transition ${
-                isFav ? 'bg-amber-50 border-amber-300 text-amber-800' : 'bg-white border-slate-300 text-[#14213D] hover:bg-slate-50'
+                isFav ? 'bg-amber-500/15 border-amber-400/40 text-amber-300' : 'bg-[#0B1713] border-[#263D34] text-[#F5F7F6] hover:border-[#00C99A]'
               }`}
             >
               <Star className={`w-3.5 h-3.5 ${isFav ? 'fill-current' : ''}`} />
@@ -152,9 +152,9 @@ export default function DistrictDetailPage() {
             <button
               type="button"
               onClick={handleCopyLink}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-[#14213D]"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#263D34] bg-[#0B1713] hover:border-[#00C99A] text-xs font-semibold text-[#F5F7F6]"
             >
-              {copied ? <Check className="w-3.5 h-3.5 text-[#16A34A]" /> : <Share2 className="w-3.5 h-3.5" />}
+              {copied ? <Check className="w-3.5 h-3.5 text-[#00C99A]" /> : <Share2 className="w-3.5 h-3.5 text-[#A6FFE0]" />}
               {copied ? 'Link Copied' : 'Share'}
             </button>
 
@@ -167,7 +167,7 @@ export default function DistrictDetailPage() {
                   dateRange: year === 'ALL' ? '2023–2026' : year,
                 })
               }
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#071B36] hover:bg-[#123B70] text-white text-xs font-semibold"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#00C99A] hover:bg-[#A6FFE0] text-[#050B09] text-xs font-bold transition"
             >
               <Download className="w-3.5 h-3.5" />
               Download Public Report
@@ -175,7 +175,7 @@ export default function DistrictDetailPage() {
 
             <Link
               to="/police/areas"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-[#14213D] hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#263D34] bg-[#0B1713] text-xs font-semibold text-[#F5F7F6] hover:border-[#00C99A]"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               All Chennai Areas
@@ -183,9 +183,9 @@ export default function DistrictDetailPage() {
           </div>
         </div>
 
-        <div className="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+        <div className="pt-4 border-t border-[#263D34] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
           <div>
-            <label className="block text-[11px] font-semibold text-[#64748B] uppercase mb-1">
+            <label className="block text-[11px] font-semibold text-[#A5B5AE] uppercase mb-1">
               Switch Chennai Area
             </label>
             <select
@@ -194,7 +194,7 @@ export default function DistrictDetailPage() {
                 const v = e.target.value;
                 navigate(v === 'chennai' ? '/police/areas/chennai' : `/police/areas/${v}`);
               }}
-              className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white font-semibold text-[#071B36]"
+              className="w-full rounded-lg border border-[#263D34] px-2.5 py-2 text-xs bg-[#0B1713] font-semibold text-[#F5F7F6] focus:border-[#00C99A] outline-none"
             >
               <option value="chennai">All Chennai Areas (Full City)</option>
               {CHENNAI_GENERAL_AREAS.map((a) => (
@@ -206,8 +206,8 @@ export default function DistrictDetailPage() {
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-[#64748B] uppercase mb-1">Year</label>
-            <select value={year} onChange={(e) => setYear(e.target.value)} className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white">
+            <label className="block text-[11px] font-semibold text-[#A5B5AE] uppercase mb-1">Year</label>
+            <select value={year} onChange={(e) => setYear(e.target.value)} className="w-full rounded-lg border border-[#263D34] px-2.5 py-2 text-xs bg-[#0B1713] text-[#F5F7F6] focus:border-[#00C99A] outline-none">
               <option value="ALL">All Years</option>
               <option value="2026">2026</option>
               <option value="2025">2025</option>
@@ -217,8 +217,8 @@ export default function DistrictDetailPage() {
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-[#64748B] uppercase mb-1">Month</label>
-            <select value={month} onChange={(e) => setMonth(e.target.value)} className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white">
+            <label className="block text-[11px] font-semibold text-[#A5B5AE] uppercase mb-1">Month</label>
+            <select value={month} onChange={(e) => setMonth(e.target.value)} className="w-full rounded-lg border border-[#263D34] px-2.5 py-2 text-xs bg-[#0B1713] text-[#F5F7F6] focus:border-[#00C99A] outline-none">
               <option value="ALL">All Months</option>
               {MONTHS.map((m, idx) => (
                 <option key={m} value={String(idx + 1).padStart(2, '0')}>{m}</option>
@@ -227,18 +227,18 @@ export default function DistrictDetailPage() {
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-[#64748B] uppercase mb-1">From Date</label>
-            <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white" />
+            <label className="block text-[11px] font-semibold text-[#A5B5AE] uppercase mb-1">From Date</label>
+            <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="w-full rounded-lg border border-[#263D34] px-2.5 py-2 text-xs bg-[#0B1713] text-[#F5F7F6] focus:border-[#00C99A] outline-none" />
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-[#64748B] uppercase mb-1">To Date</label>
-            <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white" />
+            <label className="block text-[11px] font-semibold text-[#A5B5AE] uppercase mb-1">To Date</label>
+            <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="w-full rounded-lg border border-[#263D34] px-2.5 py-2 text-xs bg-[#0B1713] text-[#F5F7F6] focus:border-[#00C99A] outline-none" />
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-[#64748B] uppercase mb-1">Severity</label>
-            <select value={severity} onChange={(e) => setSeverity(e.target.value)} className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white">
+            <label className="block text-[11px] font-semibold text-[#A5B5AE] uppercase mb-1">Severity</label>
+            <select value={severity} onChange={(e) => setSeverity(e.target.value)} className="w-full rounded-lg border border-[#263D34] px-2.5 py-2 text-xs bg-[#0B1713] text-[#F5F7F6] focus:border-[#00C99A] outline-none">
               <option value="ALL">All Severities</option>
               {SEVERITY_LEVELS.map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
@@ -249,23 +249,23 @@ export default function DistrictDetailPage() {
       {/* 6 KPI CARDS */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
         {[
-          { label: 'Total Accidents', val: totalAcc, icon: Activity, color: 'text-[#2563EB] bg-blue-50' },
-          { label: 'Total Fatalities', val: totalFat, icon: Skull, color: 'text-[#DC2626] bg-red-50' },
-          { label: 'Total Injured', val: totalInj, icon: HeartPulse, color: 'text-[#EA8A15] bg-amber-50' },
-          { label: 'Fatal Accidents', val: fatalAccCount, icon: ShieldAlert, color: 'text-[#DC2626] bg-red-50' },
-          { label: 'Non-Fatal Accidents', val: nonFatalCount, icon: ShieldCheck, color: 'text-[#16A34A] bg-emerald-50' },
-          { label: 'Traffic Stations', val: stationCount, icon: Building2, color: 'text-[#0D9488] bg-teal-50' },
+          { label: 'Total Accidents', val: totalAcc, icon: Activity, color: 'text-[#00C99A] bg-[#0B1713] border border-[#263D34]' },
+          { label: 'Total Fatalities', val: totalFat, icon: Skull, color: 'text-[#F87171] bg-red-500/15 border border-red-500/30' },
+          { label: 'Total Injured', val: totalInj, icon: HeartPulse, color: 'text-[#FBBF24] bg-amber-500/15 border border-amber-500/30' },
+          { label: 'Fatal Accidents', val: fatalAccCount, icon: ShieldAlert, color: 'text-[#F87171] bg-red-500/15 border border-red-500/30' },
+          { label: 'Non-Fatal Accidents', val: nonFatalCount, icon: ShieldCheck, color: 'text-[#00C99A] bg-[#00C99A]/15 border border-[#00C99A]/30' },
+          { label: 'Traffic Stations', val: stationCount, icon: Building2, color: 'text-[#A6FFE0] bg-[#0B1713] border border-[#263D34]' },
         ].map((card) => {
           const Icon = card.icon;
           return (
-            <div key={card.label} className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+            <div key={card.label} className="bg-[#101C18] rounded-2xl border border-[#263D34] p-4 shadow-md">
               <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${card.color}`}>
                 <Icon className="w-4 h-4" />
               </div>
-              <p className="mt-2.5 text-2xl font-display font-extrabold text-[#071B36]">
+              <p className="mt-2.5 text-2xl font-display font-extrabold text-[#F5F7F6]">
                 {card.val.toLocaleString('en-IN')}
               </p>
-              <p className="text-[11px] font-semibold text-[#64748B] mt-0.5">{card.label}</p>
+              <p className="text-[11px] font-semibold text-[#A5B5AE] mt-0.5">{card.label}</p>
             </div>
           );
         })}
@@ -275,22 +275,22 @@ export default function DistrictDetailPage() {
       <DistrictLeafletMap district={mapCenterTarget} records={scopedRecords} />
 
       {/* PUBLISHED RECORDS */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+      <div className="bg-[#101C18] rounded-2xl border border-[#263D34] p-5 shadow-lg space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="font-display font-bold text-lg text-[#071B36]">
+            <h2 className="font-display font-bold text-lg text-[#F5F7F6]">
               Published Accident Records — {displayTitle} ({scopedRecords.length})
             </h2>
-            <p className="text-xs text-[#64748B]">Click any incident to open its sanitized read-only public summary.</p>
+            <p className="text-xs text-[#A5B5AE]">Click any incident to open its sanitized read-only public summary.</p>
           </div>
-          <span className="px-2.5 py-1 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">
+          <span className="px-2.5 py-1 rounded bg-[#00C99A]/15 text-[#A6FFE0] border border-[#00C99A]/30 text-xs font-semibold">
             Published Accident Information
           </span>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 border-b border-slate-200 text-[#64748B] uppercase">
+            <thead className="bg-[#0B1713] border-b border-[#263D34] text-[#A5B5AE] uppercase">
               <tr>
                 <th className="py-3 px-4">Public ID</th>
                 <th className="py-3 px-4">Date &amp; Period</th>
@@ -302,21 +302,21 @@ export default function DistrictDetailPage() {
                 <th className="py-3 px-4 text-right">Details</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#263D34] text-[#F5F7F6]">
               {visibleRows.map((r) => (
-                <tr key={r.publicId} className="hover:bg-slate-50">
-                  <td className="py-3 px-4 font-mono font-bold text-[#071B36] whitespace-nowrap">{r.publicId}</td>
-                  <td className="py-3 px-4 whitespace-nowrap">{r.accidentDate} ({r.timePeriod})</td>
+                <tr key={r.publicId} className="hover:bg-[#0B1713]">
+                  <td className="py-3 px-4 font-mono font-bold text-[#A6FFE0] whitespace-nowrap">{r.publicId}</td>
+                  <td className="py-3 px-4 whitespace-nowrap text-[#A5B5AE]">{r.accidentDate} ({r.timePeriod})</td>
                   <td className="py-3 px-4 font-semibold">{r.generalLocation}</td>
-                  <td className="py-3 px-4">{r.vehicleCategory}</td>
-                  <td className="py-3 px-4">{r.accidentType}</td>
+                  <td className="py-3 px-4 text-[#A5B5AE]">{r.vehicleCategory}</td>
+                  <td className="py-3 px-4 text-[#A5B5AE]">{r.accidentType}</td>
                   <td className="py-3 px-4 whitespace-nowrap">
-                    <span className="text-[#DC2626] font-semibold">{r.fatalityCount} Fatal</span> /{' '}
-                    <span className="text-[#EA8A15] font-semibold">{r.injuredCount} Inj</span>
+                    <span className="text-[#F87171] font-semibold">{r.fatalityCount} Fatal</span> /{' '}
+                    <span className="text-[#FBBF24] font-semibold">{r.injuredCount} Inj</span>
                   </td>
                   <td className="py-3 px-4">{r.severity}</td>
                   <td className="py-3 px-4 text-right">
-                    <Link to={`/police/accidents/${r.id}`} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#eef3fa] text-[#2563EB] font-semibold hover:bg-[#2563EB] hover:text-white transition">
+                    <Link to={`/police/accidents/${r.id}`} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0B1713] border border-[#263D34] text-[#A6FFE0] font-semibold hover:bg-[#00C99A] hover:text-[#050B09] transition">
                       <Eye className="w-3.5 h-3.5" /> View
                     </Link>
                   </td>
@@ -327,11 +327,11 @@ export default function DistrictDetailPage() {
         </div>
 
         {totalPages > 1 && (
-          <div className="flex items-center justify-between text-xs text-[#64748B] pt-2">
+          <div className="flex items-center justify-between text-xs text-[#A5B5AE] pt-2">
             <span>Page {safePage} of {totalPages}</span>
             <div className="flex gap-2">
-              <button type="button" disabled={safePage <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="px-3 py-1 rounded border border-slate-300 disabled:opacity-40">Previous</button>
-              <button type="button" disabled={safePage >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))} className="px-3 py-1 rounded border border-slate-300 disabled:opacity-40">Next</button>
+              <button type="button" disabled={safePage <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="px-3 py-1 rounded border border-[#263D34] bg-[#0B1713] text-[#F5F7F6] disabled:opacity-40">Previous</button>
+              <button type="button" disabled={safePage >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))} className="px-3 py-1 rounded border border-[#263D34] bg-[#0B1713] text-[#F5F7F6] disabled:opacity-40">Next</button>
             </div>
           </div>
         )}

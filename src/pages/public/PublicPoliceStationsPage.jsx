@@ -14,19 +14,19 @@ export default function PublicPoliceStationsPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-50 text-[#0D9488] text-[11px] font-bold uppercase tracking-wider border border-teal-200/70">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#101C18] text-[#00C99A] text-[11px] font-bold uppercase tracking-wider border border-[#263D34]">
             <ShieldCheck className="w-3.5 h-3.5" />
             Verified Jurisdiction &amp; Contacts
           </span>
-          <h1 className="mt-2 text-2xl sm:text-3xl font-display font-extrabold text-[#071B36]">
+          <h1 className="mt-2 text-2xl sm:text-3xl font-display font-extrabold text-[#F5F7F6]">
             Police Station Details — Chennai Areas
           </h1>
-          <p className="text-sm text-[#64748B] mt-1">
+          <p className="text-sm text-[#A5B5AE] mt-1">
             Tap any Chennai area card to rotate 180&deg; and reveal the Corporation Ward Number, Police Station Name, Police Zone, Official Contact Number, and Address.
           </p>
         </div>
 
-        <span className="px-3 py-1.5 rounded-full bg-[#eef3fa] text-[#123B70] border border-slate-200 text-xs font-semibold">
+        <span className="px-3 py-1.5 rounded-full bg-[#101C18] text-[#A6FFE0] border border-[#263D34] text-xs font-semibold">
           Greater Chennai &amp; Metro Police Units
         </span>
       </div>
@@ -41,40 +41,40 @@ export default function PublicPoliceStationsPage() {
             frontTitle={area.label}
             backContent={
               <>
-                <div className="flex items-center justify-between border-b border-white/15 pb-1.5">
-                  <span className="font-display font-bold text-sm text-white truncate">
+                <div className="flex items-center justify-between border-b border-[#263D34] pb-1.5">
+                  <span className="font-display font-bold text-sm text-[#F5F7F6] truncate">
                     {area.label}
                   </span>
-                  <span className="px-2 py-0.5 rounded bg-white/15 text-[10px] font-bold text-teal-200 shrink-0">
+                  <span className="px-2 py-0.5 rounded bg-[#00C99A]/15 border border-[#00C99A]/35 text-[10px] font-bold text-[#A6FFE0] shrink-0">
                     {area.wardNumber}
                   </span>
                 </div>
 
                 <div className="space-y-1.5 text-[11px] my-auto py-1.5 leading-snug">
                   <div>
-                    <span className="text-slate-300 text-[10px] uppercase block">Police Station</span>
-                    <p className="font-semibold text-white line-clamp-2">{area.policeStationName}</p>
+                    <span className="text-[#A5B5AE] text-[10px] uppercase block">Police Station</span>
+                    <p className="font-semibold text-[#F5F7F6] line-clamp-2">{area.policeStationName}</p>
                   </div>
                   <div>
-                    <span className="text-slate-300 text-[10px] uppercase block">Police Zone</span>
-                    <p className="text-teal-200 font-medium truncate">{area.policeZone}</p>
+                    <span className="text-[#A5B5AE] text-[10px] uppercase block">Police Zone</span>
+                    <p className="text-[#00C99A] font-medium truncate">{area.policeZone}</p>
                   </div>
                   <div>
-                    <span className="text-slate-300 text-[10px] uppercase block">Address</span>
-                    <p className="text-slate-200 line-clamp-2">{area.address}</p>
+                    <span className="text-[#A5B5AE] text-[10px] uppercase block">Address</span>
+                    <p className="text-[#A5B5AE] line-clamp-2">{area.address}</p>
                   </div>
                 </div>
 
-                <div className="pt-1.5 border-t border-white/15 flex items-center justify-between gap-2 text-[11px]">
+                <div className="pt-1.5 border-t border-[#263D34] flex items-center justify-between gap-2 text-[11px]">
                   <a
                     href={area.telHref}
                     onClick={(e) => e.stopPropagation()}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold transition"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#050B09]/80 border border-[#263D34] hover:border-[#00C99A] text-[#A6FFE0] font-semibold transition"
                   >
-                    <Phone className="w-3 h-3 text-teal-300" />
+                    <Phone className="w-3 h-3 text-[#00C99A]" />
                     {area.contactNumber}
                   </a>
-                  <span className="text-[10px] text-teal-200 font-semibold">Flip &crarr;</span>
+                  <span className="text-[10px] text-[#A6FFE0] font-semibold">Flip &crarr;</span>
                 </div>
               </>
             }

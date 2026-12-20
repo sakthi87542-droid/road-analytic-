@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { motion } from 'framer-motion';
 import {
   ArcElement,
   BarElement,
@@ -33,18 +34,24 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 
 export function ChartPanelCard({ title, subtitle, badge = 'Fictional Data', children }) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col">
+    <motion.div
+      initial={{ opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.35 }}
+      className="bg-[#101C18]/95 backdrop-blur-md rounded-2xl border border-[#263D34] hover:border-[#00C99A]/45 transition-colors p-5 shadow-lg flex flex-col"
+    >
       <div className="flex items-start justify-between gap-2 mb-4">
         <div>
-          <h3 className="font-display font-bold text-sm sm:text-base text-[#071B36]">{title}</h3>
-          {subtitle && <p className="text-xs text-[#64748B] mt-0.5">{subtitle}</p>}
+          <h3 className="font-display font-bold text-sm sm:text-base text-[#F5F7F6]">{title}</h3>
+          {subtitle && <p className="text-xs text-[#A5B5AE] mt-0.5">{subtitle}</p>}
         </div>
-        <span className="px-2 py-0.5 rounded bg-slate-100 text-[#64748B] text-[10px] font-semibold shrink-0">
+        <span className="px-2 py-0.5 rounded bg-[#0B1713] border border-[#263D34] text-[#A6FFE0] text-[10px] font-semibold shrink-0">
           {badge}
         </span>
       </div>
       <div className="relative h-64 w-full">{children}</div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -141,7 +148,45 @@ const baseOpts = {
   responsive: true,
   maintainAspectRatio: false,
   plugins: {
-    legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+    legend: {
+      position: 'bottom',
+      labels: { boxWidth: 12, font: { size: 11 }, color: '#A5B5AE' },
+    },
+    tooltip: {
+      backgroundColor: '#101C18',
+      titleColor: '#F5F7F6',
+      bodyColor: '#A6FFE0',
+      borderColor: '#263D34',
+      borderWidth: 1,
+    },
+  },
+  scales: {
+    x: {
+      ticks: { color: '#A5B5AE', font: { size: 10 } },
+      grid: { color: 'rgba(38, 61, 52, 0.45)' },
+    },
+    y: {
+      ticks: { color: '#A5B5AE', font: { size: 10 } },
+      grid: { color: 'rgba(38, 61, 52, 0.45)' },
+    },
+  },
+};
+
+const doughnutOpts = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: {
+    legend: {
+      position: 'bottom',
+      labels: { boxWidth: 12, font: { size: 11 }, color: '#A5B5AE' },
+    },
+    tooltip: {
+      backgroundColor: '#101C18',
+      titleColor: '#F5F7F6',
+      bodyColor: '#A6FFE0',
+      borderColor: '#263D34',
+      borderWidth: 1,
+    },
   },
 };
 
@@ -159,8 +204,9 @@ export function StateAnalyticsPreviewGrid({ records }) {
               {
                 label: 'Accidents',
                 data: a.monthlyAcc,
-                borderColor: '#071B36',
-                backgroundColor: 'rgba(37, 99, 235, 0.12)',
+                borderColor: '#00C99A',
+                pointBackgroundColor: '#A6FFE0',
+                backgroundColor: 'rgba(0, 201, 154, 0.16)',
                 fill: true,
                 tension: 0.35,
               },
@@ -178,7 +224,8 @@ export function StateAnalyticsPreviewGrid({ records }) {
               {
                 label: 'Accidents',
                 data: a.locEntries.map(([, v]) => v),
-                backgroundColor: '#123B70',
+                backgroundColor: '#00C99A',
+                hoverBackgroundColor: '#A6FFE0',
                 borderRadius: 4,
               },
             ],
@@ -188,15 +235,15 @@ export function StateAnalyticsPreviewGrid({ records }) {
 
       <ChartPanelCard title="Vehicle Category Distribution" subtitle="Vehicles involved in published cases">
         <Doughnut
-          options={baseOpts}
+          options={doughnutOpts}
           data={{
             labels: a.vehicleEntries.map(([k]) => k),
             datasets: [
               {
                 data: a.vehicleEntries.map(([, v]) => v),
-                backgroundColor: ['#071B36', '#2563EB', '#0D9488', '#EA8A15', '#DC2626', '#6366F1', '#16A34A', '#64748B'],
+                backgroundColor: ['#00C99A', '#A6FFE0', '#059669', '#2DD4BF', '#FBBF24', '#F87171', '#10B981', '#64748B'],
                 borderWidth: 1.5,
-                borderColor: '#FFFFFF',
+                borderColor: '#101C18',
               },
             ],
           }}
@@ -209,8 +256,8 @@ export function StateAnalyticsPreviewGrid({ records }) {
           data={{
             labels: MONTHS,
             datasets: [
-              { label: 'Injured', data: a.monthlyInj, backgroundColor: '#EA8A15', borderRadius: 4 },
-              { label: 'Fatalities', data: a.monthlyFat, backgroundColor: '#DC2626', borderRadius: 4 },
+              { label: 'Injured', data: a.monthlyInj, backgroundColor: '#FBBF24', borderRadius: 4 },
+              { label: 'Fatalities', data: a.monthlyFat, backgroundColor: '#F87171', borderRadius: 4 },
             ],
           }}
         />
@@ -225,7 +272,7 @@ export function StateAnalyticsPreviewGrid({ records }) {
               {
                 label: 'Accidents',
                 data: Array.from(a.periodMap.values()),
-                backgroundColor: ['#2563EB', '#0D9488', '#EA8A15', '#071B36'],
+                backgroundColor: ['#A6FFE0', '#00C99A', '#2DD4BF', '#059669'],
                 borderRadius: 6,
               },
             ],
@@ -235,15 +282,15 @@ export function StateAnalyticsPreviewGrid({ records }) {
 
       <ChartPanelCard title="Accident Severity Distribution" subtitle="Fatal vs injury severity breakdown">
         <Doughnut
-          options={baseOpts}
+          options={doughnutOpts}
           data={{
             labels: Array.from(a.sevMap.keys()),
             datasets: [
               {
                 data: Array.from(a.sevMap.values()),
-                backgroundColor: ['#DC2626', '#EA8A15', '#2563EB', '#16A34A'],
+                backgroundColor: ['#F87171', '#FBBF24', '#00C99A', '#A6FFE0'],
                 borderWidth: 1.5,
-                borderColor: '#FFFFFF',
+                borderColor: '#101C18',
               },
             ],
           }}

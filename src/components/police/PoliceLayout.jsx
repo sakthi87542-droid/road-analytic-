@@ -41,7 +41,7 @@ export function ProtectedPoliceRoute({ allowedRoles }) {
   const { user, loading } = useAuth();
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#071B36] flex items-center justify-center text-white text-sm">
+      <div className="min-h-screen bg-[#050B09] flex items-center justify-center text-[#A6FFE0] text-sm">
         Verifying officer session...
       </div>
     );
@@ -144,22 +144,22 @@ export default function PoliceLayout() {
 
   const sidebarContent = (isMobile = false) => (
     <div
-      className={`flex flex-col h-full bg-[#071B36] text-white border-r border-white/10 transition-all duration-200 ${
+      className={`flex flex-col h-full bg-[#0B1713] text-[#F5F7F6] border-r border-[#263D34] transition-all duration-200 ${
         !isMobile && collapsed ? 'w-16' : 'w-64'
       }`}
     >
-      <div className="h-16 px-4 border-b border-white/10 flex items-center justify-between gap-2">
+      <div className="h-16 px-4 border-b border-[#263D34] flex items-center justify-between gap-2">
         <Link to="/police/dashboard" className="flex items-center gap-2.5 min-w-0">
           <BrandLogo className="w-8 h-8 shrink-0" dark />
           {(isMobile || !collapsed) && (
             <div className="min-w-0">
-              <p className="font-display font-bold text-sm truncate">Police Portal</p>
-              <p className="text-[10px] text-teal-300 truncate">TN Road Safety</p>
+              <p className="font-display font-bold text-sm truncate text-[#F5F7F6]">Police Portal</p>
+              <p className="text-[10px] text-[#00C99A] truncate">Chennai Road Safety</p>
             </div>
           )}
         </Link>
         {isMobile && (
-          <button type="button" onClick={() => setMobileOpen(false)} className="p-1 text-slate-300">
+          <button type="button" onClick={() => setMobileOpen(false)} className="p-1 text-[#A5B5AE] hover:text-[#F5F7F6]">
             <X className="w-5 h-5" />
           </button>
         )}
@@ -175,8 +175,8 @@ export default function PoliceLayout() {
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition ${
                   isActive
-                    ? 'bg-[#2563EB] text-white shadow-xs'
-                    : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                    ? 'bg-[#00C99A]/15 text-[#A6FFE0] border border-[#00C99A]/35 shadow-[0_0_16px_-6px_rgba(0,201,154,0.45)]'
+                    : 'text-[#A5B5AE] hover:bg-[#101C18] hover:text-[#F5F7F6] border border-transparent'
                 }`
               }
               title={item.label}
@@ -188,10 +188,10 @@ export default function PoliceLayout() {
         })}
       </nav>
 
-      <div className="p-3 border-t border-white/10 space-y-1.5">
+      <div className="p-3 border-t border-[#263D34] space-y-1.5">
         <Link
           to="/"
-          className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-slate-300 hover:bg-white/10 hover:text-white"
+          className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-[#A5B5AE] hover:bg-[#101C18] hover:text-[#A6FFE0] transition"
         >
           <MapPin className="w-4 h-4 shrink-0" />
           {(isMobile || !collapsed) && <span>Public Website</span>}
@@ -202,7 +202,7 @@ export default function PoliceLayout() {
             await logout();
             navigate('/police/login');
           }}
-          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-red-300 hover:bg-red-500/20"
+          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-red-300 hover:bg-red-500/15 transition"
         >
           <LogOut className="w-4 h-4 shrink-0" />
           {(isMobile || !collapsed) && <span>Logout</span>}
@@ -215,14 +215,14 @@ export default function PoliceLayout() {
     <PoliceDataContext.Provider
       value={{ records, auditLogs, notifications, loading, error, globalSearch, syncAllData }}
     >
-      <div className="min-h-screen flex bg-[#F4F7FB] text-[#14213D]">
+      <div className="min-h-screen flex bg-[#050B09] text-[#F5F7F6]">
         {/* Desktop Sidebar */}
         <aside className="hidden lg:block shrink-0">{sidebarContent(false)}</aside>
 
         {/* Mobile Drawer */}
         {mobileOpen && (
           <div className="fixed inset-0 z-50 lg:hidden flex">
-            <div className="fixed inset-0 bg-slate-950/60" onClick={() => setMobileOpen(false)} />
+            <div className="fixed inset-0 bg-black/70 backdrop-blur-xs" onClick={() => setMobileOpen(false)} />
             <div className="relative z-10 h-full">{sidebarContent(true)}</div>
           </div>
         )}
@@ -230,12 +230,12 @@ export default function PoliceLayout() {
         {/* Right Main Column */}
         <div className="flex-1 flex flex-col min-w-0">
           {/* Top Header */}
-          <header className="sticky top-0 z-30 bg-white border-b border-slate-200 px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          <header className="sticky top-0 z-30 bg-[#0B1713]/95 backdrop-blur-md border-b border-[#263D34] px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
-                className="lg:hidden p-2 rounded-lg border border-slate-200 text-[#14213D]"
+                className="lg:hidden p-2 rounded-lg border border-[#263D34] bg-[#101C18] text-[#F5F7F6]"
                 aria-label="Open menu"
               >
                 <Menu className="w-4 h-4" />
@@ -243,13 +243,13 @@ export default function PoliceLayout() {
               <button
                 type="button"
                 onClick={() => setCollapsed((c) => !c)}
-                className="hidden lg:inline-flex p-2 rounded-lg border border-slate-200 text-[#14213D] hover:bg-slate-50"
+                className="hidden lg:inline-flex p-2 rounded-lg border border-[#263D34] bg-[#101C18] text-[#F5F7F6] hover:border-[#00C99A]"
                 aria-label="Collapse sidebar"
               >
                 {collapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
               </button>
 
-              <h1 className="font-display font-bold text-sm sm:text-base text-[#071B36] truncate">
+              <h1 className="font-display font-bold text-sm sm:text-base text-[#F5F7F6] truncate">
                 {activeTitle}
               </h1>
             </div>
@@ -257,7 +257,7 @@ export default function PoliceLayout() {
             {/* Search Bar */}
             <div className="hidden md:block flex-1 max-w-xs">
               <div className="relative">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-[#A5B5AE] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={globalSearch}
@@ -268,21 +268,21 @@ export default function PoliceLayout() {
                     }
                   }}
                   placeholder="Search Accident ID or road..."
-                  className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-[#F4F7FB] focus:bg-white focus:border-[#2563EB] outline-none"
+                  className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-[#263D34] bg-[#101C18] text-[#F5F7F6] placeholder-[#A5B5AE]/70 focus:border-[#00C99A] outline-none"
                 />
               </div>
             </div>
 
             {/* Right Scope Badges + Notifications + Profile */}
             <div className="flex items-center gap-2">
-              <span className="hidden xl:inline-flex px-2.5 py-1 rounded-md bg-[#eef3fa] text-[#123B70] text-[11px] font-semibold">
+              <span className="hidden xl:inline-flex px-2.5 py-1 rounded-md bg-[#101C18] border border-[#263D34] text-[#A6FFE0] text-[11px] font-semibold">
                 {districtBadge}
               </span>
-              <span className="hidden 2xl:inline-flex px-2.5 py-1 rounded-md bg-slate-100 text-[#64748B] text-[11px] font-medium max-w-[180px] truncate">
+              <span className="hidden 2xl:inline-flex px-2.5 py-1 rounded-md bg-[#101C18] border border-[#263D34] text-[#A5B5AE] text-[11px] font-medium max-w-[180px] truncate">
                 {unitBadge}
               </span>
               {user.isDemoAccount && (
-                <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-bold uppercase">
+                <span className="px-2 py-0.5 rounded bg-[#00C99A]/15 text-[#A6FFE0] border border-[#00C99A]/35 text-[10px] font-bold uppercase">
                   DEMO ACCOUNT
                 </span>
               )}
@@ -292,10 +292,10 @@ export default function PoliceLayout() {
                 <button
                   type="button"
                   onClick={() => setNotifOpen((o) => !o)}
-                  className="relative p-2 rounded-lg border border-slate-200 hover:bg-slate-50"
+                  className="relative p-2 rounded-lg border border-[#263D34] bg-[#101C18] hover:border-[#00C99A]"
                   aria-label="Police Notification Centre"
                 >
-                  <Bell className="w-4 h-4 text-[#14213D]" />
+                  <Bell className="w-4 h-4 text-[#F5F7F6]" />
                   {notifications.length > 0 && (
                     <span className="absolute -top-1 -right-1 h-4 min-w-[16px] px-1 rounded-full bg-[#DC2626] text-white text-[10px] font-bold flex items-center justify-center">
                       {notifications.length}
@@ -304,13 +304,13 @@ export default function PoliceLayout() {
                 </button>
 
                 {notifOpen && (
-                  <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-2xl border border-slate-200 p-3 z-50">
-                    <p className="text-xs font-bold uppercase text-[#071B36] pb-2 mb-2 border-b">
+                  <div className="absolute right-0 mt-2 w-80 bg-[#101C18] rounded-2xl shadow-2xl border border-[#263D34] p-3 z-50">
+                    <p className="text-xs font-bold uppercase text-[#A6FFE0] pb-2 mb-2 border-b border-[#263D34]">
                       Police Notification Centre
                     </p>
                     <div className="space-y-2 max-h-64 overflow-y-auto">
                       {notifications.length === 0 ? (
-                        <p className="text-xs text-[#64748B] py-4 text-center">No pending notifications.</p>
+                        <p className="text-xs text-[#A5B5AE] py-4 text-center">No pending notifications.</p>
                       ) : (
                         notifications.map((n) => (
                           <button
@@ -320,13 +320,13 @@ export default function PoliceLayout() {
                               setNotifOpen(false);
                               navigate(n.accidentRecordId ? `/police/accidents/${n.accidentRecordId}` : '/police/approvals');
                             }}
-                            className="w-full text-left p-2.5 rounded-xl bg-[#F4F7FB] hover:bg-[#eef3fa] text-xs"
+                            className="w-full text-left p-2.5 rounded-xl bg-[#0B1713] border border-[#263D34] hover:border-[#00C99A] text-xs transition"
                           >
-                            <p className="font-bold text-[#071B36] flex items-center gap-1">
-                              <CheckCircle2 className="w-3.5 h-3.5 text-[#2563EB]" />
+                            <p className="font-bold text-[#F5F7F6] flex items-center gap-1">
+                              <CheckCircle2 className="w-3.5 h-3.5 text-[#00C99A]" />
                               {n.title}
                             </p>
-                            <p className="text-[11px] text-[#64748B] mt-0.5">{n.message}</p>
+                            <p className="text-[11px] text-[#A5B5AE] mt-0.5">{n.message}</p>
                           </button>
                         ))
                       )}
@@ -335,9 +335,9 @@ export default function PoliceLayout() {
                 )}
               </div>
 
-              <div className="hidden sm:block text-right leading-tight pl-2 border-l border-slate-200">
-                <p className="text-xs font-bold text-[#071B36]">{user.fullName}</p>
-                <p className="text-[10px] font-semibold text-[#0D9488]">{ROLE_LABELS[user.role]}</p>
+              <div className="hidden sm:block text-right leading-tight pl-2 border-l border-[#263D34]">
+                <p className="text-xs font-bold text-[#F5F7F6]">{user.fullName}</p>
+                <p className="text-[10px] font-semibold text-[#00C99A]">{ROLE_LABELS[user.role]}</p>
               </div>
             </div>
           </header>
@@ -345,7 +345,7 @@ export default function PoliceLayout() {
           {/* Main Content Outlet */}
           <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
             {error && (
-              <div className="mb-4 rounded-xl bg-red-50 border border-red-200 p-4 text-sm text-[#DC2626]">
+              <div className="mb-4 rounded-xl bg-red-500/15 border border-red-500/40 p-4 text-sm text-red-200">
                 {error}
               </div>
             )}

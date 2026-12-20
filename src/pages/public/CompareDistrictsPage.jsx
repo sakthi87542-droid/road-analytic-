@@ -4,7 +4,7 @@ import { CHENNAI_GENERAL_AREAS } from '../../data/tamilNaduHierarchy';
 import { usePublicData } from '../../context/PublicDataContext';
 import { useLanguage } from '../../context/LanguageContext';
 
-const COLORS = ['#071B36', '#2563EB', '#0D9488'];
+const COLORS = ['#00C99A', '#A6FFE0', '#2DD4BF'];
 
 export default function CompareDistrictsPage() {
   const { records } = usePublicData();
@@ -64,33 +64,33 @@ export default function CompareDistrictsPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-display font-bold text-[#071B36] flex items-center gap-2">
-          <Scale className="w-6 h-6 text-[#2563EB]" />
+        <h1 className="text-2xl sm:text-3xl font-display font-bold text-[#F5F7F6] flex items-center gap-2">
+          <Scale className="w-6 h-6 text-[#00C99A]" />
           Compare Chennai Areas &amp; Corridors
         </h1>
-        <p className="text-sm text-[#64748B] mt-1">
+        <p className="text-sm text-[#A5B5AE] mt-1">
           Select two or three Chennai areas to compare published accident counts, fatalities, injuries, and monthly trends.
         </p>
       </div>
 
-      <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-xs sm:text-sm text-[#14213D] flex items-start gap-3">
-        <Info className="w-5 h-5 text-[#2563EB] shrink-0 mt-0.5" />
+      <div className="bg-[#101C18] border border-[#263D34] rounded-2xl p-4 text-xs sm:text-sm text-[#A5B5AE] flex items-start gap-3">
+        <Info className="w-5 h-5 text-[#00C99A] shrink-0 mt-0.5" />
         <p>
-          <strong>Analytical Context:</strong> Lower raw incident counts in an area do <strong>not automatically mean it is safer</strong>.
+          <strong className="text-[#F5F7F6]">Analytical Context:</strong> Lower raw incident counts in an area do <strong className="text-[#A6FFE0]">not automatically mean it is safer</strong>.
           Junctions along National Highways (like Guindy Kathipara) or commercial hubs (T Nagar) carry higher vehicle volume and transit exposure.
         </p>
       </div>
 
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="bg-[#101C18] rounded-2xl border border-[#263D34] p-5 shadow-lg grid grid-cols-1 md:grid-cols-3 gap-4">
         {[0, 1, 2].map((slot) => (
           <div key={slot}>
-            <label className="block text-xs font-bold uppercase text-[#64748B] mb-1.5">
+            <label className="block text-xs font-bold uppercase text-[#A5B5AE] mb-1.5">
               Chennai Area {slot + 1} {slot === 2 ? '(Optional)' : ''}
             </label>
             <select
               value={selectedAreas[slot] || ''}
               onChange={(e) => updateSlot(slot, e.target.value)}
-              className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white font-semibold text-[#071B36]"
+              className="w-full rounded-xl border border-[#263D34] px-3 py-2.5 text-sm bg-[#0B1713] font-semibold text-[#F5F7F6] focus:border-[#00C99A] outline-none"
             >
               {slot === 2 && <option value="">None (Compare 2 Areas)</option>}
               {CHENNAI_GENERAL_AREAS.map((a) => (
@@ -105,53 +105,53 @@ export default function CompareDistrictsPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {summaries.map((s) => (
-          <div key={s.name} className="bg-white rounded-2xl border-t-4 border border-slate-200 p-5 shadow-xs space-y-3" style={{ borderTopColor: s.color }}>
+          <div key={s.name} className="bg-[#101C18] rounded-2xl border-t-4 border border-[#263D34] p-5 shadow-lg space-y-3" style={{ borderTopColor: s.color }}>
             <div>
-              <h2 className="font-display font-bold text-xl text-[#071B36]">{s.name}</h2>
-              <p className="text-xs text-[#64748B]">{s.zone}</p>
+              <h2 className="font-display font-bold text-xl text-[#F5F7F6]">{s.name}</h2>
+              <p className="text-xs text-[#A5B5AE]">{s.zone}</p>
             </div>
             <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="bg-[#F4F7FB] rounded-xl p-3">
-                <span className="text-[#64748B] block">Total Accidents</span>
-                <span className="text-xl font-extrabold text-[#071B36]">{s.total.toLocaleString('en-IN')}</span>
+              <div className="bg-[#0B1713] border border-[#263D34] rounded-xl p-3">
+                <span className="text-[#A5B5AE] block">Total Accidents</span>
+                <span className="text-xl font-extrabold text-[#00C99A]">{s.total.toLocaleString('en-IN')}</span>
               </div>
-              <div className="bg-red-50 rounded-xl p-3">
-                <span className="text-[#64748B] block">Total Fatalities</span>
-                <span className="text-xl font-extrabold text-[#DC2626]">{s.fatalities.toLocaleString('en-IN')}</span>
+              <div className="bg-red-500/15 border border-red-500/30 rounded-xl p-3">
+                <span className="text-[#A5B5AE] block">Total Fatalities</span>
+                <span className="text-xl font-extrabold text-[#F87171]">{s.fatalities.toLocaleString('en-IN')}</span>
               </div>
-              <div className="bg-amber-50 rounded-xl p-3">
-                <span className="text-[#64748B] block">Total Injuries</span>
-                <span className="text-xl font-extrabold text-[#EA8A15]">{s.injured.toLocaleString('en-IN')}</span>
+              <div className="bg-amber-500/15 border border-amber-500/30 rounded-xl p-3">
+                <span className="text-[#A5B5AE] block">Total Injuries</span>
+                <span className="text-xl font-extrabold text-[#FBBF24]">{s.injured.toLocaleString('en-IN')}</span>
               </div>
-              <div className="bg-slate-50 rounded-xl p-3">
-                <span className="text-[#64748B] block">Fatal Accident %</span>
-                <span className="text-xl font-extrabold text-[#14213D]">{s.fatalPct}%</span>
+              <div className="bg-[#0B1713] border border-[#263D34] rounded-xl p-3">
+                <span className="text-[#A5B5AE] block">Fatal Accident %</span>
+                <span className="text-xl font-extrabold text-[#F5F7F6]">{s.fatalPct}%</span>
               </div>
             </div>
           </div>
         ))}
       </div>
 
-      <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-xs">
+      <div className="bg-[#101C18] rounded-2xl border border-[#263D34] overflow-x-auto shadow-lg">
         <table className="w-full text-left text-xs sm:text-sm">
-          <thead className="bg-slate-50 border-b border-slate-200 text-[#64748B] uppercase text-xs">
+          <thead className="bg-[#0B1713] border-b border-[#263D34] text-[#A5B5AE] uppercase text-xs">
             <tr>
               <th className="py-3 px-4">Metric</th>
-              {summaries.map((s) => <th key={s.name} className="py-3 px-4 font-bold text-[#071B36]">{s.name}</th>)}
+              {summaries.map((s) => <th key={s.name} className="py-3 px-4 font-bold text-[#A6FFE0]">{s.name}</th>)}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-[#263D34] text-[#F5F7F6]">
             <tr>
               <td className="py-3 px-4 font-semibold">Published Accidents</td>
-              {summaries.map((s) => <td key={s.name} className="py-3 px-4 font-bold">{s.total}</td>)}
+              {summaries.map((s) => <td key={s.name} className="py-3 px-4 font-bold text-[#00C99A]">{s.total}</td>)}
             </tr>
             <tr>
               <td className="py-3 px-4 font-semibold">Total Fatalities</td>
-              {summaries.map((s) => <td key={s.name} className="py-3 px-4 text-[#DC2626] font-semibold">{s.fatalities}</td>)}
+              {summaries.map((s) => <td key={s.name} className="py-3 px-4 text-[#F87171] font-semibold">{s.fatalities}</td>)}
             </tr>
             <tr>
               <td className="py-3 px-4 font-semibold">Total Injured Persons</td>
-              {summaries.map((s) => <td key={s.name} className="py-3 px-4 text-[#EA8A15] font-semibold">{s.injured}</td>)}
+              {summaries.map((s) => <td key={s.name} className="py-3 px-4 text-[#FBBF24] font-semibold">{s.injured}</td>)}
             </tr>
             <tr>
               <td className="py-3 px-4 font-semibold">Fatal Accident Share (%)</td>
@@ -164,7 +164,7 @@ export default function CompareDistrictsPage() {
             <tr>
               <td className="py-3 px-4 font-semibold">Year-on-Year Change (2026 vs 2025)</td>
               {summaries.map((s) => (
-                <td key={s.name} className={`py-3 px-4 font-semibold ${s.yoy > 0 ? 'text-[#DC2626]' : 'text-[#16A34A]'}`}>
+                <td key={s.name} className={`py-3 px-4 font-semibold ${s.yoy > 0 ? 'text-[#F87171]' : 'text-[#00C99A]'}`}>
                   {s.yoy > 0 ? `+${s.yoy}%` : `${s.yoy}%`}
                 </td>
               ))}

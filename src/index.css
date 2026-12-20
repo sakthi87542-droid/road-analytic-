@@ -11,8 +11,8 @@
 
   body {
     font-family: 'Inter', 'Noto Sans Tamil', system-ui, -apple-system, sans-serif;
-    background-color: #F4F7FB;
-    color: #14213D;
+    background-color: #050B09;
+    color: #F5F7F6;
     overflow-x: hidden;
   }
 
@@ -21,7 +21,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid #2563EB;
+    outline: 2px solid #00C99A;
     outline-offset: 2px;
   }
 }
@@ -32,13 +32,12 @@ html.a11y-large-text {
 }
 
 html.a11y-high-contrast body {
-  background-color: #ffffff;
-  color: #000000;
+  background-color: #020504;
+  color: #FFFFFF;
 }
 
-html.a11y-high-contrast .text-slate-500,
 html.a11y-high-contrast .text-muted {
-  color: #1e293b !important;
+  color: #D8E6E0 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -63,26 +62,58 @@ html.a11y-high-contrast .text-muted {
   }
 }
 
-/* Sleek scrollbars */
+/* Sleek dark emerald scrollbars */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: #050B09;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #263D34;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #00C99A;
 }
 
-/* Ensure Leaflet map stays cleanly inside stacking context */
+/* Ensure Leaflet map stays cleanly inside stacking context & dark theme popups */
 .leaflet-container {
   font-family: 'Inter', 'Noto Sans Tamil', sans-serif;
+  background: #0B1713;
   z-index: 1;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip,
+.leaflet-tooltip {
+  background: #101C18 !important;
+  color: #F5F7F6 !important;
+  border: 1px solid #263D34 !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55) !important;
+}
+
+.leaflet-tooltip-top::before {
+  border-top-color: #263D34 !important;
+}
+.leaflet-tooltip-bottom::before {
+  border-bottom-color: #263D34 !important;
+}
+
+.leaflet-control-zoom a {
+  background-color: #101C18 !important;
+  color: #F5F7F6 !important;
+  border-color: #263D34 !important;
+}
+.leaflet-control-zoom a:hover {
+  background-color: #0B1713 !important;
+  color: #A6FFE0 !important;
+}
+
+/* Emerald glow utility */
+.emerald-glow {
+  box-shadow: 0 0 32px -12px rgba(0, 201, 154, 0.32);
 }
 
 /* Continuous running emergency & road safety ticker */

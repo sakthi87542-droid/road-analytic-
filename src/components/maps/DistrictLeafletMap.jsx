@@ -114,15 +114,15 @@ export default function DistrictLeafletMap({ district, records, showHighTrafficD
   );
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+    <div className="bg-[#101C18] rounded-2xl border border-[#263D34] p-5 shadow-lg space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="font-display font-bold text-base text-[#071B36] flex items-center gap-2">
-            <Navigation className="w-4 h-4 text-[#DC2626]" />
+          <h3 className="font-display font-bold text-base text-[#F5F7F6] flex items-center gap-2">
+            <Navigation className="w-4 h-4 text-[#00C99A]" />
             {district.name} High-Traffic Corridors &amp; Area Incident Map
           </h3>
-          <p className="text-xs text-[#64748B] flex items-center gap-1.5 mt-0.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#0D9488]" />
+          <p className="text-xs text-[#A5B5AE] flex items-center gap-1.5 mt-0.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#00C99A]" />
             Shows major traffic bottlenecks, incident clusters, and direct Area View navigation (demo data)
           </p>
         </div>
@@ -134,7 +134,7 @@ export default function DistrictLeafletMap({ district, records, showHighTrafficD
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
               onlyHighTraffic
                 ? 'bg-[#DC2626] text-white border-[#DC2626]'
-                : 'bg-white text-[#14213D] border-slate-300 hover:bg-slate-50'
+                : 'bg-[#0B1713] text-[#F5F7F6] border-[#263D34] hover:border-[#00C99A]'
             }`}
           >
             <AlertTriangle className="w-3.5 h-3.5" />
@@ -146,8 +146,8 @@ export default function DistrictLeafletMap({ district, records, showHighTrafficD
             onClick={() => setShowHeatmapStyle((s) => !s)}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
               showHeatmapStyle
-                ? 'bg-[#071B36] text-white border-[#071B36]'
-                : 'bg-white text-[#14213D] border-slate-300 hover:bg-slate-50'
+                ? 'bg-[#00C99A] text-[#050B09] border-[#00C99A]'
+                : 'bg-[#0B1713] text-[#F5F7F6] border-[#263D34] hover:border-[#00C99A]'
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
@@ -156,7 +156,7 @@ export default function DistrictLeafletMap({ district, records, showHighTrafficD
         </div>
       </div>
 
-      <div className="h-[380px] w-full rounded-xl overflow-hidden border border-slate-200">
+      <div className="h-[380px] w-full rounded-xl overflow-hidden border border-[#263D34]">
         <MapContainer
           key={`${district.id}-${onlyHighTraffic ? 'ht' : 'all'}`}
           center={[13.045, 80.245]}
@@ -212,42 +212,42 @@ export default function DistrictLeafletMap({ district, records, showHighTrafficD
                   <span className="font-semibold">{area.name}</span> &bull; {area.trafficTier} ({area.total} acc.)
                 </Tooltip>
                 <Popup>
-                  <div className="text-xs space-y-1.5 min-w-[205px]">
+                  <div className="text-xs space-y-1.5 min-w-[205px] text-[#F5F7F6]">
                     <div className="flex items-start justify-between gap-2">
-                      <p className="font-bold text-[#071B36] text-sm">{area.name}</p>
+                      <p className="font-bold text-[#A6FFE0] text-sm">{area.name}</p>
                       <span
                         className={`px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${
                           area.trafficTier === 'Peak High Traffic'
-                            ? 'bg-red-100 text-[#DC2626]'
+                            ? 'bg-red-500/20 text-red-300'
                             : area.isHighTraffic
-                            ? 'bg-amber-100 text-amber-800'
-                            : 'bg-blue-100 text-[#2563EB]'
+                            ? 'bg-amber-500/20 text-amber-300'
+                            : 'bg-[#00C99A]/20 text-[#A6FFE0]'
                         }`}
                       >
                         {area.trafficTier}
                       </span>
                     </div>
-                    <p className="text-[11px] text-[#64748B]">
+                    <p className="text-[11px] text-[#A5B5AE]">
                       {area.road} ({area.roadType})
                     </p>
-                    <div className="grid grid-cols-3 gap-1 pt-1 border-t border-slate-100 text-center">
-                      <div className="bg-slate-50 rounded p-1">
-                        <p className="font-bold text-[#071B36]">{area.total}</p>
-                        <p className="text-[10px] text-slate-500">Accidents</p>
+                    <div className="grid grid-cols-3 gap-1 pt-1 border-t border-[#263D34] text-center">
+                      <div className="bg-[#0B1713] rounded p-1">
+                        <p className="font-bold text-[#F5F7F6]">{area.total}</p>
+                        <p className="text-[10px] text-[#A5B5AE]">Accidents</p>
                       </div>
-                      <div className="bg-red-50 rounded p-1">
-                        <p className="font-bold text-[#DC2626]">{area.fatal}</p>
-                        <p className="text-[10px] text-slate-500">Fatalities</p>
+                      <div className="bg-red-500/15 rounded p-1">
+                        <p className="font-bold text-[#F87171]">{area.fatal}</p>
+                        <p className="text-[10px] text-[#A5B5AE]">Fatalities</p>
                       </div>
-                      <div className="bg-amber-50 rounded p-1">
-                        <p className="font-bold text-[#EA8A15]">{area.injured}</p>
-                        <p className="text-[10px] text-slate-500">Injured</p>
+                      <div className="bg-amber-500/15 rounded p-1">
+                        <p className="font-bold text-[#FBBF24]">{area.injured}</p>
+                        <p className="text-[10px] text-[#A5B5AE]">Injured</p>
                       </div>
                     </div>
                     {area.slug && (
                       <Link
                         to={`/police/areas/${area.slug}`}
-                        className="mt-1.5 inline-flex items-center justify-center w-full py-1.5 rounded-lg bg-[#071B36] text-white text-[11px] font-semibold hover:bg-[#2563EB] transition"
+                        className="mt-1.5 inline-flex items-center justify-center w-full py-1.5 rounded-lg bg-[#00C99A] text-[#050B09] text-[11px] font-bold hover:bg-[#A6FFE0] transition"
                       >
                         Open {area.name} Area View &rarr;
                       </Link>
@@ -262,26 +262,26 @@ export default function DistrictLeafletMap({ district, records, showHighTrafficD
 
       {/* High-Traffic Corridor Quick Access Strip + Legend */}
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-[11px]">
-        <div className="flex flex-wrap items-center gap-3 text-[#64748B]">
-          <span className="inline-flex items-center gap-1.5 font-semibold text-[#DC2626]">
+        <div className="flex flex-wrap items-center gap-3 text-[#A5B5AE]">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-[#F87171]">
             <span className="w-2.5 h-2.5 rounded-full bg-[#DC2626]" /> Peak High Traffic
           </span>
-          <span className="inline-flex items-center gap-1.5 font-semibold text-[#EA8A15]">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-[#FBBF24]">
             <span className="w-2.5 h-2.5 rounded-full bg-[#EA8A15]" /> High Traffic Corridor
           </span>
-          <span className="inline-flex items-center gap-1.5 font-semibold text-[#2563EB]">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB]" /> Moderate Traffic
+          <span className="inline-flex items-center gap-1.5 font-semibold text-[#00C99A]">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#00C99A]" /> Moderate Traffic
           </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="font-semibold text-[#071B36] mr-1">Open High-Traffic Area:</span>
+          <span className="font-semibold text-[#F5F7F6] mr-1">Open High-Traffic Area:</span>
           {highTrafficAreas.slice(0, 5).map((a) =>
             a.slug ? (
               <Link
                 key={a.name}
                 to={`/police/areas/${a.slug}`}
-                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-red-50 hover:bg-[#DC2626] text-[#DC2626] hover:text-white border border-red-200 font-semibold transition"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0B1713] hover:bg-[#00C99A] text-[#A6FFE0] hover:text-[#050B09] border border-[#263D34] font-semibold transition"
               >
                 <MapPin className="w-3 h-3" />
                 {a.name}

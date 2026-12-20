@@ -169,16 +169,16 @@ export function AboutPage() {
 export function PrivacyPage() {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-6">
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4">
-        <h1 className="text-2xl font-display font-bold text-[#071B36] flex items-center gap-2">
-          <ShieldCheck className="w-6 h-6 text-[#0D9488]" />
+      <div className="bg-[#101C18] rounded-2xl border border-[#263D34] p-6 sm:p-8 shadow-lg space-y-4">
+        <h1 className="text-2xl font-display font-bold text-[#F5F7F6] flex items-center gap-2">
+          <ShieldCheck className="w-6 h-6 text-[#00C99A]" />
           Public Data Privacy &amp; Security Architecture
         </h1>
-        <p className="text-sm text-[#14213D] leading-relaxed">
-          Public visitors only query the sanitized <code>published_accident_records</code> table for Chennai. Internal officer notes,
+        <p className="text-sm text-[#A5B5AE] leading-relaxed">
+          Public visitors only query the sanitized <code className="text-[#A6FFE0]">published_accident_records</code> table for Chennai. Internal officer notes,
           station assignments, unpublished drafts, and personal identifiers are strictly excluded and protected by PostgreSQL RLS.
         </p>
-        <ul className="list-disc list-inside text-xs sm:text-sm text-[#64748B] space-y-1.5">
+        <ul className="list-disc list-inside text-xs sm:text-sm text-[#A5B5AE] space-y-1.5">
           <li>No victim names, phone numbers, Aadhaar IDs, residential addresses, or vehicle registration plates are collected.</li>
           <li>Chennai maps display generalized public area centroids rather than exact sensitive coordinates.</li>
           <li>Only authorized Chennai Police Administrators can approve and publish sanitized summaries.</li>
@@ -191,13 +191,13 @@ export function PrivacyPage() {
 export function UnauthorizedPage() {
   return (
     <div className="min-h-[60vh] flex items-center justify-center px-4">
-      <div className="bg-white rounded-2xl border border-red-200 p-8 max-w-md w-full text-center space-y-4 shadow-sm">
-        <ShieldAlert className="w-12 h-12 text-[#DC2626] mx-auto" />
-        <h1 className="text-2xl font-display font-bold text-[#071B36]">Unauthorized Access</h1>
-        <p className="text-sm text-[#64748B]">Your authenticated role does not permit viewing or modifying this resource.</p>
+      <div className="bg-[#101C18] rounded-2xl border border-red-500/40 p-8 max-w-md w-full text-center space-y-4 shadow-xl">
+        <ShieldAlert className="w-12 h-12 text-[#F87171] mx-auto" />
+        <h1 className="text-2xl font-display font-bold text-[#F5F7F6]">Unauthorized Access</h1>
+        <p className="text-sm text-[#A5B5AE]">Your authenticated role does not permit viewing or modifying this resource.</p>
         <div className="flex justify-center gap-3">
-          <Link to="/" className="px-4 py-2 rounded-lg border border-slate-300 text-xs font-semibold">Public Home</Link>
-          <Link to="/police/login" className="px-4 py-2 rounded-lg bg-[#071B36] text-white text-xs font-semibold inline-flex items-center gap-1.5">
+          <Link to="/" className="px-4 py-2 rounded-xl border border-[#263D34] text-[#F5F7F6] hover:border-[#00C99A] text-xs font-semibold transition">Public Home</Link>
+          <Link to="/police/login" className="px-4 py-2 rounded-xl bg-[#00C99A] hover:bg-[#A6FFE0] text-[#050B09] text-xs font-bold inline-flex items-center gap-1.5 transition">
             <Lock className="w-3.5 h-3.5" /> Police Login
           </Link>
         </div>
@@ -209,11 +209,11 @@ export function UnauthorizedPage() {
 export function NotFoundPage() {
   return (
     <div className="min-h-[60vh] flex items-center justify-center px-4">
-      <div className="bg-white rounded-2xl border border-slate-200 p-8 max-w-md w-full text-center space-y-4 shadow-sm">
-        <Info className="w-12 h-12 text-[#2563EB] mx-auto" />
-        <h1 className="text-2xl font-display font-bold text-[#071B36]">404 — Page Not Found</h1>
-        <p className="text-sm text-[#64748B]">The page you requested does not exist on this portal.</p>
-        <Link to="/" className="inline-block px-5 py-2.5 rounded-lg bg-[#071B36] text-white text-sm font-semibold">
+      <div className="bg-[#101C18] rounded-2xl border border-[#263D34] p-8 max-w-md w-full text-center space-y-4 shadow-xl">
+        <Info className="w-12 h-12 text-[#00C99A] mx-auto" />
+        <h1 className="text-2xl font-display font-bold text-[#F5F7F6]">404 — Page Not Found</h1>
+        <p className="text-sm text-[#A5B5AE]">The page you requested does not exist on this portal.</p>
+        <Link to="/" className="inline-block px-5 py-2.5 rounded-xl bg-[#00C99A] hover:bg-[#A6FFE0] text-[#050B09] text-sm font-bold transition">
           Return to Public Homepage
         </Link>
       </div>

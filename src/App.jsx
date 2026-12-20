@@ -1,5 +1,6 @@
 import React from 'react';
 import { BrowserRouter, Outlet, Route, Routes } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import { LanguageProvider } from './context/LanguageContext';
 import { AuthProvider } from './context/AuthContext';
 import { PublicDataProvider } from './context/PublicDataContext';
@@ -41,14 +42,14 @@ class AppErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#F4F7FB] flex items-center justify-center p-6">
-          <div className="bg-white rounded-2xl border border-red-200 p-8 max-w-md text-center space-y-4 shadow-sm">
-            <h1 className="text-xl font-bold text-[#071B36]">Something went wrong</h1>
-            <p className="text-sm text-[#64748B]">{this.state.errorMessage}</p>
+        <div className="min-h-screen bg-[#050B09] flex items-center justify-center p-6">
+          <div className="bg-[#101C18] rounded-2xl border border-red-500/40 p-8 max-w-md text-center space-y-4 shadow-lg">
+            <h1 className="text-xl font-bold text-[#F5F7F6]">Something went wrong</h1>
+            <p className="text-sm text-[#A5B5AE]">{this.state.errorMessage}</p>
             <button
               type="button"
               onClick={() => window.location.assign('/')}
-              className="px-4 py-2 rounded-lg bg-[#071B36] text-white text-sm font-semibold"
+              className="px-4 py-2 rounded-lg bg-[#00C99A] text-[#050B09] text-sm font-semibold hover:bg-[#A6FFE0] transition"
             >
               Reload Portal
             </button>
@@ -71,11 +72,12 @@ function PublicShell() {
 export default function App() {
   return (
     <AppErrorBoundary>
-      <LanguageProvider>
-        <AuthProvider>
-          <PublicDataProvider>
-            <BrowserRouter>
-              <Routes>
+      <MotionConfig reducedMotion="user">
+        <LanguageProvider>
+          <AuthProvider>
+            <PublicDataProvider>
+              <BrowserRouter>
+                <Routes>
                 {/* PUBLIC PORTAL ROUTES (No Login Required) */}
                 <Route element={<PublicShell />}>
                   <Route path="/" element={<HomePage />} />
@@ -122,10 +124,11 @@ export default function App() {
                   }
                 />
               </Routes>
-            </BrowserRouter>
-          </PublicDataProvider>
-        </AuthProvider>
-      </LanguageProvider>
+              </BrowserRouter>
+            </PublicDataProvider>
+          </AuthProvider>
+        </LanguageProvider>
+      </MotionConfig>
     </AppErrorBoundary>
   );
 }

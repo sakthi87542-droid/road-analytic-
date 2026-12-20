@@ -43,11 +43,11 @@ export default function ChennaiHeroMap({ areaStatsMap, heightClass = 'h-[400px] 
     if (metric === 'injuries') {
       return ratio > 0.65 ? '#D97706' : ratio > 0.35 ? '#EA8A15' : '#FBBF24';
     }
-    return ratio > 0.65 ? '#123B70' : ratio > 0.35 ? '#2563EB' : '#0D9488';
+    return ratio > 0.65 ? '#059669' : ratio > 0.35 ? '#00C99A' : '#A6FFE0';
   }
 
   return (
-    <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 sm:p-5 text-white shadow-xl">
+    <div className="bg-[#101C18]/90 backdrop-blur-xl border border-[#263D34] rounded-2xl p-4 sm:p-5 text-[#F5F7F6] shadow-[0_20px_50px_-15px_rgba(0,0,0,0.75)]">
       {/* Metric Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Chennai Map Metric">
@@ -62,21 +62,21 @@ export default function ChennaiHeroMap({ areaStatsMap, heightClass = 'h-[400px] 
               onClick={() => setMetric(m.id)}
               className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${
                 metric === m.id
-                  ? 'bg-white text-[#071B36] shadow-xs'
-                  : 'bg-white/10 text-white/85 hover:bg-white/20'
+                  ? 'bg-[#00C99A] text-[#050B09] shadow-xs'
+                  : 'bg-[#0B1713] border border-[#263D34] text-[#A5B5AE] hover:text-[#A6FFE0]'
               }`}
             >
               {m.label}
             </button>
           ))}
         </div>
-        <span className="text-[11px] text-teal-300 font-semibold">
+        <span className="text-[11px] text-[#A6FFE0] font-semibold">
           Chennai Metro &bull; 10 Traffic Areas
         </span>
       </div>
 
       {/* Leaflet Chennai Map */}
-      <div className={`w-full ${heightClass} rounded-xl overflow-hidden border border-white/15`}>
+      <div className={`w-full ${heightClass} rounded-xl overflow-hidden border border-[#263D34]`}>
         <MapContainer
           center={[13.045, 80.245]}
           zoom={12}
@@ -91,10 +91,10 @@ export default function ChennaiHeroMap({ areaStatsMap, heightClass = 'h-[400px] 
             <GeoJSON
               data={chennaiGeo}
               style={{
-                color: '#071B36',
+                color: '#00C99A',
                 weight: 2.5,
-                fillColor: '#2563EB',
-                fillOpacity: 0.08,
+                fillColor: '#00C99A',
+                fillOpacity: 0.1,
               }}
             />
           )}
@@ -108,21 +108,21 @@ export default function ChennaiHeroMap({ areaStatsMap, heightClass = 'h-[400px] 
                 center={[area.lat, area.lng]}
                 radius={11 + ratio * 12}
                 pathOptions={{
-                  color: '#FFFFFF',
+                  color: '#050B09',
                   weight: 2,
                   fillColor: color,
-                  fillOpacity: 0.85,
+                  fillOpacity: 0.88,
                 }}
               >
                 <Tooltip direction="top" offset={[0, -8]} opacity={1}>
-                  <div className="text-xs min-w-[165px] space-y-0.5 text-[#14213D]">
-                    <p className="font-bold text-sm text-[#071B36]">
+                  <div className="text-xs min-w-[165px] space-y-0.5 text-[#F5F7F6]">
+                    <p className="font-bold text-sm text-[#A6FFE0]">
                       {getLocalizedDistrictName(area.id, area.name)}
                     </p>
-                    <p className="text-[10px] text-[#64748B]">{area.zone}</p>
-                    <p>Accidents: <strong>{st.accidents}</strong></p>
-                    <p>Fatalities: <strong className="text-[#DC2626]">{st.fatalities}</strong></p>
-                    <p>Injured: <strong className="text-[#EA8A15]">{st.injuries}</strong></p>
+                    <p className="text-[10px] text-[#A5B5AE]">{area.zone}</p>
+                    <p>Accidents: <strong className="text-[#00C99A]">{st.accidents}</strong></p>
+                    <p>Fatalities: <strong className="text-[#F87171]">{st.fatalities}</strong></p>
+                    <p>Injured: <strong className="text-[#FBBF24]">{st.injuries}</strong></p>
                   </div>
                 </Tooltip>
               </CircleMarker>
@@ -132,7 +132,7 @@ export default function ChennaiHeroMap({ areaStatsMap, heightClass = 'h-[400px] 
       </div>
 
       {/* Legend */}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-200">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#A5B5AE]">
         <div className="flex items-center gap-2">
           <span>{t.hero.mapLegendLow}</span>
           <span className="flex items-center gap-1">
@@ -140,14 +140,14 @@ export default function ChennaiHeroMap({ areaStatsMap, heightClass = 'h-[400px] 
               ? ['#F87171', '#EF4444', '#DC2626']
               : metric === 'injuries'
               ? ['#FBBF24', '#EA8A15', '#D97706']
-              : ['#0D9488', '#2563EB', '#123B70']
+              : ['#A6FFE0', '#00C99A', '#059669']
             ).map((c) => (
               <span key={c} className="w-4 h-2.5 rounded-xs inline-block" style={{ backgroundColor: c }} />
             ))}
           </span>
           <span>{t.hero.mapLegendHigh}</span>
         </div>
-        <span className="text-slate-300">Hover any Chennai area pin for summary</span>
+        <span className="text-[#A5B5AE]">Hover any Chennai area pin for summary</span>
       </div>
     </div>
   );

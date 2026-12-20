@@ -68,20 +68,20 @@ export default function PublicAccidentFlashcardsPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#eef3fa] text-[#123B70] text-[11px] font-bold uppercase tracking-wider">
-            <Activity className="w-3.5 h-3.5 text-[#2563EB]" />
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#101C18] border border-[#263D34] text-[#A6FFE0] text-[11px] font-bold uppercase tracking-wider">
+            <Activity className="w-3.5 h-3.5 text-[#00C99A]" />
             Area-Wise 3D Flip Cards
           </span>
-          <h1 className="mt-2 text-2xl sm:text-3xl font-display font-extrabold text-[#071B36]">
+          <h1 className="mt-2 text-2xl sm:text-3xl font-display font-extrabold text-[#F5F7F6]">
             Accident Records — Chennai Locations
           </h1>
-          <p className="text-sm text-[#64748B] mt-1">
+          <p className="text-sm text-[#A5B5AE] mt-1">
             Tap any Chennai area card to rotate 180&deg; and reveal basic accident details for that location.
           </p>
         </div>
 
-        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold">
-          <ShieldCheck className="w-3.5 h-3.5 text-[#0D9488]" />
+        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#101C18] text-[#A6FFE0] border border-[#263D34] text-xs font-semibold">
+          <ShieldCheck className="w-3.5 h-3.5 text-[#00C99A]" />
           Academic Demonstration Data
         </span>
       </div>
@@ -89,7 +89,7 @@ export default function PublicAccidentFlashcardsPage() {
       {loading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {CHENNAI_FLASHCARD_LOCATIONS.map((loc) => (
-            <div key={loc.key} className="h-[255px] rounded-2xl bg-white border border-slate-200 animate-pulse" />
+            <div key={loc.key} className="h-[255px] rounded-2xl bg-[#101C18] border border-[#263D34] animate-pulse" />
           ))}
         </div>
       ) : (
@@ -103,44 +103,44 @@ export default function PublicAccidentFlashcardsPage() {
               frontTitle={area.label}
               backContent={
                 <>
-                  <div className="flex items-center justify-between border-b border-white/15 pb-2">
-                    <span className="font-display font-bold text-sm text-white truncate">
+                  <div className="flex items-center justify-between border-b border-[#263D34] pb-2">
+                    <span className="font-display font-bold text-sm text-[#F5F7F6] truncate">
                       {area.label}
                     </span>
-                    <span className="text-[10px] text-sky-200 font-semibold uppercase shrink-0">
+                    <span className="text-[10px] text-[#A6FFE0] font-semibold uppercase shrink-0">
                       Flip &crarr;
                     </span>
                   </div>
 
                   <div className="grid grid-cols-3 gap-1.5 text-center my-auto py-2">
-                    <div className="bg-white/10 rounded-xl p-2">
-                      <span className="block text-[10px] text-slate-300">Accidents</span>
-                      <span className="font-display font-extrabold text-base text-white">
+                    <div className="bg-[#050B09]/70 border border-[#263D34] rounded-xl p-2">
+                      <span className="block text-[10px] text-[#A5B5AE]">Accidents</span>
+                      <span className="font-display font-extrabold text-base text-[#00C99A]">
                         {area.total.toLocaleString('en-IN')}
                       </span>
                     </div>
-                    <div className="bg-red-500/20 rounded-xl p-2 border border-red-400/25">
+                    <div className="bg-red-500/15 rounded-xl p-2 border border-red-400/25">
                       <span className="block text-[10px] text-red-200">Fatal</span>
-                      <span className="font-display font-extrabold text-base text-red-200">
+                      <span className="font-display font-extrabold text-base text-red-300">
                         {area.fatalities.toLocaleString('en-IN')}
                       </span>
                     </div>
-                    <div className="bg-amber-500/20 rounded-xl p-2 border border-amber-400/25">
+                    <div className="bg-amber-500/15 rounded-xl p-2 border border-amber-400/25">
                       <span className="block text-[10px] text-amber-200">Injured</span>
-                      <span className="font-display font-extrabold text-base text-amber-200">
+                      <span className="font-display font-extrabold text-base text-amber-300">
                         {area.injured.toLocaleString('en-IN')}
                       </span>
                     </div>
                   </div>
 
-                  <div className="text-[11px] text-slate-200 space-y-1 border-t border-white/15 pt-2">
+                  <div className="text-[11px] text-[#A5B5AE] space-y-1 border-t border-[#263D34] pt-2">
                     <div className="flex justify-between gap-2">
-                      <span className="text-slate-300">Top Vehicle:</span>
-                      <span className="font-semibold text-white truncate">{area.topVehicle}</span>
+                      <span className="text-[#A5B5AE]">Top Vehicle:</span>
+                      <span className="font-semibold text-[#F5F7F6] truncate">{area.topVehicle}</span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-slate-300">Latest Date:</span>
-                      <span className="font-semibold text-teal-200">{area.latestDate}</span>
+                      <span className="text-[#A5B5AE]">Latest Date:</span>
+                      <span className="font-semibold text-[#A6FFE0]">{area.latestDate}</span>
                     </div>
                   </div>
                 </>

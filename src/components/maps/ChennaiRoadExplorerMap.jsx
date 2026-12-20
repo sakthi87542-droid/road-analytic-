@@ -148,14 +148,14 @@ export default function ChennaiRoadExplorerMap({
   const maxHotspot = Math.max(1, ...hotspotClusters.map((h) => h.count));
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+    <div className="bg-[#101C18] rounded-2xl border border-[#263D34] shadow-lg overflow-hidden">
       {/* Top Map Controls */}
-      <div className="px-4 py-3 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-xs font-semibold text-[#071B36]">
-          <Layers className="w-4 h-4 text-[#2563EB]" />
+      <div className="px-4 py-3 border-b border-[#263D34] bg-[#0B1713] flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-xs font-semibold text-[#F5F7F6]">
+          <Layers className="w-4 h-4 text-[#00C99A]" />
           <span>Interactive Greater Chennai Corporation Road Network</span>
           {roads.length > MAX_MAP_ROADS && (
-            <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-medium">
+            <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30 text-[11px] font-medium">
               Showing {MAX_MAP_ROADS.toLocaleString()} priority of {roads.length.toLocaleString()} filtered roads — select a Zone/Ward to view all streets
             </span>
           )}
@@ -167,8 +167,8 @@ export default function ChennaiRoadExplorerMap({
             onClick={() => setShowZoneBoundaries((v) => !v)}
             className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${
               showZoneBoundaries
-                ? 'bg-[#071B36] text-white border-[#071B36]'
-                : 'bg-white text-slate-600 border-slate-300'
+                ? 'bg-[#00C99A] text-[#050B09] border-[#00C99A]'
+                : 'bg-[#101C18] text-[#A5B5AE] border-[#263D34] hover:border-[#00C99A]'
             }`}
           >
             15 Zone Boundaries
@@ -179,7 +179,7 @@ export default function ChennaiRoadExplorerMap({
             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${
               showHotspots
                 ? 'bg-[#DC2626] text-white border-[#DC2626]'
-                : 'bg-white text-slate-600 border-slate-300'
+                : 'bg-[#101C18] text-[#A5B5AE] border-[#263D34] hover:border-[#00C99A]'
             }`}
           >
             <ShieldAlert className="w-3 h-3" />
@@ -190,8 +190,8 @@ export default function ChennaiRoadExplorerMap({
             onClick={() => setShowJunctions((v) => !v)}
             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${
               showJunctions
-                ? 'bg-purple-700 text-white border-purple-700'
-                : 'bg-white text-slate-600 border-slate-300'
+                ? 'bg-purple-600 text-white border-purple-500'
+                : 'bg-[#101C18] text-[#A5B5AE] border-[#263D34] hover:border-[#00C99A]'
             }`}
           >
             <Crosshair className="w-3 h-3" />
@@ -204,7 +204,7 @@ export default function ChennaiRoadExplorerMap({
               if (onSelectRoad) onSelectRoad(null);
               setResetNonce((n) => n + 1);
             }}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white border border-slate-300 text-[#14213D] hover:bg-slate-100"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#101C18] border border-[#263D34] text-[#F5F7F6] hover:border-[#00C99A]"
           >
             <LocateFixed className="w-3 h-3" />
             Reset View
@@ -277,39 +277,39 @@ export default function ChennaiRoadExplorerMap({
 
             const popupContent = (
               <Popup>
-                <div className="min-w-[220px] space-y-1.5 text-xs">
+                <div className="min-w-[220px] space-y-1.5 text-xs text-[#F5F7F6]">
                   <div className="flex items-start justify-between gap-2">
-                    <p className="font-bold text-[#071B36] text-sm leading-tight">{r.name}</p>
+                    <p className="font-bold text-[#A6FFE0] text-sm leading-tight">{r.name}</p>
                     <span
                       className={`px-1.5 py-0.5 rounded text-[10px] font-semibold shrink-0 ${
                         r.status === 'verified'
-                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                          : 'bg-amber-50 text-amber-800 border border-amber-200'
+                          ? 'bg-[#00C99A]/15 text-[#A6FFE0] border border-[#00C99A]/40'
+                          : 'bg-amber-500/15 text-amber-300 border border-amber-400/35'
                       }`}
                     >
                       {r.status === 'verified' ? 'Verified' : 'Pending'}
                     </span>
                   </div>
-                  <p className="text-[11px] font-semibold text-[#2563EB]">{r.cat}</p>
-                  <p className="text-slate-600">
+                  <p className="text-[11px] font-semibold text-[#00C99A]">{r.cat}</p>
+                  <p className="text-[#A5B5AE]">
                     {r.zn ? `Zone ${r.zn} (${r.zname || ''})` : 'Zone Unmatched'}
                     {r.wn ? ` • Ward ${r.wn}` : ' • Ward Pending'}
                   </p>
-                  <div className="grid grid-cols-3 gap-1 pt-1 border-t border-slate-100 text-center">
-                    <div className="bg-slate-50 rounded p-1">
-                      <p className="font-bold text-[#071B36]">{r.accidentCount || 0}</p>
-                      <p className="text-[10px] text-slate-500">Accidents</p>
+                  <div className="grid grid-cols-3 gap-1 pt-1 border-t border-[#263D34] text-center">
+                    <div className="bg-[#0B1713] rounded p-1">
+                      <p className="font-bold text-[#F5F7F6]">{r.accidentCount || 0}</p>
+                      <p className="text-[10px] text-[#A5B5AE]">Accidents</p>
                     </div>
-                    <div className="bg-red-50 rounded p-1">
-                      <p className="font-bold text-[#DC2626]">{r.fatalityCount || 0}</p>
-                      <p className="text-[10px] text-slate-500">Fatalities</p>
+                    <div className="bg-red-500/15 rounded p-1">
+                      <p className="font-bold text-[#F87171]">{r.fatalityCount || 0}</p>
+                      <p className="text-[10px] text-[#A5B5AE]">Fatalities</p>
                     </div>
-                    <div className="bg-amber-50 rounded p-1">
-                      <p className="font-bold text-[#EA8A15]">{r.injuredCount || 0}</p>
-                      <p className="text-[10px] text-slate-500">Injured</p>
+                    <div className="bg-amber-500/15 rounded p-1">
+                      <p className="font-bold text-[#FBBF24]">{r.injuredCount || 0}</p>
+                      <p className="text-[10px] text-[#A5B5AE]">Injured</p>
                     </div>
                   </div>
-                  <p className="text-[10px] text-slate-500">
+                  <p className="text-[10px] text-[#A5B5AE]">
                     Length: {r.len ? `${Math.round(r.len)} m` : 'N/A'} • Lanes: {r.lanes || 'Not verified'}
                   </p>
                 </div>
@@ -381,12 +381,12 @@ export default function ChennaiRoadExplorerMap({
               }}
             >
               <Popup>
-                <div className="text-xs space-y-1">
-                  <p className="font-bold text-[#071B36]">{j.junction_name}</p>
-                  <p className="text-purple-700 font-semibold capitalize">
+                <div className="text-xs space-y-1 text-[#F5F7F6]">
+                  <p className="font-bold text-[#A6FFE0]">{j.junction_name}</p>
+                  <p className="text-purple-300 font-semibold capitalize">
                     Type: {String(j.junction_type || 'intersection').replace(/_/g, ' ')}
                   </p>
-                  <p className="text-slate-600">
+                  <p className="text-[#A5B5AE]">
                     {j.zone_number ? `Zone ${j.zone_number}` : 'Chennai'}
                     {j.ward_number ? ` • Ward ${j.ward_number}` : ''}
                   </p>
@@ -411,18 +411,18 @@ export default function ChennaiRoadExplorerMap({
                 }}
               >
                 <Popup>
-                  <div className="text-xs space-y-1 min-w-[180px]">
-                    <p className="font-bold text-[#071B36] flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5 text-[#DC2626]" />
+                  <div className="text-xs space-y-1 min-w-[180px] text-[#F5F7F6]">
+                    <p className="font-bold text-[#A6FFE0] flex items-center gap-1">
+                      <MapPin className="w-3.5 h-3.5 text-[#F87171]" />
                       {h.location}
                     </p>
-                    <p className="text-slate-600">
+                    <p className="text-[#A5B5AE]">
                       {h.zoneNumber ? `Zone ${h.zoneNumber}` : 'Chennai'}
                       {h.wardNumber ? ` • Ward ${h.wardNumber}` : ''}
                     </p>
-                    <div className="pt-1 border-t border-slate-100 flex justify-between font-semibold">
+                    <div className="pt-1 border-t border-[#263D34] flex justify-between font-semibold">
                       <span>Accidents: {h.count}</span>
-                      <span className="text-[#DC2626]">Fatalities: {h.fatalities}</span>
+                      <span className="text-[#F87171]">Fatalities: {h.fatalities}</span>
                     </div>
                   </div>
                 </Popup>
@@ -433,8 +433,8 @@ export default function ChennaiRoadExplorerMap({
       </div>
 
       {/* Category & Layer Legend */}
-      <div className="px-4 py-2.5 bg-white border-t border-slate-200 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-[#64748B]">
-        <span className="font-semibold text-[#071B36]">Legend:</span>
+      <div className="px-4 py-2.5 bg-[#0B1713] border-t border-[#263D34] flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-[#A5B5AE]">
+        <span className="font-semibold text-[#F5F7F6]">Legend:</span>
         {Object.entries(CATEGORY_COLORS).map(([label, hex]) => (
           <span key={label} className="inline-flex items-center gap-1.5">
             <span className="w-3 h-1 rounded-full inline-block" style={{ backgroundColor: hex }} />
