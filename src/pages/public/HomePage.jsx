@@ -1,11 +1,8 @@
 import React, { useMemo } from 'react';
-import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   Activity,
   Ambulance,
-  ArrowRight,
-  Building2,
   CarFront,
   CloudRain,
   HeartPulse,
@@ -102,7 +99,7 @@ export default function HomePage() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45 }}
-            className="lg:col-span-6 space-y-6"
+            className="lg:col-span-6 space-y-6 min-w-0"
           >
             <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#101C18]/90 border border-[#263D34] text-[#A6FFE0] text-xs font-bold tracking-wider uppercase shadow-[0_0_24px_-10px_rgba(0,201,154,0.45)]">
               <ShieldCheck className="w-4 h-4 text-[#00C99A]" />
@@ -120,22 +117,70 @@ export default function HomePage() {
               {t.hero.subtitle}
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link
-                to="/accidents"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00C99A] hover:bg-[#A6FFE0] text-[#050B09] text-sm font-bold shadow-[0_0_26px_-8px_rgba(0,201,154,0.75)] transition"
-              >
-                <MapPin className="w-4 h-4" />
-                <span>Accident Records</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                to="/police-stations"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#101C18] hover:border-[#00C99A] text-[#F5F7F6] hover:text-[#A6FFE0] border border-[#263D34] text-sm font-semibold transition"
-              >
-                <Building2 className="w-4 h-4 text-[#00C99A]" />
-                <span>Police Station Details</span>
-              </Link>
+            {/* Transparent Running Emergency & Road Safety Numbers */}
+            <div
+              aria-label="Emergency ambulance and road safety helpline ticker"
+              className="bg-transparent text-[#F5F7F6] overflow-hidden flex items-center gap-3 pt-1"
+            >
+              <Siren className="w-4 h-4 animate-pulse shrink-0 text-[#F87171]" aria-hidden="true" />
+
+              <div className="flex-1 overflow-hidden relative flex items-center py-2">
+                <div className="animate-safety-marquee items-center">
+                  {[0, 1].map((dupIdx) => (
+                    <div key={dupIdx} className="flex items-center gap-6 px-3 whitespace-nowrap text-xs sm:text-sm">
+                      <a
+                        href="tel:108"
+                        className="inline-flex items-center gap-1.5 text-red-300 hover:text-red-200 font-semibold transition"
+                      >
+                        <Ambulance className="w-3.5 h-3.5 text-[#F87171]" />
+                        <span>108 — 24×7 Emergency Ambulance</span>
+                      </a>
+                      <a
+                        href="tel:112"
+                        className="inline-flex items-center gap-1.5 text-[#A6FFE0] hover:text-white font-semibold transition"
+                      >
+                        <PhoneCall className="w-3.5 h-3.5 text-[#00C99A]" />
+                        <span>112 — Unified Emergency (Police / Fire / Medical)</span>
+                      </a>
+                      <a
+                        href="tel:103"
+                        className="inline-flex items-center gap-1.5 text-[#00C99A] hover:text-[#A6FFE0] font-semibold transition"
+                      >
+                        <ShieldCheck className="w-3.5 h-3.5 text-[#00C99A]" />
+                        <span>103 — Greater Chennai Traffic Police</span>
+                      </a>
+                      <a
+                        href="tel:1033"
+                        className="inline-flex items-center gap-1.5 text-amber-300 hover:text-amber-200 font-semibold transition"
+                      >
+                        <PhoneCall className="w-3.5 h-3.5 text-[#FBBF24]" />
+                        <span>1033 — NHAI Highway Accident Helpline</span>
+                      </a>
+                      <a
+                        href="tel:100"
+                        className="inline-flex items-center gap-1.5 text-[#F5F7F6]/90 hover:text-[#A6FFE0] font-medium transition"
+                      >
+                        <span>100 — Police Control Room</span>
+                      </a>
+                      <a
+                        href="tel:101"
+                        className="inline-flex items-center gap-1.5 text-[#F5F7F6]/90 hover:text-[#A6FFE0] font-medium transition"
+                      >
+                        <span>101 — Fire &amp; Rescue</span>
+                      </a>
+                      <span className="text-[#00C99A] font-medium">
+                        • Wear BIS/ISI Helmet with Chin Strap Fastened
+                      </span>
+                      <span className="text-[#A6FFE0] font-medium">
+                        • Fasten Front &amp; Rear Seat Belts on Every Trip
+                      </span>
+                      <span className="text-amber-300 font-medium">
+                        • Zero Mobile Phone Distraction &bull; Slow Down in Rain
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           </motion.div>
 
@@ -232,74 +277,6 @@ export default function HomePage() {
             })}
           </div>
         )}
-      </section>
-
-      {/* RUNNING EMERGENCY AMBULANCE & ROAD SAFETY TICKER */}
-      <section
-        aria-label="Emergency ambulance and road safety helpline ticker"
-        className="max-w-7xl mx-auto px-4 sm:px-6 pt-6"
-      >
-        <div className="bg-transparent text-[#F5F7F6] overflow-hidden flex items-center gap-3">
-          <Siren className="w-4 h-4 animate-pulse shrink-0 text-[#F87171]" aria-hidden="true" />
-
-          <div className="flex-1 overflow-hidden relative flex items-center py-2">
-            <div className="animate-safety-marquee items-center">
-              {[0, 1].map((dupIdx) => (
-                <div key={dupIdx} className="flex items-center gap-6 px-3 whitespace-nowrap text-xs sm:text-sm">
-                  <a
-                    href="tel:108"
-                    className="inline-flex items-center gap-1.5 text-red-300 hover:text-red-200 font-semibold transition"
-                  >
-                    <Ambulance className="w-3.5 h-3.5 text-[#F87171]" />
-                    <span>108 — 24×7 Emergency Ambulance</span>
-                  </a>
-                  <a
-                    href="tel:112"
-                    className="inline-flex items-center gap-1.5 text-[#A6FFE0] hover:text-white font-semibold transition"
-                  >
-                    <PhoneCall className="w-3.5 h-3.5 text-[#00C99A]" />
-                    <span>112 — Unified Emergency (Police / Fire / Medical)</span>
-                  </a>
-                  <a
-                    href="tel:103"
-                    className="inline-flex items-center gap-1.5 text-[#00C99A] hover:text-[#A6FFE0] font-semibold transition"
-                  >
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#00C99A]" />
-                    <span>103 — Greater Chennai Traffic Police</span>
-                  </a>
-                  <a
-                    href="tel:1033"
-                    className="inline-flex items-center gap-1.5 text-amber-300 hover:text-amber-200 font-semibold transition"
-                  >
-                    <PhoneCall className="w-3.5 h-3.5 text-[#FBBF24]" />
-                    <span>1033 — NHAI Highway Accident Helpline</span>
-                  </a>
-                  <a
-                    href="tel:100"
-                    className="inline-flex items-center gap-1.5 text-[#F5F7F6]/90 hover:text-[#A6FFE0] font-medium transition"
-                  >
-                    <span>100 — Police Control Room</span>
-                  </a>
-                  <a
-                    href="tel:101"
-                    className="inline-flex items-center gap-1.5 text-[#F5F7F6]/90 hover:text-[#A6FFE0] font-medium transition"
-                  >
-                    <span>101 — Fire &amp; Rescue</span>
-                  </a>
-                  <span className="text-[#00C99A] font-medium">
-                    • Wear BIS/ISI Helmet with Chin Strap Fastened
-                  </span>
-                  <span className="text-[#A6FFE0] font-medium">
-                    • Fasten Front &amp; Rear Seat Belts on Every Trip
-                  </span>
-                  <span className="text-amber-300 font-medium">
-                    • Zero Mobile Phone Distraction &bull; Slow Down in Rain
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
       </section>
 
       {/* VERIFIED EMERGENCY HELPLINES & ROAD SAFETY AWARENESS */}
