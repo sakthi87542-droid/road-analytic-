@@ -10,14 +10,22 @@
   }
 
   body {
-    font-family: 'Inter', 'Noto Sans Tamil', system-ui, -apple-system, sans-serif;
+    font-family: 'Outfit', 'Noto Sans Tamil', system-ui, -apple-system, sans-serif;
     background-color: #050B09;
     color: #F5F7F6;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     overflow-x: hidden;
   }
 
   h1, h2, h3, h4, .font-display {
-    font-family: 'Plus Jakarta Sans', 'Noto Sans Tamil', 'Inter', system-ui, sans-serif;
+    font-family: 'Space Grotesk', 'Noto Sans Tamil', 'Outfit', system-ui, sans-serif;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  code, .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
   }
 
   :focus-visible {
@@ -80,7 +88,7 @@ html.a11y-high-contrast .text-muted {
 
 /* Ensure Leaflet map stays cleanly inside stacking context & dark theme popups */
 .leaflet-container {
-  font-family: 'Inter', 'Noto Sans Tamil', sans-serif;
+  font-family: 'Outfit', 'Noto Sans Tamil', sans-serif;
   background: #0B1713;
   z-index: 1;
 }
