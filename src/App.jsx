@@ -6,6 +6,7 @@ import { PublicDataProvider } from './context/PublicDataContext';
 import PublicLayout from './components/public/PublicLayout';
 import HomePage from './pages/public/HomePage';
 import PublicAccidentFlashcardsPage from './pages/public/PublicAccidentFlashcardsPage';
+import PublicPoliceStationsPage from './pages/public/PublicPoliceStationsPage';
 import DistrictsDirectoryPage from './pages/public/DistrictsDirectoryPage';
 import DistrictDetailPage from './pages/public/DistrictDetailPage';
 import CompareDistrictsPage from './pages/public/CompareDistrictsPage';
@@ -79,6 +80,7 @@ export default function App() {
                 <Route element={<PublicShell />}>
                   <Route path="/" element={<HomePage />} />
                   <Route path="/accidents" element={<PublicAccidentFlashcardsPage />} />
+                  <Route path="/police-stations" element={<PublicPoliceStationsPage />} />
                   <Route path="/privacy" element={<PrivacyPage />} />
                   <Route path="/unauthorized" element={<UnauthorizedPage />} />
                 </Route>

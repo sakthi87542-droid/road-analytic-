@@ -36,6 +36,7 @@ export default function PublicLayout({ children }) {
   const navLinks = [
     { to: '/', label: t.nav.home, end: true },
     { to: '/accidents', label: t.nav.records },
+    { to: '/police-stations', label: t.nav.policeStations },
   ];
 
   return (
@@ -203,6 +204,7 @@ export default function PublicLayout({ children }) {
             <ul className="space-y-2 text-xs text-slate-300">
               <li><Link to="/" className="hover:text-white">{t.nav.home}</Link></li>
               <li><Link to="/accidents" className="hover:text-white">{t.nav.records}</Link></li>
+              <li><Link to="/police-stations" className="hover:text-white">{t.nav.policeStations}</Link></li>
               <li><Link to="/privacy" className="hover:text-white">{t.footer.privacy}</Link></li>
             </ul>
           </div>

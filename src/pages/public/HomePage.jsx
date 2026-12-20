@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import {
   Activity,
   Ambulance,
@@ -21,7 +21,6 @@ import { useLanguage } from '../../context/LanguageContext';
 import { usePublicData } from '../../context/PublicDataContext';
 import AnimatedCounter from '../../components/common/AnimatedCounter';
 import ChennaiHeroMap from '../../components/maps/ChennaiHeroMap';
-import HomeAreaFlipCardsSection from '../../components/public/HomeAreaFlipCardsSection';
 
 export default function HomePage() {
   const { t } = useLanguage();
@@ -260,9 +259,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-
-      {/* SIDE-BY-SIDE: ACCIDENT RECORDS (LEFT) & POLICE STATION DETAILS (RIGHT) 3D FLIP CARDS */}
-      <HomeAreaFlipCardsSection records={records} />
 
       {/* VERIFIED EMERGENCY HELPLINES & ROAD SAFETY AWARENESS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-16 space-y-6">
