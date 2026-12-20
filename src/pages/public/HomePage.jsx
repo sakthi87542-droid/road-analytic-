@@ -5,7 +5,6 @@ import {
   Activity,
   Ambulance,
   ArrowRight,
-  BarChart3,
   Building2,
   CarFront,
   CloudRain,
@@ -26,7 +25,6 @@ import { useLanguage } from '../../context/LanguageContext';
 import { usePublicData } from '../../context/PublicDataContext';
 import AnimatedCounter from '../../components/common/AnimatedCounter';
 import ChennaiHeroMap from '../../components/maps/ChennaiHeroMap';
-import { StateAnalyticsPreviewGrid } from '../../components/public/PublicCharts';
 
 export default function HomePage() {
   const { t } = useLanguage();
@@ -305,26 +303,6 @@ export default function HomePage() {
             </div>
           </div>
         </div>
-      </section>
-
-      {/* ANALYTICS OVERVIEW */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-14 space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#101C18] border border-[#263D34] text-[#00C99A] text-[11px] font-bold uppercase tracking-wider">
-              <BarChart3 className="w-3.5 h-3.5" />
-              Analytics Overview
-            </span>
-            <h2 className="mt-2 text-2xl sm:text-3xl font-display font-bold text-[#F5F7F6]">
-              Chennai Traffic Intelligence &amp; Visual Trends
-            </h2>
-            <p className="text-sm text-[#A5B5AE] mt-1">
-              Calculated directly from sanitized published Chennai demonstration records.
-            </p>
-          </div>
-        </div>
-
-        <StateAnalyticsPreviewGrid records={records} />
       </section>
 
       {/* VERIFIED EMERGENCY HELPLINES & ROAD SAFETY AWARENESS */}
