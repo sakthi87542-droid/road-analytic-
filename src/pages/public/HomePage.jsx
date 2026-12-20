@@ -1,9 +1,17 @@
 import React, { useMemo } from 'react';
+import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import {
   Activity,
   Ambulance,
+  ArrowRight,
+  BarChart3,
+  Building2,
+  CalendarDays,
   CarFront,
+  Clock,
   CloudRain,
+  FileText,
   HeartPulse,
   MapPin,
   PhoneCall,
@@ -12,19 +20,18 @@ import {
   Siren,
   Skull,
   Smartphone,
-  TrendingDown,
-  TrendingUp,
   UserCheck,
 } from 'lucide-react';
 import { CHENNAI_GENERAL_AREAS, POLICE_STATIONS } from '../../data/tamilNaduHierarchy';
 import { useLanguage } from '../../context/LanguageContext';
 import { usePublicData } from '../../context/PublicDataContext';
-import AnimatedCounter from '../../components/common/AnimatedCounter';
+import DashboardStatCard from '../../components/common/DashboardStatCard';
 import ChennaiHeroMap from '../../components/maps/ChennaiHeroMap';
+import { StateAnalyticsPreviewGrid } from '../../components/public/PublicCharts';
 
 export default function HomePage() {
   const { t } = useLanguage();
-  const { records, loading } = usePublicData();
+  const { records, loading, source } = usePublicData();
 
   const chennaiStationsCount = useMemo(
     () => POLICE_STATIONS.filter((s) => s.adminDistrictId === 'dist-chennai').length,
@@ -75,10 +82,60 @@ export default function HomePage() {
     };
   }, [records]);
 
+  const activitySummary = useMemo(() => {
+    if (!records.length) {
+      return {
+        latestDate: 'N/A',
+        topArea: 'N/A',
+        topAreaCount: 0,
+        peakPeriod: 'N/A',
+        topVehicle: 'N/A',
+      };
+    }
+
+    const latestDate = records
+      .map((r) => r.accidentDate)
+      .filter(Boolean)
+      .sort((a, b) => b.localeCompare(a))[0] || 'N/A';
+
+    const periodCounts = new Map();
+    const vehCounts = new Map();
+    const locCounts = new Map();
+
+    records.forEach((r) => {
+      if (r.timePeriod) periodCounts.set(r.timePeriod, (periodCounts.get(r.timePeriod) || 0) + 1);
+      if (r.generalLocation) locCounts.set(r.generalLocation, (locCounts.get(r.generalLocation) || 0) + 1);
+      (r.vehicleCategories || [r.vehicleCategory]).forEach((v) => {
+        if (v) vehCounts.set(v, (vehCounts.get(v) || 0) + 1);
+      });
+    });
+
+    const topAreaEntry = Array.from(locCounts.entries()).sort((a, b) => b[1] - a[1])[0];
+    const peakPeriod = Array.from(periodCounts.entries()).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Evening';
+    const topVehicle = Array.from(vehCounts.entries()).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Two-Wheeler';
+
+    return {
+      latestDate,
+      topArea: topAreaEntry?.[0] || 'Chennai',
+      topAreaCount: topAreaEntry?.[1] || 0,
+      peakPeriod,
+      topVehicle,
+    };
+  }, [records]);
+
   return (
     <div>
       {/* HERO SECTION */}
-      <section className="relative bg-[#071B36] text-white overflow-hidden">
+      <section className="relative bg-gradient-to-br from-[#071B36] via-[#0B2549] to-[#123B70] text-white overflow-hidden">
+        <div
+          className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#2563EB]/20 blur-3xl pointer-events-none"
+          aria-hidden="true"
+        />
+        <div
+          className="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-[#0D9488]/20 blur-3xl pointer-events-none"
+          aria-hidden="true"
+        />
+
         <svg className="absolute inset-0 w-full h-full opacity-15 pointer-events-none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <defs>
             <pattern id="roadGrid" width="80" height="80" patternUnits="userSpaceOnUse">
@@ -90,11 +147,21 @@ export default function HomePage() {
         </svg>
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-12 lg:py-16 grid lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-6 space-y-6">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-teal-300 text-xs font-bold tracking-wider uppercase">
-              <ShieldCheck className="w-4 h-4" />
-              {t.hero.eyebrow}
-            </span>
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45 }}
+            className="lg:col-span-6 space-y-6"
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-teal-300 text-xs font-bold tracking-wider uppercase">
+                <ShieldCheck className="w-4 h-4" />
+                {t.hero.eyebrow}
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] text-slate-200 font-medium">
+                {source === 'supabase' ? 'Supabase Connected' : 'Demonstration Mode'}
+              </span>
+            </div>
 
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-display font-extrabold leading-tight tracking-tight">
               {t.hero.titleBefore}
@@ -104,11 +171,42 @@ export default function HomePage() {
             <p className="text-sm sm:text-base text-slate-200 max-w-xl leading-relaxed">
               {t.hero.subtitle}
             </p>
-          </div>
 
-          <div className="lg:col-span-6">
+            {/* Quick Navigation Buttons */}
+            <div className="flex flex-wrap gap-3 pt-1">
+              <Link
+                to="/analytics"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#0D9488] hover:bg-teal-600 text-white text-xs sm:text-sm font-semibold shadow-md transition"
+              >
+                <BarChart3 className="w-4 h-4" />
+                <span>{t.nav.analytics}</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                to="/accidents"
+                className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/20 text-white text-xs sm:text-sm font-semibold transition"
+              >
+                <MapPin className="w-4 h-4 text-sky-300" />
+                <span>{t.nav.records}</span>
+              </Link>
+              <Link
+                to="/police-stations"
+                className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/20 text-white text-xs sm:text-sm font-semibold transition"
+              >
+                <Building2 className="w-4 h-4 text-teal-300" />
+                <span>{t.nav.policeStations}</span>
+              </Link>
+            </div>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="lg:col-span-6"
+          >
             <ChennaiHeroMap areaStatsMap={areaStatsMap} />
-          </div>
+          </motion.div>
         </div>
       </section>
 
@@ -159,32 +257,9 @@ export default function HomePage() {
                 iconBg: 'bg-teal-50 text-[#0D9488]',
                 range: `${chennaiStationsCount} Chennai Traffic Stations`,
               },
-            ].map((card) => {
-              const Icon = card.icon;
-              return (
-                <div key={card.title} className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition">
-                  <div className="flex items-start justify-between gap-3">
-                    <p className="text-xs font-bold uppercase tracking-wider text-[#64748B]">{card.title}</p>
-                    <div className={`p-2 rounded-xl ${card.iconBg}`}>
-                      <Icon className="w-5 h-5" />
-                    </div>
-                  </div>
-                  <p className="mt-2 text-3xl font-display font-extrabold text-[#071B36]">
-                    <AnimatedCounter value={card.value} />
-                  </p>
-                  <p className="mt-1 text-xs text-[#64748B]">{card.desc}</p>
-                  <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                    <span className="text-slate-400">{card.range}</span>
-                    {card.delta !== null && (
-                      <span className={`inline-flex items-center gap-0.5 font-semibold ${card.delta > 0 ? 'text-[#DC2626]' : 'text-[#16A34A]'}`}>
-                        {card.delta > 0 ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
-                        {card.delta > 0 ? `+${card.delta}%` : `${card.delta}%`}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
+            ].map((card, idx) => (
+              <DashboardStatCard key={card.title} {...card} index={idx} />
+            ))}
           </div>
         )}
       </section>
@@ -192,7 +267,7 @@ export default function HomePage() {
       {/* RUNNING EMERGENCY AMBULANCE & ROAD SAFETY TICKER */}
       <section
         aria-label="Emergency ambulance and road safety helpline ticker"
-        className="max-w-7xl mx-auto px-4 sm:px-6 pt-6"
+        className="max-w-7xl mx-auto px-4 sm:px-6 pt-7"
       >
         <div className="bg-[#071B36] text-white rounded-2xl border border-[#123B70] shadow-sm overflow-hidden flex items-stretch">
           <div className="bg-[#DC2626] px-3.5 sm:px-4 py-2.5 flex items-center gap-2 shrink-0 z-10 font-display font-bold text-[11px] sm:text-xs uppercase tracking-wider">
@@ -258,6 +333,168 @@ export default function HomePage() {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* RECENT ACTIVITY SUMMARY & QUICK NAVIGATION */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          {/* Recent Activity Summary (No detailed record rows) */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.35 }}
+            className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col justify-between space-y-5"
+          >
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#2563EB]">
+                Platform Snapshot
+              </span>
+              <h2 className="font-display text-xl font-bold text-[#071B36] mt-0.5">
+                Recent Activity Summary
+              </h2>
+              <p className="text-xs text-[#64748B] mt-1">
+                High-level highlights computed directly from published Chennai demonstration records.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3 text-xs">
+              <div className="flex items-center justify-between p-3 rounded-xl bg-[#F4F7FB] border border-slate-200/70">
+                <span className="flex items-center gap-2 text-[#64748B] font-medium">
+                  <CalendarDays className="w-4 h-4 text-[#2563EB]" />
+                  Latest Published Date
+                </span>
+                <strong className="text-[#071B36] font-bold">{activitySummary.latestDate}</strong>
+              </div>
+              <div className="flex items-center justify-between p-3 rounded-xl bg-[#F4F7FB] border border-slate-200/70">
+                <span className="flex items-center gap-2 text-[#64748B] font-medium">
+                  <MapPin className="w-4 h-4 text-[#DC2626]" />
+                  Highest Volume Area
+                </span>
+                <strong className="text-[#071B36] font-bold">
+                  {activitySummary.topArea} ({activitySummary.topAreaCount})
+                </strong>
+              </div>
+              <div className="flex items-center justify-between p-3 rounded-xl bg-[#F4F7FB] border border-slate-200/70">
+                <span className="flex items-center gap-2 text-[#64748B] font-medium">
+                  <Clock className="w-4 h-4 text-[#EA8A15]" />
+                  Peak Incident Window
+                </span>
+                <strong className="text-[#071B36] font-bold">{activitySummary.peakPeriod}</strong>
+              </div>
+              <div className="flex items-center justify-between p-3 rounded-xl bg-[#F4F7FB] border border-slate-200/70">
+                <span className="flex items-center gap-2 text-[#64748B] font-medium">
+                  <CarFront className="w-4 h-4 text-[#0D9488]" />
+                  Primary Vehicle Type
+                </span>
+                <strong className="text-[#071B36] font-bold">{activitySummary.topVehicle}</strong>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Quick Navigation Grid */}
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {[
+              {
+                to: '/accidents',
+                title: 'Accident Records',
+                desc: 'Explore interactive 3D flip cards for Velachery, Guindy, T. Nagar, Anna Nagar, Tambaram, Adyar & more.',
+                icon: MapPin,
+                accent: 'bg-blue-50 text-[#2563EB]',
+                cta: 'Open 3D Flashcards',
+              },
+              {
+                to: '/police-stations',
+                title: 'Police Station Details',
+                desc: 'Tap area cards to reveal matched GCC ward numbers, police zones, addresses & contact numbers.',
+                icon: Building2,
+                accent: 'bg-teal-50 text-[#0D9488]',
+                cta: 'View Police Directory',
+              },
+              {
+                to: '/analytics',
+                title: 'Analytics Dashboard',
+                desc: 'Filter Chennai incidents by year, month, vehicle category, weather, and road conditions.',
+                icon: BarChart3,
+                accent: 'bg-indigo-50 text-[#123B70]',
+                cta: 'Launch Analytics',
+              },
+              {
+                to: '/reports',
+                title: 'Statistical Reports',
+                desc: 'Download sanitized public summaries in PDF, CSV, or Excel (.xlsx) format.',
+                icon: FileText,
+                accent: 'bg-amber-50 text-[#EA8A15]',
+                cta: 'Generate Reports',
+              },
+            ].map((item, idx) => {
+              const Icon = item.icon;
+              return (
+                <motion.div
+                  key={item.to}
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.35, delay: idx * 0.05 }}
+                  whileHover={{ y: -3 }}
+                >
+                  <Link
+                    to={item.to}
+                    className="h-full bg-white rounded-2xl border border-slate-200 hover:border-[#2563EB] p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between group"
+                  >
+                    <div>
+                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${item.accent}`}>
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <h3 className="mt-3 font-display font-bold text-base text-[#071B36] group-hover:text-[#2563EB] transition">
+                        {item.title}
+                      </h3>
+                      <p className="mt-1.5 text-xs text-[#64748B] leading-relaxed">{item.desc}</p>
+                    </div>
+                    <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB]">
+                      {item.cta}
+                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition" />
+                    </span>
+                  </Link>
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* CLEAN ANALYTICS OVERVIEW (INTERACTIVE CHARTS) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-14 space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#0D9488]">
+              Interactive Data Visualizations
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-display font-bold text-[#071B36] mt-0.5">
+              {t.analyticsSection.heading}
+            </h2>
+            <p className="text-sm text-[#64748B] mt-1">{t.analyticsSection.subtitle}</p>
+          </div>
+
+          <Link
+            to="/analytics"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#071B36] hover:bg-[#123B70] text-white text-xs sm:text-sm font-semibold transition shadow-xs"
+          >
+            <BarChart3 className="w-4 h-4" />
+            <span>Open Full Analytics Dashboard</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        {loading ? (
+          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <div key={i} className="h-80 rounded-2xl bg-white border border-slate-200 animate-pulse" />
+            ))}
+          </div>
+        ) : (
+          <StateAnalyticsPreviewGrid records={records} />
+        )}
       </section>
 
       {/* VERIFIED EMERGENCY HELPLINES & ROAD SAFETY AWARENESS */}

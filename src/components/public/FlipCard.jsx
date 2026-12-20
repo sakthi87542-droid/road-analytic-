@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { Building2, MapPin, RotateCw } from 'lucide-react';
 
 export default function FlipCard({
@@ -7,6 +8,7 @@ export default function FlipCard({
   frontTitle,
   backContent,
   accent = 'teal',
+  index = 0,
 }) {
   const frontAccent =
     accent === 'teal'
@@ -18,7 +20,13 @@ export default function FlipCard({
       : 'bg-gradient-to-br from-[#071B36] to-[#123B70] text-white border-[#123B70]';
 
   return (
-    <div className="flip-card-perspective h-[255px] w-full">
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, delay: Math.min(index * 0.03, 0.3) }}
+      whileHover={{ y: -3 }}
+      className="flip-card-perspective h-[255px] w-full"
+    >
       <div
         role="button"
         tabIndex={0}
@@ -72,6 +80,6 @@ export default function FlipCard({
           {backContent}
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }

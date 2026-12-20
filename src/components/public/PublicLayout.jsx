@@ -37,6 +37,8 @@ export default function PublicLayout({ children }) {
     { to: '/', label: t.nav.home, end: true },
     { to: '/accidents', label: t.nav.records },
     { to: '/police-stations', label: t.nav.policeStations },
+    { to: '/analytics', label: t.nav.analytics },
+    { to: '/reports', label: t.nav.reports },
   ];
 
   return (
@@ -205,6 +207,8 @@ export default function PublicLayout({ children }) {
               <li><Link to="/" className="hover:text-white">{t.nav.home}</Link></li>
               <li><Link to="/accidents" className="hover:text-white">{t.nav.records}</Link></li>
               <li><Link to="/police-stations" className="hover:text-white">{t.nav.policeStations}</Link></li>
+              <li><Link to="/analytics" className="hover:text-white">{t.nav.analytics}</Link></li>
+              <li><Link to="/reports" className="hover:text-white">{t.nav.reports}</Link></li>
               <li><Link to="/privacy" className="hover:text-white">{t.footer.privacy}</Link></li>
             </ul>
           </div>
@@ -214,6 +218,9 @@ export default function PublicLayout({ children }) {
               Public Safety Information
             </h3>
             <ul className="space-y-2 text-xs text-slate-300">
+              <li><Link to="/accidents" className="hover:text-white">{t.nav.records}</Link></li>
+              <li><Link to="/police-stations" className="hover:text-white">{t.nav.policeStations}</Link></li>
+              <li><Link to="/analytics" className="hover:text-white">{t.nav.analytics}</Link></li>
               <li><Link to="/privacy" className="hover:text-white">{t.footer.privacy}</Link></li>
             </ul>
           </div>
@@ -223,9 +230,10 @@ export default function PublicLayout({ children }) {
               Governance &amp; Portal Access
             </h3>
             <ul className="space-y-2 text-xs text-slate-300">
+              <li><Link to="/reports" className="hover:text-white">{t.nav.reports}</Link></li>
               <li><Link to="/privacy" className="hover:text-white">{t.footer.privacy}</Link></li>
               <li>
-                <Link to="/police/login" className="inline-flex items-center gap-1.5 text-teal-300 hover:text-white font-semibold">
+                <Link to={user ? '/police/dashboard' : '/police/login'} className="inline-flex items-center gap-1.5 text-teal-300 hover:text-white font-semibold">
                   <Lock className="w-3.5 h-3.5" />
                   {t.nav.policeLogin}
                 </Link>
