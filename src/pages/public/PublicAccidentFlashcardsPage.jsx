@@ -1,14 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Activity, CalendarDays, CarFront, HeartPulse, MapPin, ShieldCheck, Skull } from 'lucide-react';
+import { Activity, ShieldCheck } from 'lucide-react';
 import { usePublicData } from '../../context/PublicDataContext';
 import { CHENNAI_FLASHCARD_LOCATIONS } from '../../data/chennaiFlashcardsData';
 import { fetchChennaiMetroBeltRecords } from '../../services/dataService';
+import FlipCard from '../../components/public/FlipCard';
 
 export default function PublicAccidentFlashcardsPage() {
   const { records, loading } = usePublicData();
   const [metroBeltRecords, setMetroBeltRecords] = useState([]);
-  const [selectedKey, setSelectedKey] = useState(null);
-  const [hoveredKey, setHoveredKey] = useState(null);
+  const [flippedCards, setFlippedCards] = useState({});
 
   useEffect(() => {
     let active = true;
@@ -27,14 +27,12 @@ export default function PublicAccidentFlashcardsPage() {
     [records, metroBeltRecords]
   );
 
-  const summaryMap = useMemo(() => {
-    const map = new Map();
-    CHENNAI_FLASHCARD_LOCATIONS.forEach((loc) => {
+  const areaCardsData = useMemo(() => {
+    return CHENNAI_FLASHCARD_LOCATIONS.map((loc) => {
       const matched = allRecords.filter(loc.match);
       const total = matched.length;
       const fatalities = matched.reduce((s, r) => s + (r.fatalityCount || 0), 0);
       const injured = matched.reduce((s, r) => s + (r.injuredCount || 0), 0);
-      const fatalIncidents = matched.filter((r) => (r.fatalityCount || 0) > 0).length;
 
       const vehCounts = new Map();
       matched.forEach((r) => {
@@ -43,182 +41,112 @@ export default function PublicAccidentFlashcardsPage() {
         });
       });
       const topVehicle =
-        Array.from(vehCounts.entries()).sort((a, b) => b[1] - a[1])[0]?.[0] || 'N/A';
+        Array.from(vehCounts.entries()).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Two-Wheeler';
 
-      const latestDate = matched
-        .map((r) => r.accidentDate)
-        .filter(Boolean)
-        .sort((a, b) => b.localeCompare(a))[0] || 'N/A';
+      const latestDate =
+        matched
+          .map((r) => r.accidentDate)
+          .filter(Boolean)
+          .sort((a, b) => b.localeCompare(a))[0] || 'N/A';
 
-      map.set(loc.key, {
+      return {
         ...loc,
         total,
         fatalities,
         injured,
-        fatalIncidents,
-        nonFatalIncidents: total - fatalIncidents,
         topVehicle,
         latestDate,
-      });
+      };
     });
-    return map;
   }, [allRecords]);
 
-  const activeKey = hoveredKey || selectedKey;
-  const activeSummary = activeKey ? summaryMap.get(activeKey) : null;
+  function toggleCard(key) {
+    setFlippedCards((prev) => ({ ...prev, [key]: !prev[key] }));
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
-      {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#eef3fa] text-[#123B70] text-[11px] font-bold uppercase tracking-wider">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#0D9488]" />
-            Public Accident Summary Cards
+            <Activity className="w-3.5 h-3.5 text-[#2563EB]" />
+            Area-Wise 3D Flip Cards
           </span>
           <h1 className="mt-2 text-2xl sm:text-3xl font-display font-extrabold text-[#071B36]">
-            Chennai Locations — Accident Records
+            Accident Records — Chennai Locations
           </h1>
           <p className="text-sm text-[#64748B] mt-1">
-            Hover over or select any Chennai area flashcard below to view basic accident details for that location.
+            Tap any Chennai area card to rotate 180&deg; and reveal basic accident details for that location.
           </p>
         </div>
 
-        {selectedKey && (
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedKey(null);
-              setHoveredKey(null);
-            }}
-            className="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-[#14213D] transition"
-          >
-            Clear Selection
-          </button>
-        )}
+        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold">
+          <ShieldCheck className="w-3.5 h-3.5 text-[#0D9488]" />
+          Academic Demonstration Data
+        </span>
       </div>
 
-      {/* Flashcard Grid: ONLY area name visible at rest */}
       {loading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {CHENNAI_FLASHCARD_LOCATIONS.map((loc) => (
-            <div key={loc.key} className="h-24 rounded-2xl bg-white border border-slate-200 animate-pulse" />
+            <div key={loc.key} className="h-[255px] rounded-2xl bg-white border border-slate-200 animate-pulse" />
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5">
-          {CHENNAI_FLASHCARD_LOCATIONS.map((loc) => {
-            const isSelected = selectedKey === loc.key;
-            const isHovered = hoveredKey === loc.key;
-            const isActive = isSelected || isHovered;
-            return (
-              <button
-                key={loc.key}
-                type="button"
-                onMouseEnter={() => setHoveredKey(loc.key)}
-                onMouseLeave={() => setHoveredKey(null)}
-                onFocus={() => setHoveredKey(loc.key)}
-                onBlur={() => setHoveredKey(null)}
-                onClick={() => setSelectedKey((prev) => (prev === loc.key ? null : loc.key))}
-                aria-pressed={isSelected}
-                className={`h-24 rounded-2xl px-4 py-3 flex items-center justify-center text-center transition-all duration-150 cursor-pointer border ${
-                  isSelected
-                    ? 'bg-[#071B36] text-white border-[#071B36] shadow-md -translate-y-0.5 ring-2 ring-[#2563EB]/40'
-                    : isActive
-                    ? 'bg-[#eef3fa] text-[#071B36] border-[#2563EB] shadow-sm -translate-y-0.5'
-                    : 'bg-white text-[#071B36] border-slate-200 shadow-xs hover:border-[#2563EB]'
-                }`}
-              >
-                <span className="font-display font-bold text-sm sm:text-base tracking-tight">
-                  {loc.label}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      )}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {areaCardsData.map((area) => (
+            <FlipCard
+              key={area.key}
+              accent="navy"
+              isFlipped={Boolean(flippedCards[area.key])}
+              onToggle={() => toggleCard(area.key)}
+              frontTitle={area.label}
+              backContent={
+                <>
+                  <div className="flex items-center justify-between border-b border-white/15 pb-2">
+                    <span className="font-display font-bold text-sm text-white truncate">
+                      {area.label}
+                    </span>
+                    <span className="text-[10px] text-sky-200 font-semibold uppercase shrink-0">
+                      Flip &crarr;
+                    </span>
+                  </div>
 
-      {/* Basic Details Panel: Shown ONLY when user hovers or selects a flashcard */}
-      {activeSummary ? (
-        <div
-          className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5 transition-all"
-          aria-live="polite"
-        >
-          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
-            <div>
-              <div className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-[#2563EB]" />
-                <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[#071B36]">
-                  {activeSummary.label}
-                </h2>
-              </div>
-              <p className="text-xs sm:text-sm text-[#64748B] mt-0.5">{activeSummary.corridor}</p>
-            </div>
-            <span className="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold">
-              Academic Demonstration Data
-            </span>
-          </div>
+                  <div className="grid grid-cols-3 gap-1.5 text-center my-auto py-2">
+                    <div className="bg-white/10 rounded-xl p-2">
+                      <span className="block text-[10px] text-slate-300">Accidents</span>
+                      <span className="font-display font-extrabold text-base text-white">
+                        {area.total.toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                    <div className="bg-red-500/20 rounded-xl p-2 border border-red-400/25">
+                      <span className="block text-[10px] text-red-200">Fatal</span>
+                      <span className="font-display font-extrabold text-base text-red-200">
+                        {area.fatalities.toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                    <div className="bg-amber-500/20 rounded-xl p-2 border border-amber-400/25">
+                      <span className="block text-[10px] text-amber-200">Injured</span>
+                      <span className="font-display font-extrabold text-base text-amber-200">
+                        {area.injured.toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                  </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
-            <div className="rounded-xl bg-[#F4F7FB] border border-slate-200/70 p-4">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#64748B]">
-                <Activity className="w-4 h-4 text-[#2563EB]" />
-                <span>Total Accidents</span>
-              </div>
-              <p className="mt-1.5 text-2xl font-display font-extrabold text-[#071B36]">
-                {activeSummary.total.toLocaleString('en-IN')}
-              </p>
-            </div>
-
-            <div className="rounded-xl bg-red-50/70 border border-red-200/70 p-4">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#DC2626]">
-                <Skull className="w-4 h-4" />
-                <span>Fatalities</span>
-              </div>
-              <p className="mt-1.5 text-2xl font-display font-extrabold text-[#DC2626]">
-                {activeSummary.fatalities.toLocaleString('en-IN')}
-              </p>
-            </div>
-
-            <div className="rounded-xl bg-amber-50/70 border border-amber-200/70 p-4">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-800">
-                <HeartPulse className="w-4 h-4 text-[#EA8A15]" />
-                <span>Injured Persons</span>
-              </div>
-              <p className="mt-1.5 text-2xl font-display font-extrabold text-[#EA8A15]">
-                {activeSummary.injured.toLocaleString('en-IN')}
-              </p>
-            </div>
-
-            <div className="rounded-xl bg-slate-50 border border-slate-200/70 p-4">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#64748B]">
-                <CarFront className="w-4 h-4 text-[#0D9488]" />
-                <span>Primary Vehicle</span>
-              </div>
-              <p className="mt-1.5 text-sm sm:text-base font-display font-bold text-[#071B36]">
-                {activeSummary.topVehicle}
-              </p>
-            </div>
-
-            <div className="rounded-xl bg-slate-50 border border-slate-200/70 p-4 col-span-2 sm:col-span-1">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#64748B]">
-                <CalendarDays className="w-4 h-4 text-[#123B70]" />
-                <span>Latest Record</span>
-              </div>
-              <p className="mt-1.5 text-sm sm:text-base font-display font-bold text-[#071B36]">
-                {activeSummary.latestDate}
-              </p>
-            </div>
-          </div>
-
-          <p className="text-xs text-[#64748B]">
-            Includes {activeSummary.fatalIncidents.toLocaleString('en-IN')} fatal and{' '}
-            {activeSummary.nonFatalIncidents.toLocaleString('en-IN')} non-fatal published incidents.
-          </p>
-        </div>
-      ) : (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white/70 p-8 text-center text-sm text-[#64748B]">
-          Hover over or click any Chennai location flashcard above to view basic accident details for that area.
+                  <div className="text-[11px] text-slate-200 space-y-1 border-t border-white/15 pt-2">
+                    <div className="flex justify-between gap-2">
+                      <span className="text-slate-300">Top Vehicle:</span>
+                      <span className="font-semibold text-white truncate">{area.topVehicle}</span>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-slate-300">Latest Date:</span>
+                      <span className="font-semibold text-teal-200">{area.latestDate}</span>
+                    </div>
+                  </div>
+                </>
+              }
+            />
+          ))}
         </div>
       )}
     </div>

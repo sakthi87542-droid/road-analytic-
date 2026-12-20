@@ -58,8 +58,10 @@ export default function FlipCard({
             </h3>
           </div>
 
-          <div className="pt-2 border-t border-slate-100 flex items-center justify-center text-[11px] font-semibold text-[#0D9488]">
-            View Station Details &rarr;
+          <div className="pt-2 border-t border-slate-100 flex items-center justify-center text-[11px] font-semibold text-[#2563EB]">
+            <span className={accent === 'teal' ? 'text-[#0D9488]' : 'text-[#2563EB]'}>
+              {accent === 'teal' ? 'View Station Details' : 'View Basic Summary'} &rarr;
+            </span>
           </div>
         </div>
 
