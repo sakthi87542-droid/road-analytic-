@@ -23,10 +23,8 @@ import AnimatedCounter from '../../components/common/AnimatedCounter';
 import ChennaiHeroMap from '../../components/maps/ChennaiHeroMap';
 
 export default function HomePage() {
-  const { t, getLocalizedDistrictName } = useLanguage();
+  const { t } = useLanguage();
   const { records, loading } = usePublicData();
-
-  const [recPage, setRecPage] = useState(1);
 
   const chennaiStationsCount = useMemo(
     () => POLICE_STATIONS.filter((s) => s.adminDistrictId === 'dist-chennai').length,
@@ -76,13 +74,6 @@ export default function HomePage() {
       injDelta: pctDiff(inj2026, inj2025),
     };
   }, [records]);
-
-  const filteredPublicRecords = records;
-
-  const pageSize = 8;
-  const totalPages = Math.max(1, Math.ceil(filteredPublicRecords.length / pageSize));
-  const safePage = Math.min(recPage, totalPages);
-  const visibleRecords = filteredPublicRecords.slice((safePage - 1) * pageSize, safePage * pageSize);
 
   return (
     <div>
@@ -265,68 +256,6 @@ export default function HomePage() {
                 </div>
               ))}
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* RECENTLY PUBLISHED CHENNAI ACCIDENT INFORMATION */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-16 space-y-5">
-        <div>
-          <h2 className="text-2xl sm:text-3xl font-display font-bold text-[#071B36]">{t.recordsTable.heading}</h2>
-          <p className="text-sm text-[#64748B] mt-1">{t.recordsTable.subtitle}</p>
-        </div>
-
-        <div className="hidden md:block bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-xs">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 border-b border-slate-200 text-[#64748B] uppercase">
-              <tr>
-                <th className="py-3 px-4">{t.recordsTable.date}</th>
-                <th className="py-3 px-4">{t.recordsTable.location}</th>
-                <th className="py-3 px-4">{t.recordsTable.vehicle}</th>
-                <th className="py-3 px-4">{t.recordsTable.type}</th>
-                <th className="py-3 px-4">{t.recordsTable.injured}</th>
-                <th className="py-3 px-4">{t.recordsTable.fatalities}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {visibleRecords.map((r) => (
-                <tr key={r.publicId} className="hover:bg-slate-50">
-                  <td className="py-3 px-4 whitespace-nowrap text-[#64748B]">{r.accidentDate}</td>
-                  <td className="py-3 px-4 font-semibold">{getLocalizedDistrictName(r.generalLocation, r.generalLocation)}</td>
-                  <td className="py-3 px-4">{r.vehicleCategory}</td>
-                  <td className="py-3 px-4">{r.accidentType}</td>
-                  <td className="py-3 px-4 font-semibold text-[#EA8A15]">{r.injuredCount}</td>
-                  <td className="py-3 px-4 font-semibold text-[#DC2626]">{r.fatalityCount}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="md:hidden space-y-3">
-          {visibleRecords.map((r) => (
-            <div key={r.publicId} className="bg-white rounded-xl border border-slate-200 p-4 space-y-2 shadow-xs">
-              <div className="flex items-center justify-between gap-2">
-                <p className="font-bold text-sm text-[#14213D]">{r.generalLocation}, Chennai</p>
-                <span className="text-xs text-[#64748B]">{r.accidentDate}</span>
-              </div>
-              <p className="text-xs text-[#64748B]">{r.vehicleCategory} &bull; {r.accidentType}</p>
-              <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-                <span>
-                  <strong className="text-[#DC2626]">{r.fatalityCount} Fatal</strong> &bull;{' '}
-                  <strong className="text-[#EA8A15]">{r.injuredCount} Injured</strong>
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="flex items-center justify-between text-xs text-[#64748B]">
-          <span>Showing {visibleRecords.length} of {filteredPublicRecords.length.toLocaleString('en-IN')} Chennai published records</span>
-          <div className="flex items-center gap-2">
-            <button type="button" disabled={safePage <= 1} onClick={() => setRecPage((p) => Math.max(1, p - 1))} className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white disabled:opacity-40">Previous</button>
-            <span>Page {safePage} / {totalPages}</span>
-            <button type="button" disabled={safePage >= totalPages} onClick={() => setRecPage((p) => Math.min(totalPages, p + 1))} className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white disabled:opacity-40">Next</button>
           </div>
         </div>
       </section>

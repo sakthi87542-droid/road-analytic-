@@ -1018,3 +1018,29 @@ export async function createLocalDemoAccount(payload, passwordPlain, currentUser
   localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(next));
   return created;
 }
+
+// Fetch sanitized published records for extended Chennai metro belt (Tambaram & Ambattur corridors)
+export async function fetchChennaiMetroBeltRecords() {
+  if (isSupabaseConfigured && supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('published_accident_records')
+        .select('*')
+        .in('admin_district_id', ['dist-chengalpattu', 'dist-thiruvallur'])
+        .order('accident_date', { ascending: false })
+        .limit(500);
+      if (error) throw error;
+      if (data && data.length > 0) {
+        return data.map(mapPublishedRow);
+      }
+    } catch {
+      // Fallback to local store below
+    }
+  }
+  const { records } = getMergedLocalStore();
+  return records.filter(
+    (r) =>
+      r.isPublished &&
+      (r.adminDistrictId === 'dist-chengalpattu' || r.adminDistrictId === 'dist-thiruvallur')
+  );
+}

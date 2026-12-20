@@ -5,6 +5,7 @@ import { AuthProvider } from './context/AuthContext';
 import { PublicDataProvider } from './context/PublicDataContext';
 import PublicLayout from './components/public/PublicLayout';
 import HomePage from './pages/public/HomePage';
+import PublicAccidentFlashcardsPage from './pages/public/PublicAccidentFlashcardsPage';
 import DistrictsDirectoryPage from './pages/public/DistrictsDirectoryPage';
 import DistrictDetailPage from './pages/public/DistrictDetailPage';
 import CompareDistrictsPage from './pages/public/CompareDistrictsPage';
@@ -77,6 +78,7 @@ export default function App() {
                 {/* PUBLIC PORTAL ROUTES (No Login Required) */}
                 <Route element={<PublicShell />}>
                   <Route path="/" element={<HomePage />} />
+                  <Route path="/accidents" element={<PublicAccidentFlashcardsPage />} />
                   <Route path="/privacy" element={<PrivacyPage />} />
                   <Route path="/unauthorized" element={<UnauthorizedPage />} />
                 </Route>
