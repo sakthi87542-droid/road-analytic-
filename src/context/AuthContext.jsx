@@ -8,6 +8,10 @@ const AuthContext = createContext(null);
 const SESSION_PROFILE_KEY = 'tn_police_active_profile_v2';
 const USERS_KEY = 'tn_road_safety_v2_users';
 
+export function getDefaultPoliceRoute(user) {
+  return user?.role === 'station_officer' ? '/police/accidents/new' : '/police/approvals';
+}
+
 function mapProfile(p) {
   return {
     id: p.id,

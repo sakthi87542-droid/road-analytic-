@@ -9,7 +9,6 @@ import {
   FilePlus2,
   FileText,
   History,
-  LayoutDashboard,
   LogOut,
   MapPin,
   Menu,
@@ -22,7 +21,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
+import { getDefaultPoliceRoute, useAuth } from '../../context/AuthContext';
 import { usePublicData } from '../../context/PublicDataContext';
 import { ROLE_LABELS } from '../../data/demoDataset';
 import { getDistrictName, getStationById } from '../../data/tamilNaduHierarchy';
@@ -102,7 +101,6 @@ export default function PoliceLayout() {
     if (!user) return [];
     const r = user.role;
     return [
-      { to: '/police/dashboard', label: 'Dashboard', icon: LayoutDashboard, show: true },
       {
         to: '/police/accidents/new',
         label: 'Add Accident',
@@ -149,7 +147,7 @@ export default function PoliceLayout() {
       }`}
     >
       <div className="h-16 px-4 border-b border-[#263D34] flex items-center justify-between gap-2">
-        <Link to="/police/dashboard" className="flex items-center gap-2.5 min-w-0">
+        <Link to={getDefaultPoliceRoute(user)} className="flex items-center gap-2.5 min-w-0">
           <BrandLogo className="w-8 h-8 shrink-0" dark />
           {(isMobile || !collapsed) && (
             <div className="min-w-0">
@@ -263,8 +261,9 @@ export default function PoliceLayout() {
                   value={globalSearch}
                   onChange={(e) => {
                     setGlobalSearch(e.target.value);
-                    if (e.target.value.trim() && location.pathname === '/police/dashboard') {
-                      navigate('/police/approvals');
+                    const targetRoute = user.role === 'station_officer' ? '/police/drafts' : '/police/approvals';
+                    if (e.target.value.trim() && location.pathname !== targetRoute) {
+                      navigate(targetRoute);
                     }
                   }}
                   placeholder="Search Accident ID or road..."

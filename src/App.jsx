@@ -1,8 +1,8 @@
 import React from 'react';
-import { BrowserRouter, Outlet, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { LanguageProvider } from './context/LanguageContext';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, getDefaultPoliceRoute, useAuth } from './context/AuthContext';
 import { PublicDataProvider } from './context/PublicDataContext';
 import PublicLayout from './components/public/PublicLayout';
 import HomePage from './pages/public/HomePage';
@@ -18,7 +18,6 @@ import {
 } from './pages/public/PublicExtraPages';
 import PoliceLoginPage from './pages/police/PoliceLoginPage';
 import PoliceLayout, { ProtectedPoliceRoute } from './components/police/PoliceLayout';
-import PoliceDashboardPage from './pages/police/PoliceDashboardPage';
 import PoliceMultiStepFormPage from './pages/police/PoliceMultiStepFormPage';
 import PoliceRoadDatabasePage from './pages/police/PoliceRoadDatabasePage';
 import {
@@ -69,6 +68,11 @@ function PublicShell() {
   );
 }
 
+function PoliceDefaultRedirect() {
+  const { user } = useAuth();
+  return <Navigate to={getDefaultPoliceRoute(user)} replace />;
+}
+
 export default function App() {
   return (
     <AppErrorBoundary>
@@ -93,7 +97,8 @@ export default function App() {
                 {/* PROTECTED POLICE MANAGEMENT PORTAL */}
                 <Route element={<ProtectedPoliceRoute />}>
                   <Route element={<PoliceLayout />}>
-                    <Route path="/police/dashboard" element={<PoliceDashboardPage />} />
+                    <Route path="/police" element={<PoliceDefaultRedirect />} />
+                    <Route path="/police/dashboard" element={<PoliceDefaultRedirect />} />
                     <Route path="/police/accidents/new" element={<PoliceMultiStepFormPage />} />
                     <Route path="/police/accidents/:id" element={<PoliceRecordDetailPage />} />
                     <Route path="/police/accidents/:id/edit" element={<PoliceMultiStepFormPage />} />

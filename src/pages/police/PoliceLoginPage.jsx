@@ -10,7 +10,7 @@ import {
   ShieldCheck,
   UserCheck,
 } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
+import { getDefaultPoliceRoute, useAuth } from '../../context/AuthContext';
 import BrandLogo from '../../components/common/BrandLogo';
 
 export default function PoliceLoginPage() {
@@ -32,7 +32,7 @@ export default function PoliceLoginPage() {
   const [submitting, setSubmitting] = useState(false);
 
   if (user) {
-    return <Navigate to="/police/dashboard" replace />;
+    return <Navigate to={getDefaultPoliceRoute(user)} replace />;
   }
 
   async function handleSubmit(e) {
@@ -41,8 +41,8 @@ export default function PoliceLoginPage() {
     setInfoMsg('');
     setSubmitting(true);
     try {
-      await login(identifier, password, remember);
-      navigate('/police/dashboard', { replace: true });
+      const signedInUser = await login(identifier, password, remember);
+      navigate(getDefaultPoliceRoute(signedInUser), { replace: true });
     } catch (err) {
       setError(err.message || 'Authentication failed.');
     } finally {

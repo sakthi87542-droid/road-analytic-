@@ -28,7 +28,7 @@ import {
   WEATHER_CONDITIONS,
   computeSeverity,
 } from '../../data/demoDataset';
-import { useAuth } from '../../context/AuthContext';
+import { getDefaultPoliceRoute, useAuth } from '../../context/AuthContext';
 import { usePoliceData } from '../../components/police/PoliceLayout';
 import {
   createPoliceAccidentRecord,
@@ -565,7 +565,7 @@ export default function PoliceMultiStepFormPage() {
                   <ChevronLeft className="w-4 h-4" /> Previous
                 </button>
               )}
-              <button type="button" onClick={() => navigate('/police/dashboard')} className="px-4 py-2 rounded-xl border border-[#263D34] bg-[#0B1713] text-xs sm:text-sm font-semibold text-[#A5B5AE] hover:text-[#F5F7F6]">
+              <button type="button" onClick={() => navigate(getDefaultPoliceRoute(user))} className="px-4 py-2 rounded-xl border border-[#263D34] bg-[#0B1713] text-xs sm:text-sm font-semibold text-[#A5B5AE] hover:text-[#F5F7F6]">
                 Cancel
               </button>
             </div>

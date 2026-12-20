@@ -13,7 +13,7 @@ import {
 import BrandLogo from '../common/BrandLogo';
 import { useLanguage } from '../../context/LanguageContext';
 import { usePublicData } from '../../context/PublicDataContext';
-import { useAuth } from '../../context/AuthContext';
+import { getDefaultPoliceRoute, useAuth } from '../../context/AuthContext';
 
 export default function PublicLayout({ children }) {
   const { lang, toggleLang, t, a11y, toggleLargeText, toggleHighContrast } = useLanguage();
@@ -135,7 +135,7 @@ export default function PublicLayout({ children }) {
           {/* Right: Police Login Button + Mobile Menu Button */}
           <div className="flex items-center gap-2 shrink-0">
             <Link
-              to={user ? '/police/dashboard' : '/police/login'}
+              to={user ? getDefaultPoliceRoute(user) : '/police/login'}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#00C99A] hover:bg-[#A6FFE0] text-[#050B09] text-xs sm:text-sm font-bold shadow-[0_0_24px_-8px_rgba(0,201,154,0.65)] transition"
             >
               <Lock className="w-3.5 h-3.5" />

@@ -31,7 +31,7 @@ import {
   VEHICLE_CATEGORIES,
   WORKFLOW_STATUSES,
 } from '../../data/demoDataset';
-import { useAuth } from '../../context/AuthContext';
+import { getDefaultPoliceRoute, useAuth } from '../../context/AuthContext';
 import { usePoliceData } from '../../components/police/PoliceLayout';
 import {
   createLocalDemoAccount,
@@ -319,8 +319,8 @@ export function PoliceRecordDetailPage() {
     return (
       <div className="bg-[#101C18] rounded-2xl border border-[#263D34] p-8 text-center space-y-3">
         <h2 className="text-xl font-bold text-[#F5F7F6]">Record Not Found or Outside Jurisdiction</h2>
-        <Link to="/police/dashboard" className="inline-block px-4 py-2 rounded-lg bg-[#00C99A] text-[#050B09] text-xs font-bold">
-          Back to Dashboard
+        <Link to={getDefaultPoliceRoute(user)} className="inline-block px-4 py-2 rounded-lg bg-[#00C99A] text-[#050B09] text-xs font-bold">
+          Back to Police Portal
         </Link>
       </div>
     );

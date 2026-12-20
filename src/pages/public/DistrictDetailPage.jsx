@@ -112,7 +112,7 @@ export default function DistrictDetailPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
       <div className="bg-[#101C18] rounded-2xl border border-[#263D34] p-6 shadow-lg space-y-5">
         <nav className="text-xs text-[#A5B5AE] flex flex-wrap items-center gap-1.5" aria-label="Breadcrumb">
-          <Link to="/police/dashboard" className="hover:text-[#A6FFE0] font-medium">Police Dashboard</Link>
+          <Link to="/police/approvals" className="hover:text-[#A6FFE0] font-medium">Police Portal</Link>
           <span>&gt;</span>
           <Link to="/police/areas" className="hover:text-[#A6FFE0] font-medium">Chennai Areas</Link>
           <span>&gt;</span>
