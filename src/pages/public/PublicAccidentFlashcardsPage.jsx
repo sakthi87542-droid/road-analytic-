@@ -1,82 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Activity, CalendarDays, CarFront, HeartPulse, MapPin, ShieldCheck, Skull } from 'lucide-react';
 import { usePublicData } from '../../context/PublicDataContext';
+import { CHENNAI_FLASHCARD_LOCATIONS } from '../../data/chennaiFlashcardsData';
 import { fetchChennaiMetroBeltRecords } from '../../services/dataService';
-
-const CHENNAI_FLASHCARD_LOCATIONS = [
-  {
-    key: 'velachery',
-    label: 'Velachery',
-    corridor: 'Velachery Bypass & 100ft Road',
-    match: (r) => r.generalLocation === 'Velachery',
-  },
-  {
-    key: 'guindy',
-    label: 'Guindy',
-    corridor: 'Kathipara Interchange & GST Road',
-    match: (r) => r.generalLocation === 'Guindy',
-  },
-  {
-    key: 't-nagar',
-    label: 'T. Nagar',
-    corridor: 'Usman Road & Anna Salai',
-    match: (r) => r.generalLocation === 'T Nagar',
-  },
-  {
-    key: 'anna-nagar',
-    label: 'Anna Nagar',
-    corridor: '2nd Avenue & Roundtana',
-    match: (r) => r.generalLocation === 'Anna Nagar',
-  },
-  {
-    key: 'tambaram',
-    label: 'Tambaram',
-    corridor: 'Tambaram–GST Highway Corridor',
-    match: (r) => r.adminDistrictId === 'dist-chengalpattu',
-  },
-  {
-    key: 'adyar',
-    label: 'Adyar',
-    corridor: 'Sardar Patel Road & LB Road',
-    match: (r) => r.generalLocation === 'Adyar',
-  },
-  {
-    key: 'egmore',
-    label: 'Egmore',
-    corridor: 'Poonamallee High Road',
-    match: (r) => r.generalLocation === 'Egmore',
-  },
-  {
-    key: 'nungambakkam',
-    label: 'Nungambakkam',
-    corridor: 'Valluvar Kottam High Road',
-    match: (r) => r.generalLocation === 'Nungambakkam',
-  },
-  {
-    key: 'thiruvanmiyur',
-    label: 'Thiruvanmiyur',
-    corridor: 'East Coast Road & OMR Junction',
-    match: (r) => r.generalLocation === 'Thiruvanmiyur',
-  },
-  {
-    key: 'royapuram',
-    label: 'Royapuram',
-    corridor: 'Ennore High Road',
-    match: (r) => r.generalLocation === 'Royapuram',
-  },
-  {
-    key: 'mylapore',
-    label: 'Mylapore',
-    corridor: 'Kamarajar Salai & Luz Corner',
-    match: (r) => r.generalLocation === 'Mylapore',
-  },
-  {
-    key: 'ambattur',
-    label: 'Ambattur',
-    corridor: 'CTH Road & Ambattur Industrial Estate',
-    match: (r) => r.adminDistrictId === 'dist-thiruvallur',
-  },
-];
 
 export default function PublicAccidentFlashcardsPage() {
   const { records, loading } = usePublicData();
