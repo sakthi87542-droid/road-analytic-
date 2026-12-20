@@ -5,8 +5,7 @@ export default {
     extend: {
       fontFamily: {
         sans: ['Inter', 'Noto Sans Tamil', 'system-ui', '-apple-system', 'sans-serif'],
-        display: ['Clash Display', 'Space Grotesk', 'Noto Sans Tamil', 'Inter', 'system-ui', 'sans-serif'],
-        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        display: ['Plus Jakarta Sans', 'Noto Sans Tamil', 'Inter', 'system-ui', 'sans-serif'],
         tamil: ['Noto Sans Tamil', 'Inter', 'sans-serif'],
       },
       colors: {

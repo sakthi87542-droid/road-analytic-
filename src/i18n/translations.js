@@ -41,8 +41,8 @@ export const TRANSLATIONS = {
     },
     hero: {
       eyebrow: 'CHENNAI ROAD SAFETY INTELLIGENCE',
-      titleBefore: 'Chennai Road ',
-      titleHighlight: 'Accident Analysis',
+      titleBefore: 'Chennai ',
+      titleHighlight: 'Road Accident Analysis',
       subtitle:
         'Explore area-wise accident information across Chennai, discover road safety trends and stay informed about your neighbourhood.',
       searchPlaceholder: 'Search or select a Chennai area (e.g. Anna Nagar, Guindy)...',
@@ -161,8 +161,8 @@ export const TRANSLATIONS = {
     },
     hero: {
       eyebrow: 'சென்னை சாலை பாதுகாப்பு நுண்ணறிவு',
-      titleBefore: 'சென்னை சாலை ',
-      titleHighlight: 'விபத்து பகுப்பாய்வு',
+      titleBefore: 'சென்னை ',
+      titleHighlight: 'சாலை விபத்து பகுப்பாய்வு',
       subtitle:
         'சென்னை பகுதி வாரியான விபத்து தகவல்கள், சாலை பாதுகாப்பு போக்குகள் மற்றும் உங்கள் பகுதி விவரங்களை அறியுங்கள்.',
       searchPlaceholder: 'சென்னை பகுதியைத் தேடுங்கள் (எ.கா. அண்ணா நகர், கிண்டி)...',

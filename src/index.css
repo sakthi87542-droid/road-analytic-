@@ -13,19 +13,11 @@
     font-family: 'Inter', 'Noto Sans Tamil', system-ui, -apple-system, sans-serif;
     background-color: #050B09;
     color: #F5F7F6;
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     overflow-x: hidden;
   }
 
   h1, h2, h3, h4, .font-display {
-    font-family: 'Clash Display', 'Space Grotesk', 'Noto Sans Tamil', 'Inter', system-ui, sans-serif;
-    letter-spacing: -0.03em;
-    font-variant-numeric: tabular-nums;
-  }
-
-  code, .font-mono {
-    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-    font-variant-numeric: tabular-nums;
+    font-family: 'Plus Jakarta Sans', 'Noto Sans Tamil', 'Inter', system-ui, sans-serif;
   }
 
   :focus-visible {
