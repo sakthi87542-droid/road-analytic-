@@ -4,10 +4,10 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Outfit', 'Noto Sans Tamil', 'system-ui', '-apple-system', 'sans-serif'],
-        display: ['Space Grotesk', 'Noto Sans Tamil', 'Outfit', 'system-ui', 'sans-serif'],
+        sans: ['Inter', 'Noto Sans Tamil', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['Clash Display', 'Space Grotesk', 'Noto Sans Tamil', 'Inter', 'system-ui', 'sans-serif'],
         mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
-        tamil: ['Noto Sans Tamil', 'Outfit', 'sans-serif'],
+        tamil: ['Noto Sans Tamil', 'Inter', 'sans-serif'],
       },
       colors: {
         primary: '#050B09',

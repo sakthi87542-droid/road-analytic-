@@ -109,9 +109,9 @@ export default function HomePage() {
               {t.hero.eyebrow}
             </span>
 
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-display font-extrabold leading-tight tracking-tight text-[#F5F7F6]">
-              {t.hero.titleBefore}
-              <span className="bg-gradient-to-r from-[#A6FFE0] via-[#00C99A] to-[#A6FFE0] bg-clip-text text-transparent">
+            <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-6xl xl:text-[4rem] leading-[1.06] tracking-[-0.035em] text-[#FFFFFF]">
+              <span className="text-white">{t.hero.titleBefore}</span>
+              <span className="bg-gradient-to-r from-[#A6FFE0] via-[#7DFFCF] to-[#00C99A] bg-clip-text text-transparent drop-shadow-[0_0_24px_rgba(166,255,224,0.18)]">
                 {t.hero.titleHighlight}
               </span>
             </h1>
