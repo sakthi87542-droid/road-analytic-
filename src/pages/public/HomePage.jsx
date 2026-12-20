@@ -239,11 +239,8 @@ export default function HomePage() {
         aria-label="Emergency ambulance and road safety helpline ticker"
         className="max-w-7xl mx-auto px-4 sm:px-6 pt-6"
       >
-        <div className="bg-transparent text-[#F5F7F6] overflow-hidden flex items-center gap-3 sm:gap-5">
-          <div className="bg-transparent py-2 flex items-center gap-2 shrink-0 z-10 font-display font-bold text-[11px] sm:text-xs uppercase tracking-wider text-[#F87171]">
-            <Siren className="w-4 h-4 animate-pulse shrink-0 text-[#F87171]" />
-            <span className="whitespace-nowrap">Emergency &amp; Road Safety</span>
-          </div>
+        <div className="bg-transparent text-[#F5F7F6] overflow-hidden flex items-center gap-3">
+          <Siren className="w-4 h-4 animate-pulse shrink-0 text-[#F87171]" aria-hidden="true" />
 
           <div className="flex-1 overflow-hidden relative flex items-center py-2">
             <div className="animate-safety-marquee items-center">
