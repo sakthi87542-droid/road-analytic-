@@ -135,7 +135,7 @@ export function PoliceAccidentsListPage({ filterMode = 'all', title = 'Authorize
   }
 
   return (
-    <div className="space-y-5">
+    <div className="w-full flex-1 flex flex-col space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-display font-bold text-[#F5F7F6]">
@@ -317,7 +317,7 @@ export function PoliceRecordDetailPage() {
   const rec = records.find((r) => r.id === id);
   if (!rec) {
     return (
-      <div className="bg-[#101C18] rounded-2xl border border-[#263D34] p-8 text-center space-y-3">
+      <div className="w-full flex-1 flex flex-col items-center justify-center bg-[#101C18] rounded-2xl border border-[#263D34] p-6 text-center space-y-3">
         <h2 className="text-xl font-bold text-[#F5F7F6]">Record Not Found or Outside Jurisdiction</h2>
         <Link to={getDefaultPoliceRoute(user)} className="inline-block px-4 py-2 rounded-lg bg-[#00C99A] text-[#050B09] text-xs font-bold">
           Back to Police Portal
@@ -345,7 +345,7 @@ export function PoliceRecordDetailPage() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="w-full flex-1 flex flex-col space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button type="button" onClick={() => navigate(-1)} className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#A6FFE0] hover:text-[#00C99A]">
           <ArrowLeft className="w-4 h-4" /> Back
@@ -477,7 +477,7 @@ export function PoliceStationsPage() {
   const stations = POLICE_STATIONS.filter((s) => s.adminDistrictId === 'dist-chennai');
 
   return (
-    <div className="space-y-6">
+    <div className="w-full flex-1 flex flex-col space-y-4">
       <div className="bg-[#101C18] rounded-2xl border border-[#263D34] p-5 shadow-lg">
         <h2 className="text-lg font-display font-bold text-[#F5F7F6] flex items-center gap-2">
           <GitBranch className="w-5 h-5 text-[#00C99A]" />
@@ -529,7 +529,7 @@ export function PoliceReportsPage() {
   const scopeLabel = 'Chennai District';
 
   return (
-    <div className="bg-[#101C18] rounded-2xl border border-[#263D34] p-6 shadow-lg space-y-4">
+    <div className="w-full flex-1 bg-[#101C18] rounded-2xl border border-[#263D34] p-4 sm:p-5 shadow-lg space-y-4">
       <h2 className="text-xl font-display font-bold text-[#F5F7F6]">Police Operational Report Exports</h2>
       <p className="text-xs sm:text-sm text-[#A5B5AE]">
         Export {records.length.toLocaleString('en-IN')} authorized records ({scopeLabel}) to PDF, CSV, or Excel.
@@ -552,7 +552,7 @@ export function PoliceReportsPage() {
 export function PoliceAuditPage() {
   const { auditLogs } = usePoliceData();
   return (
-    <div className="bg-[#101C18] rounded-2xl border border-[#263D34] p-6 shadow-lg space-y-4">
+    <div className="w-full flex-1 bg-[#101C18] rounded-2xl border border-[#263D34] p-4 sm:p-5 shadow-lg space-y-4">
       <h2 className="text-xl font-display font-bold text-[#F5F7F6] flex items-center gap-2">
         <History className="w-5 h-5 text-[#00C99A]" />
         Immutable Audit History ({auditLogs.length})
@@ -607,8 +607,8 @@ export function PoliceUsersPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="bg-[#101C18] rounded-2xl border border-[#263D34] p-6 shadow-lg space-y-4">
+    <div className="w-full flex-1 flex flex-col space-y-4">
+      <div className="w-full flex-1 bg-[#101C18] rounded-2xl border border-[#263D34] p-4 sm:p-5 shadow-lg space-y-4">
         <h2 className="text-xl font-display font-bold text-[#F5F7F6] flex items-center gap-2">
           <Users className="w-5 h-5 text-[#00C99A]" />
           State Administrator — Officer &amp; Jurisdiction Management
@@ -666,7 +666,7 @@ export function PoliceSettingsPage() {
   const [done, setDone] = useState(false);
 
   return (
-    <div className="bg-[#101C18] rounded-2xl border border-[#263D34] p-6 shadow-lg space-y-5">
+    <div className="w-full flex-1 bg-[#101C18] rounded-2xl border border-[#263D34] p-4 sm:p-5 shadow-lg space-y-5">
       <h2 className="text-xl font-display font-bold text-[#F5F7F6]">Portal Settings &amp; Security</h2>
       <div className="grid sm:grid-cols-2 gap-4 text-xs bg-[#0B1713] rounded-xl p-4 border border-[#263D34] text-[#F5F7F6]">
         <div><span className="text-[#A5B5AE] block">Officer</span><strong>{user.fullName}</strong></div>

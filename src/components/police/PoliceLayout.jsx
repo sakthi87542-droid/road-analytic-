@@ -235,9 +235,9 @@ export default function PoliceLayout() {
     <PoliceDataContext.Provider
       value={{ records, auditLogs, notifications, loading, error, globalSearch, syncAllData }}
     >
-      <div className="min-h-screen flex bg-[#050B09] text-[#F5F7F6]">
+      <div className="min-h-screen w-full flex bg-[#050B09] text-[#F5F7F6] overflow-x-hidden">
         {/* Desktop Sidebar */}
-        <aside className="hidden lg:block shrink-0">{sidebarContent(false)}</aside>
+        <aside className="hidden lg:block shrink-0 sticky top-0 h-screen">{sidebarContent(false)}</aside>
 
         {/* Mobile Drawer */}
         {mobileOpen && (
@@ -248,7 +248,7 @@ export default function PoliceLayout() {
         )}
 
         {/* Right Main Column */}
-        <div className="flex-1 flex flex-col min-w-0">
+        <div className="flex-1 flex flex-col min-w-0 min-h-screen">
           {/* Top Header */}
           <header className="sticky top-0 z-30 bg-[#0B1713]/95 backdrop-blur-md border-b border-[#263D34] px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -356,9 +356,9 @@ export default function PoliceLayout() {
           </header>
 
           {/* Main Content Outlet */}
-          <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
+          <main className="flex-1 w-full min-h-[calc(100vh-4rem)] flex flex-col p-2.5 sm:p-3 overflow-x-hidden">
             {error && (
-              <div className="mb-4 rounded-xl bg-red-500/15 border border-red-500/40 p-4 text-sm text-red-200">
+              <div className="mb-3 rounded-xl bg-red-500/15 border border-red-500/40 p-4 text-sm text-red-200">
                 {error}
               </div>
             )}

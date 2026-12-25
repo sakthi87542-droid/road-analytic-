@@ -258,7 +258,7 @@ export default function PoliceRoadDatabasePage() {
 
   if (error || !data) {
     return (
-      <div className="bg-[#101C18] rounded-2xl border border-red-500/40 p-8 text-center space-y-3">
+      <div className="w-full flex-1 flex flex-col items-center justify-center bg-[#101C18] rounded-2xl border border-red-500/40 p-6 text-center space-y-3">
         <AlertTriangle className="w-8 h-8 text-[#F87171] mx-auto" />
         <h2 className="font-display font-bold text-lg text-[#F5F7F6]">GCC Road Database Error</h2>
         <p className="text-sm text-[#A5B5AE]">{error}</p>
@@ -274,9 +274,9 @@ export default function PoliceRoadDatabasePage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="w-full flex-1 flex flex-col space-y-5">
       {/* Header Banner */}
-      <div className="bg-gradient-to-br from-[#0B1713] via-[#101C18] to-[#081F18] text-[#F5F7F6] rounded-2xl border border-[#263D34] p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-lg">
+      <div className="bg-gradient-to-br from-[#0B1713] via-[#101C18] to-[#081F18] text-[#F5F7F6] rounded-2xl border border-[#263D34] p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-lg">
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-1.5">
             <span className="px-2 py-0.5 rounded bg-[#00C99A]/15 text-[#A6FFE0] border border-[#00C99A]/35 text-[11px] font-semibold">

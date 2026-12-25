@@ -42,7 +42,7 @@ export default function DistrictsDirectoryPage() {
   });
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+    <div className="w-full flex-1 flex flex-col space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-display font-bold text-[#F5F7F6]">

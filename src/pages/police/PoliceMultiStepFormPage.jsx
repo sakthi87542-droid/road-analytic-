@@ -244,14 +244,14 @@ export default function PoliceMultiStepFormPage() {
 
   if (submittedResult) {
     return (
-      <div className="max-w-2xl mx-auto bg-[#101C18] rounded-2xl border border-[#00C99A]/40 p-8 shadow-xl text-center space-y-5">
+      <div className="w-full flex-1 flex flex-col items-center justify-center bg-[#101C18] rounded-2xl border border-[#00C99A]/40 p-5 sm:p-6 shadow-xl text-center space-y-5">
         <CheckCircle2 className="w-14 h-14 text-[#00C99A] mx-auto" />
         <h2 className="text-2xl font-display font-bold text-[#F5F7F6]">
           {submittedResult.revisionCreated
             ? 'Proposed correction submitted for review.'
             : 'Accident report submitted successfully.'}
         </h2>
-        <div className="bg-[#0B1713] rounded-xl p-4 border border-[#263D34] text-xs sm:text-sm grid grid-cols-3 gap-3 text-left text-[#F5F7F6]">
+        <div className="w-full max-w-4xl bg-[#0B1713] rounded-xl p-4 border border-[#263D34] text-xs sm:text-sm grid grid-cols-1 sm:grid-cols-3 gap-3 text-left text-[#F5F7F6]">
           <div>
             <span className="text-[#A5B5AE] block text-[11px] uppercase font-bold">Accident ID</span>
             <span className="font-mono font-bold text-[#A6FFE0]">{submittedResult.accidentId}</span>
@@ -299,8 +299,8 @@ export default function PoliceMultiStepFormPage() {
   const stationLocked = user.role === 'station_officer';
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <div className="bg-[#101C18] rounded-2xl border border-[#263D34] p-6 shadow-lg space-y-6">
+    <div className="w-full flex-1 flex flex-col">
+      <div className="w-full flex-1 flex flex-col bg-[#101C18] rounded-2xl border border-[#263D34] p-4 sm:p-5 shadow-lg space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#263D34]">
           <div>
             <h2 className="text-xl font-display font-bold text-[#F5F7F6]">
@@ -344,10 +344,10 @@ export default function PoliceMultiStepFormPage() {
           </div>
         )}
 
-        <form onSubmit={(e) => e.preventDefault()} className="space-y-5">
+        <form onSubmit={(e) => e.preventDefault()} className="flex-1 flex flex-col justify-between space-y-5">
           {/* STEP 1: LOCATION & BASIC INFO */}
           {step === 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <div>
                 <label className="block text-xs font-bold text-[#A5B5AE] uppercase mb-1">State</label>
                 <input type="text" readOnly value="Tamil Nadu" className="w-full rounded-xl border border-[#263D34] bg-[#050B09] text-[#A5B5AE] px-3 py-2 text-sm" />
@@ -416,7 +416,7 @@ export default function PoliceMultiStepFormPage() {
                 {errors.roadName && <p className="text-xs text-[#F87171] mt-1">{errors.roadName.message}</p>}
               </div>
 
-              <div className="sm:col-span-2">
+              <div className="sm:col-span-2 lg:col-span-1">
                 <label className="block text-xs font-bold text-[#A5B5AE] uppercase mb-1">Road Type *</label>
                 <select {...register('roadType')} className="w-full rounded-xl border border-[#263D34] px-3 py-2 text-sm bg-[#0B1713] text-[#F5F7F6] focus:border-[#00C99A] outline-none">
                   {ROAD_TYPES.map((rt) => <option key={rt} value={rt}>{rt}</option>)}
@@ -537,7 +537,7 @@ export default function PoliceMultiStepFormPage() {
           {/* STEP 4: REVIEW & SUBMIT */}
           {step === 3 && (
             <div className="space-y-4">
-              <div className="rounded-2xl bg-[#0B1713] border border-[#263D34] p-5 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm text-[#F5F7F6]">
+              <div className="rounded-2xl bg-[#0B1713] border border-[#263D34] p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs sm:text-sm text-[#F5F7F6]">
                 <p><strong className="text-[#A5B5AE]">District:</strong> {getDistrictName(values.adminDistrictId)}</p>
                 <p><strong className="text-[#A5B5AE]">Police Station:</strong> {selectedStation?.name}</p>
                 <p><strong className="text-[#A5B5AE]">Date &amp; Time:</strong> {values.accidentDate} at {values.accidentTime}</p>
@@ -546,8 +546,8 @@ export default function PoliceMultiStepFormPage() {
                 <p><strong className="text-[#A5B5AE]">Type / Severity:</strong> {values.accidentType} &bull; <strong className="text-[#A6FFE0]">{computedSeverity}</strong></p>
                 <p><strong className="text-[#A5B5AE]">Injured / Fatalities:</strong> {values.injuredCount} Injured, {values.fatalityCount} Fatal</p>
                 <p><strong className="text-[#A5B5AE]">Weather / Road:</strong> {values.weatherConditions} / {values.roadConditions}</p>
-                <p className="sm:col-span-2"><strong className="text-[#A5B5AE]">Public Summary:</strong> {values.publicSummary}</p>
-                <p className="sm:col-span-2"><strong className="text-[#A5B5AE]">Internal Description:</strong> {values.internalDescription}</p>
+                <p className="sm:col-span-2 lg:col-span-3"><strong className="text-[#A5B5AE]">Public Summary:</strong> {values.publicSummary}</p>
+                <p className="sm:col-span-2 lg:col-span-3"><strong className="text-[#A5B5AE]">Internal Description:</strong> {values.internalDescription}</p>
               </div>
               {editingRecord?.isPublished && (
                 <p className="text-xs text-amber-300 bg-amber-500/15 border border-amber-400/35 rounded-xl p-3">

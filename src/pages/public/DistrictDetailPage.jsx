@@ -68,7 +68,7 @@ export default function DistrictDetailPage() {
 
   if (!isValid) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-16 text-center space-y-4">
+      <div className="w-full flex-1 flex flex-col items-center justify-center p-6 text-center space-y-4">
         <h1 className="text-2xl font-display font-bold text-[#F5F7F6]">Chennai Area Not Found</h1>
         <p className="text-sm text-[#A5B5AE]">Only Chennai District and its 10 traffic areas are active in this portal.</p>
         <Link to="/police/areas" className="inline-block px-4 py-2 rounded-lg bg-[#00C99A] text-[#050B09] text-sm font-bold">
@@ -109,8 +109,8 @@ export default function DistrictDetailPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
-      <div className="bg-[#101C18] rounded-2xl border border-[#263D34] p-6 shadow-lg space-y-5">
+    <div className="w-full flex-1 flex flex-col space-y-5">
+      <div className="bg-[#101C18] rounded-2xl border border-[#263D34] p-4 sm:p-5 shadow-lg space-y-5">
         <nav className="text-xs text-[#A5B5AE] flex flex-wrap items-center gap-1.5" aria-label="Breadcrumb">
           <Link to="/police/approvals" className="hover:text-[#A6FFE0] font-medium">Police Portal</Link>
           <span>&gt;</span>

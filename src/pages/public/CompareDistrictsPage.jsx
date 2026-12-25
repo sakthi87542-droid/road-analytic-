@@ -62,7 +62,7 @@ export default function CompareDistrictsPage() {
   }, [selectedAreas, records, getLocalizedDistrictName]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+    <div className="w-full flex-1 flex flex-col space-y-5">
       <div>
         <h1 className="text-2xl sm:text-3xl font-display font-bold text-[#F5F7F6] flex items-center gap-2">
           <Scale className="w-6 h-6 text-[#00C99A]" />
