@@ -146,19 +146,43 @@ export default function PoliceLayout() {
         !isMobile && collapsed ? 'w-16' : 'w-64'
       }`}
     >
-      <div className="h-16 px-4 border-b border-[#263D34] flex items-center justify-between gap-2">
-        <Link to={getDefaultPoliceRoute(user)} className="flex items-center gap-2.5 min-w-0">
-          <BrandLogo className="w-8 h-8 shrink-0" dark />
-          {(isMobile || !collapsed) && (
+      <div
+        className={`h-16 border-b border-[#263D34] flex items-center transition-all duration-200 ${
+          !isMobile && collapsed ? 'px-2 justify-center' : 'px-4 justify-between gap-2'
+        }`}
+      >
+        {(isMobile || !collapsed) && (
+          <Link to={getDefaultPoliceRoute(user)} className="flex items-center gap-2.5 min-w-0">
+            <BrandLogo className="w-8 h-8 shrink-0" dark />
             <div className="min-w-0">
               <p className="font-display font-bold text-sm truncate text-[#F5F7F6]">Police Portal</p>
               <p className="text-[10px] text-[#00C99A] truncate">Chennai Road Safety</p>
             </div>
-          )}
-        </Link>
-        {isMobile && (
-          <button type="button" onClick={() => setMobileOpen(false)} className="p-1 text-[#A5B5AE] hover:text-[#F5F7F6]">
-            <X className="w-5 h-5" />
+          </Link>
+        )}
+
+        {isMobile ? (
+          <button
+            type="button"
+            onClick={() => setMobileOpen(false)}
+            className="p-2 rounded-lg border border-[#263D34] bg-[#101C18] text-[#A5B5AE] hover:text-[#F5F7F6] hover:border-[#00C99A] transition"
+            aria-label="Close sidebar"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setCollapsed((c) => !c)}
+            className="hidden lg:inline-flex p-2 rounded-lg border border-[#263D34] bg-[#101C18] text-[#F5F7F6] hover:border-[#00C99A] transition"
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            {collapsed ? (
+              <PanelLeftOpen className="w-4 h-4 transition-transform duration-200" />
+            ) : (
+              <PanelLeftClose className="w-4 h-4 transition-transform duration-200" />
+            )}
           </button>
         )}
       </div>
@@ -171,7 +195,9 @@ export default function PoliceLayout() {
               key={item.to}
               to={item.to}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition ${
+                `flex items-center py-2.5 rounded-xl text-xs font-semibold transition ${
+                  !isMobile && collapsed ? 'justify-center px-2' : 'gap-3 px-3'
+                } ${
                   isActive
                     ? 'bg-[#00C99A]/15 text-[#A6FFE0] border border-[#00C99A]/35 shadow-[0_0_16px_-6px_rgba(0,201,154,0.45)]'
                     : 'text-[#A5B5AE] hover:bg-[#101C18] hover:text-[#F5F7F6] border border-transparent'
@@ -193,7 +219,10 @@ export default function PoliceLayout() {
             await logout();
             navigate('/police/login');
           }}
-          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-red-300 hover:bg-red-500/15 transition"
+          className={`w-full flex items-center py-2 rounded-lg text-xs text-red-300 hover:bg-red-500/15 transition ${
+            !isMobile && collapsed ? 'justify-center px-2' : 'gap-2.5 px-3'
+          }`}
+          title="Logout"
         >
           <LogOut className="w-4 h-4 shrink-0" />
           {(isMobile || !collapsed) && <span>Logout</span>}
@@ -226,18 +255,10 @@ export default function PoliceLayout() {
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
-                className="lg:hidden p-2 rounded-lg border border-[#263D34] bg-[#101C18] text-[#F5F7F6]"
+                className="lg:hidden p-2 rounded-lg border border-[#263D34] bg-[#101C18] text-[#F5F7F6] hover:border-[#00C99A] transition"
                 aria-label="Open menu"
               >
                 <Menu className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setCollapsed((c) => !c)}
-                className="hidden lg:inline-flex p-2 rounded-lg border border-[#263D34] bg-[#101C18] text-[#F5F7F6] hover:border-[#00C99A]"
-                aria-label="Collapse sidebar"
-              >
-                {collapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
               </button>
 
               <h1 className="font-display font-bold text-sm sm:text-base text-[#F5F7F6] truncate">
