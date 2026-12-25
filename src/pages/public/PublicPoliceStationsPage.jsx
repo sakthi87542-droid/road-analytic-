@@ -3,24 +3,36 @@ import { Phone, ShieldCheck } from 'lucide-react';
 import { CHENNAI_FLASHCARD_LOCATIONS } from '../../data/chennaiFlashcardsData';
 import FlipCard from '../../components/public/FlipCard';
 
-export default function PublicPoliceStationsPage() {
+export default function PublicPoliceStationsPage({
+  sectionId = 'police-station-details',
+  embedded = false,
+}) {
   const [flippedStations, setFlippedStations] = useState({});
 
   function toggleCard(key) {
     setFlippedStations((prev) => ({ ...prev, [key]: !prev[key] }));
   }
 
+  const HeadingTag = embedded ? 'h2' : 'h1';
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+    <section
+      id={sectionId}
+      className={
+        embedded
+          ? 'max-w-7xl mx-auto px-4 sm:px-6 pt-16 scroll-mt-20 space-y-8'
+          : 'max-w-7xl mx-auto px-4 sm:px-6 py-10 scroll-mt-20 space-y-8'
+      }
+    >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#101C18] text-[#00C99A] text-[11px] font-bold uppercase tracking-wider border border-[#263D34]">
             <ShieldCheck className="w-3.5 h-3.5" />
             Verified Jurisdiction &amp; Contacts
           </span>
-          <h1 className="mt-2 text-2xl sm:text-3xl font-display font-extrabold text-[#F5F7F6]">
+          <HeadingTag className="mt-2 text-2xl sm:text-3xl font-display font-extrabold text-[#F5F7F6]">
             Police Station Details — Chennai Areas
-          </h1>
+          </HeadingTag>
           <p className="text-sm text-[#A5B5AE] mt-1">
             Tap any Chennai area card to rotate 180&deg; and reveal the Corporation Ward Number, Police Station Name, Police Zone, Official Contact Number, and Address.
           </p>
@@ -81,6 +93,6 @@ export default function PublicPoliceStationsPage() {
           />
         ))}
       </div>
-    </div>
+    </section>
   );
 }

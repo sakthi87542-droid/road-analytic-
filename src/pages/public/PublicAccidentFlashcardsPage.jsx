@@ -5,7 +5,10 @@ import { CHENNAI_FLASHCARD_LOCATIONS } from '../../data/chennaiFlashcardsData';
 import { fetchChennaiMetroBeltRecords } from '../../services/dataService';
 import FlipCard from '../../components/public/FlipCard';
 
-export default function PublicAccidentFlashcardsPage() {
+export default function PublicAccidentFlashcardsPage({
+  sectionId = 'accident-records',
+  embedded = false,
+}) {
   const { records, loading } = usePublicData();
   const [metroBeltRecords, setMetroBeltRecords] = useState([]);
   const [flippedCards, setFlippedCards] = useState({});
@@ -64,17 +67,26 @@ export default function PublicAccidentFlashcardsPage() {
     setFlippedCards((prev) => ({ ...prev, [key]: !prev[key] }));
   }
 
+  const HeadingTag = embedded ? 'h2' : 'h1';
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+    <section
+      id={sectionId}
+      className={
+        embedded
+          ? 'max-w-7xl mx-auto px-4 sm:px-6 pt-16 scroll-mt-20 space-y-8'
+          : 'max-w-7xl mx-auto px-4 sm:px-6 py-10 scroll-mt-20 space-y-8'
+      }
+    >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#101C18] border border-[#263D34] text-[#A6FFE0] text-[11px] font-bold uppercase tracking-wider">
             <Activity className="w-3.5 h-3.5 text-[#00C99A]" />
             Area-Wise 3D Flip Cards
           </span>
-          <h1 className="mt-2 text-2xl sm:text-3xl font-display font-extrabold text-[#F5F7F6]">
+          <HeadingTag className="mt-2 text-2xl sm:text-3xl font-display font-extrabold text-[#F5F7F6]">
             Accident Records — Chennai Locations
-          </h1>
+          </HeadingTag>
           <p className="text-sm text-[#A5B5AE] mt-1">
             Tap any Chennai area card to rotate 180&deg; and reveal basic accident details for that location.
           </p>
@@ -149,6 +161,6 @@ export default function PublicAccidentFlashcardsPage() {
           ))}
         </div>
       )}
-    </div>
+    </section>
   );
 }

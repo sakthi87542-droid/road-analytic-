@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowUp,
   Contrast,
@@ -21,23 +21,70 @@ export default function PublicLayout({ children }) {
   const { user } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showTopBtn, setShowTopBtn] = useState(false);
+  const [activeSection, setActiveSection] = useState('home');
   const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     setMobileMenuOpen(false);
-  }, [location.pathname]);
+  }, [location.pathname, location.hash]);
 
   useEffect(() => {
-    const onScroll = () => setShowTopBtn(window.scrollY > 420);
+    const onScroll = () => {
+      setShowTopBtn(window.scrollY > 420);
+      if (location.pathname !== '/') return;
+      const policeEl = document.getElementById('police-station-details');
+      const accEl = document.getElementById('accident-records');
+      const offset = 150;
+      if (policeEl && policeEl.getBoundingClientRect().top <= offset) {
+        setActiveSection('police-station-details');
+      } else if (accEl && accEl.getBoundingClientRect().top <= offset) {
+        setActiveSection('accident-records');
+      } else {
+        setActiveSection('home');
+      }
+    };
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [location.pathname]);
 
   const navLinks = [
-    { to: '/', label: t.nav.home, end: true },
-    { to: '/accidents', label: t.nav.records },
-    { to: '/police-stations', label: t.nav.policeStations },
+    { id: 'home', to: '/', sectionId: null, label: t.nav.home },
+    { id: 'accident-records', to: '/#accident-records', sectionId: 'accident-records', label: t.nav.records },
+    { id: 'police-station-details', to: '/#police-station-details', sectionId: 'police-station-details', label: t.nav.policeStations },
   ];
+
+  const handleSectionNav = useCallback(
+    (e, item) => {
+      setMobileMenuOpen(false);
+      if (location.pathname === '/') {
+        e.preventDefault();
+        if (!item.sectionId) {
+          setActiveSection('home');
+          if (location.hash) navigate('/', { replace: true });
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        const el = document.getElementById(item.sectionId);
+        if (el) {
+          setActiveSection(item.sectionId);
+          window.history.replaceState(null, '', `/#${item.sectionId}`);
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+    },
+    [location.pathname, location.hash, navigate]
+  );
+
+  const isNavItemActive = (item) => {
+    if (location.pathname === '/') {
+      return activeSection === item.id;
+    }
+    if (item.id === 'accident-records') return location.pathname === '/accidents';
+    if (item.id === 'police-station-details') return location.pathname === '/police-stations';
+    return false;
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#050B09] text-[#F5F7F6]">
@@ -102,7 +149,11 @@ export default function PublicLayout({ children }) {
       {/* B. Sticky Main Navigation Bar */}
       <header className="no-print sticky top-0 z-40 bg-[#0B1713]/90 backdrop-blur-xl border-b border-[#263D34]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <Link to="/" className="flex items-center gap-3 min-w-0">
+          <Link
+            to="/"
+            onClick={(e) => handleSectionNav(e, navLinks[0])}
+            className="flex items-center gap-3 min-w-0"
+          >
             <BrandLogo className="w-10 h-10 shrink-0" dark />
             <div className="min-w-0">
               <p className="font-display font-extrabold text-sm sm:text-base tracking-tight text-[#F5F7F6] leading-tight truncate">
@@ -114,22 +165,23 @@ export default function PublicLayout({ children }) {
 
           {/* Desktop Navigation */}
           <nav className="hidden lg:flex items-center gap-1.5" aria-label="Main Public Navigation">
-            {navLinks.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) =>
-                  `px-3.5 py-2 rounded-xl text-xs xl:text-sm font-semibold transition whitespace-nowrap ${
-                    isActive
+            {navLinks.map((item) => {
+              const active = isNavItemActive(item);
+              return (
+                <Link
+                  key={item.id}
+                  to={item.to}
+                  onClick={(e) => handleSectionNav(e, item)}
+                  className={`px-3.5 py-2 rounded-xl text-xs xl:text-sm font-semibold transition whitespace-nowrap ${
+                    active
                       ? 'bg-[#00C99A]/15 text-[#A6FFE0] border border-[#00C99A]/35 shadow-[0_0_18px_-6px_rgba(0,201,154,0.45)]'
                       : 'text-[#A5B5AE] hover:text-[#F5F7F6] hover:bg-[#101C18] border border-transparent'
-                  }`
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
 
           {/* Right: Police Login Button + Mobile Menu Button */}
@@ -156,22 +208,23 @@ export default function PublicLayout({ children }) {
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
           <div className="lg:hidden bg-[#0B1713] border-t border-[#263D34] px-4 py-3 space-y-1 shadow-xl">
-            {navLinks.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) =>
-                  `block px-3.5 py-2.5 rounded-xl text-sm font-semibold ${
-                    isActive
+            {navLinks.map((item) => {
+              const active = isNavItemActive(item);
+              return (
+                <Link
+                  key={item.id}
+                  to={item.to}
+                  onClick={(e) => handleSectionNav(e, item)}
+                  className={`block px-3.5 py-2.5 rounded-xl text-sm font-semibold ${
+                    active
                       ? 'bg-[#00C99A]/15 text-[#A6FFE0] border border-[#00C99A]/30'
                       : 'text-[#A5B5AE] hover:bg-[#101C18] hover:text-[#F5F7F6]'
-                  }`
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </div>
         )}
       </header>
@@ -204,9 +257,9 @@ export default function PublicLayout({ children }) {
               Quick Links
             </h3>
             <ul className="space-y-2 text-xs text-[#A5B5AE]">
-              <li><Link to="/" className="hover:text-[#A6FFE0] transition">{t.nav.home}</Link></li>
-              <li><Link to="/accidents" className="hover:text-[#A6FFE0] transition">{t.nav.records}</Link></li>
-              <li><Link to="/police-stations" className="hover:text-[#A6FFE0] transition">{t.nav.policeStations}</Link></li>
+              <li><Link to="/" onClick={(e) => handleSectionNav(e, navLinks[0])} className="hover:text-[#A6FFE0] transition">{t.nav.home}</Link></li>
+              <li><Link to="/#accident-records" onClick={(e) => handleSectionNav(e, navLinks[1])} className="hover:text-[#A6FFE0] transition">{t.nav.records}</Link></li>
+              <li><Link to="/#police-station-details" onClick={(e) => handleSectionNav(e, navLinks[2])} className="hover:text-[#A6FFE0] transition">{t.nav.policeStations}</Link></li>
               <li><Link to="/privacy" className="hover:text-[#A6FFE0] transition">{t.footer.privacy}</Link></li>
             </ul>
           </div>

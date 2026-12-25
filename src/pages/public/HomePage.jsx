@@ -1,4 +1,5 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
+import { useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   Activity,
@@ -22,10 +23,25 @@ import { useLanguage } from '../../context/LanguageContext';
 import { usePublicData } from '../../context/PublicDataContext';
 import AnimatedCounter from '../../components/common/AnimatedCounter';
 import ChennaiHeroMap from '../../components/maps/ChennaiHeroMap';
+import PublicAccidentFlashcardsPage from './PublicAccidentFlashcardsPage';
+import PublicPoliceStationsPage from './PublicPoliceStationsPage';
 
 export default function HomePage() {
   const { t } = useLanguage();
   const { records, loading } = usePublicData();
+  const location = useLocation();
+
+  useEffect(() => {
+    const targetId = location.hash ? location.hash.slice(1) : '';
+    if (!targetId) return;
+    const raf = window.requestAnimationFrame(() => {
+      const el = document.getElementById(targetId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [location.hash]);
 
   const chennaiStationsCount = useMemo(
     () => POLICE_STATIONS.filter((s) => s.adminDistrictId === 'dist-chennai').length,
@@ -278,6 +294,12 @@ export default function HomePage() {
           </div>
         )}
       </section>
+
+      {/* ACCIDENT RECORDS — CHENNAI LOCATIONS (3D FLIP CARDS) */}
+      <PublicAccidentFlashcardsPage embedded />
+
+      {/* POLICE STATION DETAILS — CHENNAI AREAS (3D FLIP CARDS) */}
+      <PublicPoliceStationsPage embedded />
 
       {/* VERIFIED EMERGENCY HELPLINES & ROAD SAFETY AWARENESS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-14 space-y-6">
